@@ -1,25 +1,27 @@
-# 🚀 Mission Relatifs
+# Mission Relatifs
 
-Application pédagogique interactive en **un seul fichier** (`index.html`) sur **les nombres relatifs**, pour des élèves de **1ère année collège**, dans un univers spatial.
+Application pour apprendre les **nombres relatifs** en 1ère année de collège (élèves de 11-12 ans).
 
-Ouvrez simplement `index.html` dans un navigateur : aucune installation, aucune connexion requise.
+Tout est dans un seul fichier : `index.html`. Il suffit de l'ouvrir dans un navigateur, même sans internet.
 
-## Les 5 modules
+## Les activités
 
-| Module | Contenu |
-|---|---|
-| 🔭 **Découverte** | 7 étapes avec simulations : thermomètre, droite graduée avec mini-défi, opposés et distance à zéro, comparaison, fusée qui additionne et soustrait, synthèse des règles |
-| 🎯 **Entraînement** | 12 questions progressives (★ à ★★★), bouton **Indice**, correction détaillée pas à pas |
-| 🛰️ **Mission** | 10 questions variées (choix multiple, saisie, nombre manquant, problèmes), 3 vies, points, énergie de la station, chronomètre optionnel avec bonus |
-| ⚡ **Sprint** | 60 s de questions rapides, score, série 🔥 avec bonus |
-| 🏅 **Badges** | Niveau / XP, statistiques, 13 badges, réinitialisation — sauvegarde dans `localStorage` |
+1. **J'apprends** : la leçon en 7 étapes, avec un thermomètre, une droite graduée et des curseurs pour essayer.
+2. **Je m'entraîne** : 12 questions, de facile à difficile. Un bouton « Aide » donne une piste, puis une explication s'affiche après chaque réponse.
+3. **Le défi** : 10 questions et 3 cœurs. Un chrono peut être ajouté.
+4. **La course** : 1 minute pour répondre au plus de questions possible.
+5. **Mes récompenses** : le niveau, les étoiles et 13 badges. Les résultats sont gardés sur l'appareil.
 
-Le bouton 🔍 agrandit le texte pour la projection en classe, et 🌓 bascule entre thème sombre et thème clair.
+Le bouton « Agrandir » grossit le texte pour l'afficher au tableau. Le bouton « Mode nuit » change les couleurs.
 
-## Adapter rapidement
+## Modifier l'application
 
-- **Textes, titre, public, messages d'encouragement, XP** : objet `CONFIG` en haut du script.
-- **Questions** : objet `GEN` (un générateur par type de question), puis `TRAINING_PLAN`, `MISSION_PLAN` et `SPRINT_GENS`.
-- **Étapes de la découverte** : tableau `STEPS`.
-- **Badges** : tableau `BADGES` (chaque badge a une condition `test(state)`).
-- **Couleurs** : variables CSS dans `:root` (thème sombre) et `:root[data-theme="light"]` (thème clair).
+- Réglages (étoiles, nombre de cœurs, durée de la course, messages) : objet `SETTINGS` au début du script.
+- Questions : objet `MAKE`, puis les listes `PRACTICE`, `CHALLENGE` et `RACE`.
+- Étapes de la leçon : liste `STEPS`.
+- Badges : liste `BADGES`.
+- Couleurs : variables au début du CSS (`:root`).
+
+## Crédits
+
+Icônes : [Lucide](https://lucide.dev), licence ISC.

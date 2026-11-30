@@ -4,636 +4,645 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission Relatifs</title>
-<meta name="description" content="Application pédagogique interactive sur les nombres relatifs – 1ère année collège">
+<meta name="description" content="Apprendre les nombres relatifs en jouant – 1ère année collège">
 <!--
-  MISSION RELATIFS – Application pédagogique en un seul fichier
-  Thème   : Les nombres relatifs (repérage, opposés, comparaison, addition,
-            soustraction)
-  Public  : élèves de 1ère année collège (11-13 ans)
-  Univers : l'espace (station Orion, fusée, base lunaire)
+  Mission Relatifs
+  Les nombres relatifs pour la 1ère année du collège (11-12 ans).
 
-  Organisation du fichier :
-    1. CSS  : variables de thème (sombre / clair), mise en page, composants
-    2. HTML : barre du haut, navigation, 6 vues (accueil + 5 modules)
-    3. JS   : CONFIG (textes faciles à modifier) → outils → sauvegarde/XP/badges
-              → générateurs de questions → composant question → modules
-  Aucune dépendance externe : ouvrir le fichier dans un navigateur suffit.
+  Le fichier contient tout : le style (CSS), la page (HTML) et le programme (JS).
+  Il suffit de l'ouvrir dans un navigateur, même sans internet.
+
+  Icônes : Lucide (https://lucide.dev), licence ISC – voir la notice plus bas.
 -->
 <style>
-/* 1. THÈME & VARIABLES */
+/* ---------- Couleurs ---------- */
 :root {
   --bg: #f7f5fb;
-  --bg2: #eaf1fb;
   --card: #ffffff;
-  --card2: #f5f3fa;
+  --card2: #f4f2f9;
   --text: #3b4060;
-  --muted: #8b90a9;
-  --border: rgba(59,64,96,.09);
-  --primary: #7c9fe6;
-  --accent: #e9b65c;
-  --good: #4fae86;
-  --bad: #e07c7c;
-  --violet: #a993dd;
-  --cyan: #5fbccb;
-  --orange: #f0a679;
-  --neg: #6f9fd8;   /* nombres négatifs */
-  --pos: #e08585;   /* nombres positifs */
+  --muted: #7d8299;
+  --border: rgba(59,64,96,.1);
+  --primary: #6f93dc;
+  --soft-primary: #dbe6fa;
+  --accent: #e2a94a;
+  --good: #3f9e77;
+  --soft-good: #d3efe1;
+  --bad: #d96b6b;
+  --soft-bad: #f8dcdc;
+  --violet: #9a85d6;
+  --cyan: #4fb1c1;
+  --orange: #e8946a;
+  --neg: #5f8fd0;   /* nombres négatifs */
+  --pos: #d77777;   /* nombres positifs */
   --shadow: 0 4px 18px rgba(110,100,160,.08);
   --radius: 18px;
-  --star-opacity: 0;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #1f2336;
-  --bg2: #272c43;
   --card: #2a3049;
   --card2: #333a55;
   --text: #eceef6;
   --muted: #a6acc5;
-  --border: rgba(255,255,255,.08);
+  --border: rgba(255,255,255,.09);
   --primary: #93b2ee;
+  --soft-primary: #3a4770;
   --accent: #f0c987;
   --good: #8fd1b0;
+  --soft-good: #2f5546;
   --bad: #f0a3a3;
+  --soft-bad: #5b3540;
   --violet: #c2b2ec;
   --cyan: #9fdbe5;
   --orange: #f3bd97;
   --neg: #93b9ea;
   --pos: #f0a6a6;
   --shadow: 0 6px 20px rgba(0,0,0,.25);
-  --star-opacity: .3;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-html { font-size: 17px; }
-html.big { font-size: 21px; }           /* Mode projection en classe */
+html { font-size: 18px; }
+html.big { font-size: 22px; }          /* texte agrandi pour le tableau */
 body {
   margin: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color: var(--text);
-  background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%) fixed, var(--bg);
+  background: var(--bg);
+  line-height: 1.55;
   min-height: 100vh;
-  line-height: 1.5;
   overflow-x: hidden;
 }
-/* Ciel étoilé (uniquement en thème sombre) */
-body::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-  opacity: var(--star-opacity);
-  background-image:
-    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
-    radial-gradient(1px 1px at 120px 80px, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 200px 160px, #cfe0ff, transparent),
-    radial-gradient(1px 1px at 60px 190px, #fff, transparent),
-    radial-gradient(1px 1px at 260px 40px, #ffeebb, transparent);
-  background-size: 300px 220px;
-}
-h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
-p { margin: .4rem 0; }
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .5rem; font-weight: 600; }
+p { margin: .45rem 0; }
 button { font: inherit; color: inherit; }
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
 .center { text-align: center; }
+.neg { color: var(--neg); font-weight: 600; }
+.pos { color: var(--pos); font-weight: 600; }
 
-/* BARRE DU HAUT */
+/* Icônes */
+.ico { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.25em; flex: none; }
+.ico.fill { fill: currentColor; }
+.ico-circle { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; }
+.ico-circle .ico { width: 28px; height: 28px; }
+
+/* ---------- Barre du haut ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 10px 16px;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.15rem; cursor: pointer; background: none; border: 0; padding: 0; }
-.brand .logo { font-size: 1.6rem; }
-.xpbox { flex: 1; min-width: 160px; max-width: 360px; margin-left: auto; }
-.xpbox .xp-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 600; }
-.bar { height: 7px; border-radius: 99px; background: var(--card2); overflow: hidden; border: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.1rem; cursor: pointer; background: none; border: 0; padding: 0; }
+.brand .ico { color: var(--primary); width: 1.5em; height: 1.5em; }
+.levelbox { flex: 1; min-width: 170px; max-width: 340px; margin-left: auto; }
+.levelbox .row { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+.bar { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; border: 1px solid var(--border); }
 .bar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #f4d08f, #f2b897); transition: width .5s ease; }
-.icon-btn {
-  min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
-  background: var(--card); cursor: pointer; font-size: 1.15rem;
+.tool-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: .85rem;
 }
-.icon-btn:hover { background: var(--card2); }
+.tool-btn:hover { background: var(--card2); }
 
-/* Navigation par onglets (défile horizontalement sur mobile) */
-.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; max-width: 1040px; margin: 0 auto; }
+/* Onglets */
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; max-width: 1040px; margin: 0 auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
-  flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); border-radius: 99px;
-  padding: 8px 14px; cursor: pointer; font-weight: 600; white-space: nowrap; min-height: 42px;
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border); background: var(--card); border-radius: 99px;
+  padding: 8px 16px; cursor: pointer; white-space: nowrap; min-height: 44px;
 }
-.tab.active { background: #c9d9f7; color: #2f3554; border-color: transparent; }
+.tab.active { background: var(--soft-primary); border-color: var(--primary); font-weight: 600; }
 
-/* MISE EN PAGE */
-main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 60px; }
-.view { display: none; animation: fadeIn .35s ease; }
-.view.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* ---------- Mise en page ---------- */
+main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 40px; }
+.view { display: none; }
+.view.active { display: block; animation: appear .3s ease; }
+@keyframes appear { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+.page-title { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+.page-title h2 { margin: 0; font-size: 1.5rem; }
+.page-title p { margin: 0; color: var(--muted); font-size: .9rem; }
+footer { text-align: center; color: var(--muted); font-size: .75rem; padding: 0 16px 24px; }
+footer a { color: inherit; }
 
-.card {
-  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px;
-}
-.section-title { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
-.section-title .emo { font-size: 2rem; }
-.section-title h2 { margin: 0; font-size: 1.6rem; }
-
-/* BOUTONS */
+/* ---------- Boutons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 10px 20px; border-radius: 14px; border: 1px solid var(--border);
-  background: var(--card2); cursor: pointer; font-weight: 700; font-size: 1rem;
+  min-height: 50px; padding: 10px 22px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card2); cursor: pointer; font-weight: 600; font-size: 1rem;
   transition: transform .12s ease, filter .12s ease;
 }
-.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
-.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: linear-gradient(135deg, #b4cbf5, #d2c4f1); color: #2f3554; border: 0; }
-.btn-accent  { background: linear-gradient(135deg, #f8dca6, #f7c9ad); color: #4a3412; border: 0; }
-.btn-good    { background: #bfe6d2; color: #23523e; border: 0; }
-.btn-danger  { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
-.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn-main { background: linear-gradient(135deg, #b4cbf5, #d2c4f1); color: #2f3554; border: 0; }
+.btn-hint { background: linear-gradient(135deg, #f8dca6, #f7c9ad); color: #4a3412; border: 0; }
+.btn-ok   { background: #bfe6d2; color: #23523e; border: 0; }
+.btn-danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .btn-row.center { justify-content: center; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* ACCUEIL */
-.hero { text-align: center; padding: 28px 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, var(--card)), color-mix(in srgb, var(--violet) 14%, var(--card))); }
-.hero .big-emoji { font-size: 3.4rem; display: inline-block; animation: float 3s ease-in-out infinite; }
-@keyframes float { 50% { transform: translateY(-8px) rotate(-6deg); } }
-.hero h1 { font-size: 2.2rem; margin-top: 6px; }
-.hero .subtitle { color: var(--muted); font-weight: 600; }
-.modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-.module {
+/* ---------- Accueil ---------- */
+.welcome { display: flex; align-items: center; gap: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, var(--card)), color-mix(in srgb, var(--violet) 14%, var(--card))); }
+.welcome h1 { font-size: 1.9rem; margin-bottom: 4px; }
+.welcome .big-ico { width: 72px; height: 72px; border-radius: 22px; background: var(--card); display: grid; place-items: center; color: var(--primary); flex: none; }
+.welcome .big-ico .ico { width: 40px; height: 40px; }
+@media (max-width: 560px) { .welcome { flex-direction: column; text-align: center; } }
+.activities { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.activity {
   text-align: left; border: 1px solid rgba(59,64,96,.06); border-radius: var(--radius); padding: 18px; cursor: pointer; color: #2f3554;
-  box-shadow: var(--shadow); transition: transform .15s ease; min-height: 150px; display: flex; flex-direction: column; gap: 4px;
+  display: flex; flex-direction: column; gap: 6px; min-height: 165px; transition: transform .15s ease; box-shadow: var(--shadow);
 }
-.module:hover { transform: translateY(-4px) scale(1.01); }
-.module .m-emo { font-size: 2.2rem; }
-.module h3 { margin: 2px 0; font-size: 1.25rem; }
-.module p { margin: 0; font-size: .92rem; opacity: .95; }
-.module .m-status { margin-top: auto; font-size: .82rem; font-weight: 700; background: rgba(255,255,255,.7); border-radius: 99px; padding: 3px 10px; align-self: flex-start; }
-.m-discover { background: linear-gradient(135deg, #d3ecf6, #dbe4fb); }
-.m-training { background: linear-gradient(135deg, #d6f1e4, #d5eeee); }
-.m-mission  { background: linear-gradient(135deg, #fde3d6, #f9dbe6); }
-.m-sprint   { background: linear-gradient(135deg, #e8e0fb, #f4def3); }
-.m-badges   { background: linear-gradient(135deg, #fdefd2, #fbe2d2); }
+.activity:hover { transform: translateY(-3px); }
+.activity .num { font-size: .8rem; font-weight: 600; opacity: .7; }
+.activity h3 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+.activity p { margin: 0; font-size: .92rem; }
+.activity .status { margin-top: auto; font-size: .8rem; font-weight: 600; background: rgba(255,255,255,.75); border-radius: 99px; padding: 3px 10px; align-self: flex-start; }
+.a1 { background: linear-gradient(135deg, #d3ecf6, #dbe4fb); }
+.a2 { background: linear-gradient(135deg, #d6f1e4, #d5eeee); }
+.a3 { background: linear-gradient(135deg, #fde3d6, #f9dbe6); }
+.a4 { background: linear-gradient(135deg, #e8e0fb, #f4def3); }
+.a5 { background: linear-gradient(135deg, #fdefd2, #fbe2d2); }
 
-/* DÉCOUVERTE */
-.steps-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-.dot { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card2); cursor: pointer; font-weight: 600; font-size: .85rem; }
-.dot.seen { border-color: var(--good); }
-.dot.current { background: #c9d9f7; color: #2f3554; border-color: var(--primary); }
-.sim { background: var(--card2); border-radius: 16px; padding: 16px; margin: 12px 0; border: 1px solid var(--border); }
-.two-col { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+/* ---------- J'apprends ---------- */
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.step-dot { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); cursor: pointer; font-weight: 600; }
+.step-dot.seen { border-color: var(--good); }
+.step-dot.current { background: var(--soft-primary); border-color: var(--primary); }
+.box { background: var(--card2); border-radius: 16px; padding: 16px; margin: 12px 0; border: 1px solid var(--border); }
+.two-col { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
 @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; justify-items: center; } }
-.slider-row { margin: 10px 0; }
-.slider-row label { display: flex; justify-content: space-between; font-weight: 700; gap: 8px; }
-.slider-row output { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-/* Curseurs fins et doux */
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: transparent; cursor: pointer; }
+.slider label { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.slider output { font-size: 1.2rem; }
+.remember { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 12px 0; }
+.remember .title { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.note { border-left: 3px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
+.eq { font-size: 1.6rem; font-weight: 600; text-align: center; margin: 10px 0; word-break: break-word; }
+.big-sign { font-size: 2.3rem; font-weight: 600; text-align: center; }
+
+/* Curseurs fins */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; background: transparent; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: 99px; background: linear-gradient(90deg, #c4d6f5, #f2cdcd); }
 input[type="range"]::-moz-range-track { height: 5px; border-radius: 99px; background: linear-gradient(90deg, #c4d6f5, #f2cdcd); }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); box-shadow: 0 2px 6px rgba(80,90,150,.2); }
-input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); }
-.info { border-left: 3px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
-.rule { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
-.eq { font-size: 1.6rem; font-weight: 600; text-align: center; margin: 10px 0; font-variant-numeric: tabular-nums; word-break: break-word; }
-.neg { color: var(--neg); } .pos { color: var(--pos); }
-.big-compare { font-size: 2.4rem; font-weight: 700; text-align: center; margin: 6px 0; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); box-shadow: 0 2px 6px rgba(80,90,150,.2); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); }
 
 /* Thermomètre */
-.thermo { display: flex; flex-direction: column; align-items: center; }
-.thermo-tube { position: relative; width: 34px; height: 220px; border-radius: 20px 20px 0 0; background: var(--card); border: 1.5px solid var(--muted); border-bottom: 0; overflow: hidden; }
+.thermo { display: flex; flex-direction: column; align-items: center; font-size: .8rem; color: var(--muted); }
+.thermo-tube { position: relative; width: 30px; height: 210px; border-radius: 16px 16px 0 0; background: var(--card); border: 1.5px solid var(--muted); border-bottom: 0; overflow: hidden; }
 .thermo-fill { position: absolute; bottom: 0; left: 0; right: 0; transition: height .25s ease, background .25s; }
-.thermo-zero { position: absolute; left: -2px; right: -2px; height: 2px; background: var(--text); }
-.thermo-bulb { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--muted); margin-top: -6px; transition: background .25s; }
-.thermo-scale { font-size: .8rem; color: var(--muted); }
+.thermo-zero { position: absolute; left: 0; right: 0; height: 1.5px; background: var(--text); }
+.thermo-bulb { width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid var(--muted); margin-top: -4px; transition: background .25s; }
 
-/* Droite graduée (SVG) */
-svg.nl { width: 100%; height: auto; display: block; min-width: 540px; }
-.nlbox { overflow-x: auto; overscroll-behavior-x: contain; }  /* défilement de la droite sur petit écran */
-svg.nl text { font-family: inherit; }
+/* Droite graduée */
+.linebox { overflow-x: auto; }
+svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.summary div { background: var(--card2); border-radius: 14px; padding: 14px; border-top: 3px solid var(--primary); }
+.summary h4 { margin-bottom: 4px; }
 
-.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.rule-card { background: var(--card2); border-radius: 16px; padding: 14px; border-top: 3px solid var(--primary); }
-.rule-card h3 { font-size: 1.05rem; }
-
-/* QUESTIONS */
-.q-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.pill { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--card2); font-weight: 700; font-size: .85rem; border: 1px solid var(--border); }
-.q-prompt { font-size: 1.35rem; font-weight: 700; margin: 10px 0 14px; }
-.q-prompt b { color: var(--accent); }
+/* ---------- Questions ---------- */
+.q-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; background: var(--card2); font-size: .85rem; border: 1px solid var(--border); }
+.tag.easy { background: var(--soft-good); }
+.tag.medium { background: #fbecd0; color: #5a4214; }
+.tag.hard { background: var(--soft-bad); }
+.question { font-size: 1.35rem; font-weight: 600; margin: 12px 0 16px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
-.choice {
-  min-height: 60px; border-radius: 14px; border: 1px solid var(--border); background: var(--card2);
-  font-size: 1.4rem; font-weight: 600; cursor: pointer; transition: transform .1s ease;
-}
+.choice { min-height: 62px; border-radius: 14px; border: 1px solid var(--border); background: var(--card2); font-size: 1.4rem; font-weight: 600; cursor: pointer; transition: transform .1s ease; }
 .choice:hover:not(:disabled) { transform: scale(1.03); border-color: var(--primary); }
-.choice.good, .num-input.good { background: #cdeedd; color: #1f5a40; border-color: #8fd1b0; }
-.choice.bad,  .num-input.bad  { background: #f9d6d6; color: #7a2e2e; border-color: #f0a3a3; }
 .choice:disabled { cursor: default; }
-.input-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.num-input {
-  font-size: 1.6rem; font-weight: 600; width: 6.5ch; text-align: center; padding: 6px 8px; min-height: 54px;
-  border-radius: 12px; border: 1.5px solid var(--primary); background: var(--card); color: var(--text);
-}
-.gap-slot { display: inline-flex; vertical-align: middle; gap: 6px; align-items: center; margin: 0 4px; }
-.sign-btn { min-width: 54px; min-height: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); font-size: 1.2rem; font-weight: 600; cursor: pointer; }
+.choice.good, .answer-input.good { background: var(--soft-good); border-color: var(--good); }
+.choice.bad,  .answer-input.bad  { background: var(--soft-bad); border-color: var(--bad); }
+.answer-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.answer-input { font-size: 1.6rem; font-weight: 600; width: 6.5ch; text-align: center; padding: 6px; min-height: 56px; border-radius: 12px; border: 1.5px solid var(--primary); background: var(--card); color: var(--text); }
+.blank { display: inline-flex; gap: 6px; align-items: center; vertical-align: middle; margin: 0 4px; }
+.sign-btn { min-width: 56px; min-height: 56px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); font-size: 1.1rem; font-weight: 600; cursor: pointer; }
 .input-help { font-size: .85rem; color: var(--bad); min-height: 1.2em; margin-top: 4px; }
 .shake { animation: shake .4s; }
 @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.hint { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.result { border-radius: 14px; padding: 12px 16px; margin-top: 14px; border-left: 3px solid; }
+.result.good { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.result.bad  { border-color: var(--bad);  background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.result .head { font-weight: 600; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+.result.good .head { color: var(--good); }
+.result.bad .head { color: var(--bad); }
 
-.hint-box { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
-.fb { border-radius: 14px; padding: 12px 16px; margin-top: 14px; border-left: 3px solid; }
-.fb.good { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
-.fb.bad  { border-color: var(--bad);  background: color-mix(in srgb, var(--bad) 12%, transparent); }
-.fb .fb-title { font-weight: 600; font-size: 1.15rem; }
-.fb .explain { margin-top: 6px; }
-.progress-wrap { margin: 6px 0 14px; }
-
-/* MISSION */
-.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.hud-item { background: var(--card2); border-radius: 14px; padding: 8px 12px; text-align: center; border: 1px solid var(--border); }
-.hud-item .label { font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.hud-item .value { font-size: 1.4rem; font-weight: 700; }
-.hearts { font-size: 1.4rem; letter-spacing: 2px; }
-.heart-lost { filter: grayscale(1); opacity: .35; }
-.energy > span { background: linear-gradient(90deg, #a8dde6, #a9dcc3); }
+/* ---------- Défi ---------- */
+.scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.score-item { background: var(--card); border-radius: 14px; padding: 8px 12px; text-align: center; border: 1px solid var(--border); }
+.score-item .label { font-size: .8rem; color: var(--muted); }
+.score-item .value { font-size: 1.4rem; font-weight: 600; }
+.hearts { color: var(--pos); display: flex; justify-content: center; gap: 4px; }
+.hearts .lost { color: var(--muted); opacity: .4; }
 .timer-bar > span { background: linear-gradient(90deg, #a9dcc3, #f4d08f); transition: width .1s linear; }
 .timer-bar.low > span { background: #f0a3a3; }
-.toggle { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; margin: 10px 0; }
-.toggle input { width: 24px; height: 24px; accent-color: var(--primary); }
+.check { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 12px 0; }
+.check input { width: 24px; height: 24px; accent-color: var(--primary); }
 
-/* SPRINT */
-.sprint-top { display: flex; justify-content: space-around; text-align: center; gap: 8px; flex-wrap: wrap; }
-.sprint-top .value { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* ---------- Course ---------- */
+.race-top { display: flex; justify-content: space-around; text-align: center; gap: 8px; flex-wrap: wrap; }
+.race-top .value { font-size: 2.1rem; font-weight: 600; }
+.race-top .label { color: var(--muted); font-size: .85rem; display: flex; align-items: center; gap: 4px; justify-content: center; }
 .streak { color: var(--orange); }
-.streak.hot { animation: pulse .6s ease; }
-@keyframes pulse { 50% { transform: scale(1.25); } }
-.sprint-q .q-prompt { font-size: 1.8rem; text-align: center; }
-.sprint-q .choice { min-height: 74px; font-size: 1.7rem; }
+.pop { animation: pop .5s ease; }
+@keyframes pop { 50% { transform: scale(1.25); } }
+.race-q .question { font-size: 1.8rem; text-align: center; }
+.race-q .choice { min-height: 76px; font-size: 1.7rem; }
 .flash { text-align: center; font-weight: 600; min-height: 1.6em; margin-top: 8px; }
 
-/* BADGES */
+/* ---------- Récompenses ---------- */
 .level-card { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
-.level-orb {
-  width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; text-align: center;
-  background: conic-gradient(var(--accent) var(--p, 0%), var(--card2) 0); position: relative;
-}
-.level-orb::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--card); }
-.level-orb div { position: relative; z-index: 1; font-weight: 700; line-height: 1.1; }
-.level-orb .n { font-size: 2.2rem; }
+.ring { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(var(--accent) var(--p, 0%), var(--card2) 0); position: relative; }
+.ring::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--card); }
+.ring div { position: relative; z-index: 1; line-height: 1.1; }
+.ring .n { font-size: 2.2rem; font-weight: 600; }
 @media (max-width: 480px) { .level-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .stat { background: var(--card2); border-radius: 14px; padding: 10px; text-align: center; }
-.stat .value { font-size: 1.5rem; font-weight: 700; }
-.stat .label { font-size: .8rem; color: var(--muted); font-weight: 700; }
+.stat .value { font-size: 1.4rem; font-weight: 600; }
+.stat .label { font-size: .8rem; color: var(--muted); }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-.badge { background: var(--card2); border-radius: 18px; padding: 14px 10px; text-align: center; border: 1px solid var(--accent); position: relative; }
-.badge .b-emo { font-size: 2.6rem; display: block; }
-.badge h4 { margin: 4px 0; font-size: 1rem; }
+.badge { background: var(--card2); border-radius: 16px; padding: 14px 10px; text-align: center; border: 1px solid var(--accent); position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.badge h4 { margin: 4px 0 0; font-size: 1rem; }
 .badge p { margin: 0; font-size: .8rem; color: var(--muted); }
+.badge .date { color: var(--good); font-weight: 600; }
 .badge.locked { border-color: var(--border); }
-.badge.locked .b-emo { filter: grayscale(1); opacity: .35; }
-.badge.locked::after { content: "🔒"; position: absolute; top: 8px; right: 10px; font-size: 1rem; }
+.badge.locked .ico-circle { filter: grayscale(1); opacity: .35; }
+.badge .lock { position: absolute; top: 8px; right: 10px; color: var(--muted); }
 
-/* TOASTS, XP, CONFETTIS */
-#toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
-.toast { background: var(--card); border: 1px solid var(--accent); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; animation: toastIn .4s ease; max-width: 360px; }
-.toast .t-emo { font-size: 2rem; }
-@keyframes toastIn { from { opacity: 0; transform: translateY(20px); } }
-.xp-float { position: fixed; top: 64px; right: 24px; z-index: 101; font-weight: 700; font-size: 1.3rem; color: var(--accent); pointer-events: none; animation: xpUp 1.3s ease forwards;  }
-@keyframes xpUp { to { opacity: 0; transform: translateY(-40px); } }
-.confetti { position: fixed; top: -40px; z-index: 99; pointer-events: none; font-size: 1.8rem; animation: fall linear forwards; }
-@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+/* ---------- Messages et petites animations ---------- */
+#messages { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
+.message { background: var(--card); border: 1px solid var(--accent); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; animation: slideUp .4s ease; max-width: 360px; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } }
+.stars-float { position: fixed; top: 64px; right: 24px; z-index: 101; font-weight: 600; font-size: 1.2rem; color: var(--accent); pointer-events: none; animation: rise 1.3s ease forwards; display: flex; align-items: center; gap: 4px; }
+@keyframes rise { to { opacity: 0; transform: translateY(-40px); } }
+.confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 99; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(600deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 @media (max-width: 600px) {
-  .hero h1 { font-size: 1.7rem; }
-  .q-prompt { font-size: 1.2rem; }
+  .question { font-size: 1.2rem; }
   .eq { font-size: 1.3rem; }
   .card { padding: 16px; }
-  .xpbox { order: 3; max-width: none; flex-basis: 100%; }
+  .levelbox { order: 3; max-width: none; flex-basis: 100%; }
+  .tool-btn span { display: none; }
 }
 </style>
 </head>
 <body>
 
-<!-- 2. STRUCTURE HTML -->
+<!-- Icônes Lucide (https://lucide.dev)
+     ISC License – Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+     All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+     Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby
+     granted, provided that the above copyright notice and this permission notice appear in all copies.
+     THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING
+     ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+     DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+     WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE
+     USE OR PERFORMANCE OF THIS SOFTWARE. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-house" viewBox="0 0 24 24"> <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"> <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /> </symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /> </symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /> </symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"> <line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /> </symbol>
+<symbol id="i-award" viewBox="0 0 24 24"> <path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /> </symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /> </symbol>
+<symbol id="i-zoom-in" viewBox="0 0 24 24"> <circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /> </symbol>
+<symbol id="i-zoom-out" viewBox="0 0 24 24"> <circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="8" x2="14" y1="11" y2="11" /> </symbol>
+<symbol id="i-lightbulb" viewBox="0 0 24 24"> <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /> </symbol>
+<symbol id="i-check" viewBox="0 0 24 24"> <path d="M20 6 9 17l-5-5" /> </symbol>
+<symbol id="i-x" viewBox="0 0 24 24"> <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"> <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"> <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"> <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /> </symbol>
+<symbol id="i-star" viewBox="0 0 24 24"> <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /> </symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"> <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /> </symbol>
+<symbol id="i-thermometer" viewBox="0 0 24 24"> <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" /> </symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24"> <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> </symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"> <path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /> </symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"> <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /> </symbol>
+<symbol id="i-target" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /> </symbol>
+<symbol id="i-footprints" viewBox="0 0 24 24"> <path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /> <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /> <path d="M16 17h4" /> <path d="M4 13h4" /> </symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"> <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /> </symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"> <path d="M6 3h12l4 6-10 13L2 9Z" /> <path d="M11 3 8 9l4 13 4-13-3-6" /> <path d="M2 9h20" /> </symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"> <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /> </symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"> <rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /> </symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"> <path d="M14.4 14.4 9.6 9.6" /> <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /> <path d="m21.5 21.5-1.4-1.4" /> <path d="M3.9 3.9 2.5 2.5" /> <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /> </symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"> <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" /> </symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"> <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /> </symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"> <rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /> </symbol>
+<symbol id="i-info" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /> </symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /> </symbol>
+<symbol id="i-circle-x" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /> </symbol>
+<symbol id="i-chart-column" viewBox="0 0 24 24"> <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /> </symbol>
+<symbol id="i-play" viewBox="0 0 24 24"> <polygon points="6 3 20 12 6 21 6 3" /> </symbol>
+</svg>
+
 <header class="topbar">
-  <button class="brand" data-go="home" aria-label="Retour à l'accueil"><span class="logo">🚀</span><span id="appTitle">Mission Relatifs</span></button>
-  <div class="xpbox" aria-label="Progression">
-    <div class="xp-label"><span id="hdrLevel">Niv. 1</span><span id="hdrXp">0 / 120 XP</span></div>
+  <button class="brand" data-go="home"><svg class="ico"><use href="#i-rocket"/></svg>Mission Relatifs</button>
+  <div class="levelbox">
+    <div class="row"><span id="hdrLevel">Niveau 1</span><span id="hdrStars">0 / 120 étoiles</span></div>
     <div class="bar"><span id="hdrBar"></span></div>
   </div>
-  <button class="icon-btn" id="btnBig" title="Mode projection (agrandir le texte)" aria-label="Mode projection">🔍</button>
-  <button class="icon-btn" id="btnTheme" title="Changer de thème clair / sombre" aria-label="Changer de thème">🌓</button>
+  <button class="tool-btn" id="btnBig" title="Agrandir le texte"><svg class="ico"><use href="#i-zoom-in"/></svg><span>Agrandir</span></button>
+  <button class="tool-btn" id="btnTheme" title="Changer les couleurs"><svg class="ico"><use href="#i-moon"/></svg><span>Mode nuit</span></button>
 </header>
 
-<nav class="tabs" aria-label="Modules">
-  <button class="tab" data-go="home">🏠 Accueil</button>
-  <button class="tab" data-go="discover">🔭 Découverte</button>
-  <button class="tab" data-go="training">🎯 Entraînement</button>
-  <button class="tab" data-go="mission">🛰️ Mission</button>
-  <button class="tab" data-go="sprint">⚡ Sprint</button>
-  <button class="tab" data-go="badges">🏅 Badges</button>
+<nav class="tabs">
+  <button class="tab" data-go="home"><svg class="ico"><use href="#i-house"/></svg>Accueil</button>
+  <button class="tab" data-go="learn"><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</button>
+  <button class="tab" data-go="practice"><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</button>
+  <button class="tab" data-go="challenge"><svg class="ico"><use href="#i-flag"/></svg>Le défi</button>
+  <button class="tab" data-go="race"><svg class="ico"><use href="#i-timer"/></svg>La course</button>
+  <button class="tab" data-go="rewards"><svg class="ico"><use href="#i-award"/></svg>Mes récompenses</button>
 </nav>
 
 <main>
-  <!-- ---------- ACCUEIL ---------- -->
+  <!-- Accueil -->
   <section class="view" id="view-home">
-    <div class="card hero">
-      <span class="big-emoji">👩‍🚀</span>
-      <h1 id="heroTitle">Mission Relatifs</h1>
-      <p class="subtitle" id="heroSubtitle"></p>
-      <p id="heroWelcome"></p>
+    <div class="card welcome">
+      <div class="big-ico"><svg class="ico"><use href="#i-rocket"/></svg></div>
+      <div>
+        <h1>Bonjour !</h1>
+        <p>Ici, tu vas apprendre les <b>nombres relatifs</b> : les nombres avec un signe <span class="pos">+</span> ou <span class="neg">−</span>.</p>
+        <p class="muted">Conseil : fais les activités dans l'ordre, de 1 à 5.</p>
+      </div>
     </div>
-    <div class="modules">
-      <button class="module m-discover" data-go="discover"><span class="m-emo">🔭</span><h3>Découverte</h3><p>Comprends les nombres relatifs grâce à des simulations : thermomètre, droite graduée, fusée…</p><span class="m-status" id="stDiscover"></span></button>
-      <button class="module m-training" data-go="training"><span class="m-emo">🎯</span><h3>Entraînement</h3><p>12 questions progressives avec indices et corrections détaillées.</p><span class="m-status" id="stTraining"></span></button>
-      <button class="module m-mission" data-go="mission"><span class="m-emo">🛰️</span><h3>Mission</h3><p>Rallume la station Orion : 3 vies, des points et un chrono en option.</p><span class="m-status" id="stMission"></span></button>
-      <button class="module m-sprint" data-go="sprint"><span class="m-emo">⚡</span><h3>Sprint</h3><p>60 secondes pour enchaîner un maximum de bonnes réponses !</p><span class="m-status" id="stSprint"></span></button>
-      <button class="module m-badges" data-go="badges"><span class="m-emo">🏅</span><h3>Badges</h3><p>Ton niveau, ton XP et tes récompenses.</p><span class="m-status" id="stBadges"></span></button>
+    <div class="activities">
+      <button class="activity a1" data-go="learn"><span class="num">Activité 1</span><h3><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</h3><p>Je découvre la leçon avec des exemples à manipuler.</p><span class="status" id="stLearn"></span></button>
+      <button class="activity a2" data-go="practice"><span class="num">Activité 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p>12 questions. Je peux demander de l'aide.</p><span class="status" id="stPractice"></span></button>
+      <button class="activity a3" data-go="challenge"><span class="num">Activité 3</span><h3><svg class="ico"><use href="#i-flag"/></svg>Le défi</h3><p>10 questions et 3 cœurs. Attention aux erreurs !</p><span class="status" id="stChallenge"></span></button>
+      <button class="activity a4" data-go="race"><span class="num">Activité 4</span><h3><svg class="ico"><use href="#i-timer"/></svg>La course</h3><p>1 minute pour répondre au plus de questions possible.</p><span class="status" id="stRace"></span></button>
+      <button class="activity a5" data-go="rewards"><span class="num">Activité 5</span><h3><svg class="ico"><use href="#i-award"/></svg>Mes récompenses</h3><p>Mon niveau, mes étoiles et mes badges.</p><span class="status" id="stRewards"></span></button>
     </div>
   </section>
 
-  <!-- ---------- MODULE 1 : DÉCOUVERTE ---------- -->
-  <section class="view" id="view-discover">
-    <div class="section-title"><span class="emo">🔭</span><h2>Mode Découverte</h2></div>
-    <div class="steps-dots" id="discDots" role="tablist" aria-label="Étapes"></div>
+  <!-- 1. J'apprends -->
+  <section class="view" id="view-learn">
+    <div class="page-title"><div class="ico-circle a1"><svg class="ico"><use href="#i-book-open"/></svg></div><div><h2>J'apprends</h2><p>Lis, puis bouge les curseurs pour essayer.</p></div></div>
+    <div class="steps" id="stepDots"></div>
     <div class="card">
-      <h3 id="discTitle"></h3>
-      <div id="discBody"></div>
+      <h3 id="stepTitle"></h3>
+      <div id="stepBody"></div>
       <div class="btn-row">
-        <button class="btn" id="discPrev">⬅ Précédent</button>
-        <button class="btn btn-primary" id="discNext">Suivant ➡</button>
+        <button class="btn" id="stepPrev"><svg class="ico"><use href="#i-arrow-left"/></svg>Retour</button>
+        <button class="btn btn-main" id="stepNext">Suivant<svg class="ico"><use href="#i-arrow-right"/></svg></button>
       </div>
     </div>
   </section>
 
-  <!-- ---------- MODULE 2 : ENTRAÎNEMENT ---------- -->
-  <section class="view" id="view-training">
-    <div class="section-title"><span class="emo">🎯</span><h2>Mode Entraînement</h2></div>
-    <div class="card" id="trainPlay">
-      <div class="q-head">
-        <span class="pill" id="trainCount">Question 1 / 12</span>
-        <span class="pill" id="trainLevel">Niveau ★</span>
+  <!-- 2. Je m'entraîne -->
+  <section class="view" id="view-practice">
+    <div class="page-title"><div class="ico-circle a2"><svg class="ico"><use href="#i-pencil"/></svg></div><div><h2>Je m'entraîne</h2><p>Prends ton temps. Le bouton « Aide » te donne une piste.</p></div></div>
+    <div class="card" id="practicePlay">
+      <div class="q-top">
+        <span class="tag" id="practiceCount">Question 1 sur 12</span>
+        <span class="tag" id="practiceLevel">Facile</span>
       </div>
-      <div class="progress-wrap"><div class="bar"><span id="trainBar"></span></div></div>
-      <div id="trainQ" aria-live="polite"></div>
+      <div class="bar"><span id="practiceBar"></span></div>
+      <div id="practiceQ" aria-live="polite"></div>
       <div class="btn-row">
-        <button class="btn btn-accent" id="trainHint">💡 Indice</button>
-        <button class="btn btn-primary hidden" id="trainNext">Question suivante ➡</button>
+        <button class="btn btn-hint" id="practiceHint"><svg class="ico"><use href="#i-lightbulb"/></svg>Aide</button>
+        <button class="btn btn-main hidden" id="practiceNext">Question suivante<svg class="ico"><use href="#i-arrow-right"/></svg></button>
       </div>
-      <div id="trainHintBox" class="hint-box hidden"></div>
-      <div id="trainFb" aria-live="polite"></div>
+      <div id="practiceHintBox" class="hint hidden"></div>
+      <div id="practiceResult" aria-live="polite"></div>
     </div>
-    <div class="card center hidden" id="trainEnd"></div>
+    <div class="card center hidden" id="practiceEnd"></div>
   </section>
 
-  <!-- ---------- MODULE 3 : MISSION ---------- -->
-  <section class="view" id="view-mission">
-    <div class="section-title"><span class="emo">🛰️</span><h2>Mode Mission</h2></div>
-    <div class="card" id="missionIntro">
-      <h3>🚨 Alerte sur la station Orion !</h3>
-      <p>Les réacteurs de la station sont en panne. Chaque bonne réponse rallume une partie de l'énergie.
-         Réponds à <b>10 questions</b> sans perdre tes <b>3 vies</b> pour sauver l'équipage !</p>
-      <p class="muted">Types de questions : choix multiple, calcul à saisir, nombre manquant et problèmes.</p>
-      <label class="toggle"><input type="checkbox" id="missionTimer"> ⏱️ Activer le chronomètre (25 s par question, bonus de rapidité)</label>
-      <div class="btn-row"><button class="btn btn-primary" id="missionStart">🚀 Lancer la mission</button></div>
+  <!-- 3. Le défi -->
+  <section class="view" id="view-challenge">
+    <div class="page-title"><div class="ico-circle a3"><svg class="ico"><use href="#i-flag"/></svg></div><div><h2>Le défi</h2><p>Montre tout ce que tu sais !</p></div></div>
+    <div class="card" id="challengeIntro">
+      <h3>Les règles</h3>
+      <p>• Il y a <b>10 questions</b>.</p>
+      <p>• Tu as <b>3 cœurs</b>. Une erreur = un cœur en moins.</p>
+      <p>• Chaque bonne réponse rapporte <b>100 points</b>.</p>
+      <label class="check"><input type="checkbox" id="challengeTimer"> Ajouter un chrono (25 secondes par question). Si tu réponds vite, tu gagnes des points en plus.</label>
+      <div class="btn-row"><button class="btn btn-main" id="challengeStart"><svg class="ico"><use href="#i-play"/></svg>Commencer</button></div>
     </div>
-    <div class="hidden" id="missionPlay">
-      <div class="hud">
-        <div class="hud-item"><div class="label">Vies</div><div class="value hearts" id="mHearts"></div></div>
-        <div class="hud-item"><div class="label">Points</div><div class="value" id="mScore">0</div></div>
-        <div class="hud-item"><div class="label">Question</div><div class="value" id="mCount">1/10</div></div>
-        <div class="hud-item"><div class="label">Énergie station</div><div class="bar energy" style="margin-top:8px"><span id="mEnergy"></span></div></div>
+    <div class="hidden" id="challengePlay">
+      <div class="scoreboard">
+        <div class="score-item"><div class="label">Cœurs</div><div class="value hearts" id="cHearts"></div></div>
+        <div class="score-item"><div class="label">Points</div><div class="value" id="cScore">0</div></div>
+        <div class="score-item"><div class="label">Question</div><div class="value" id="cCount">1 / 10</div></div>
       </div>
       <div class="card">
-        <div class="bar timer-bar hidden" id="mTimerBar" style="margin-bottom:10px"><span id="mTimer"></span></div>
-        <div id="missionQ"></div>
-        <div id="missionFb" aria-live="polite"></div>
-        <div class="btn-row"><button class="btn btn-primary hidden" id="missionNext">Continuer ➡</button></div>
+        <div class="bar timer-bar hidden" id="cTimerBar" style="margin-bottom:10px"><span id="cTimer"></span></div>
+        <div id="challengeQ"></div>
+        <div id="challengeResult" aria-live="polite"></div>
+        <div class="btn-row"><button class="btn btn-main hidden" id="challengeNext">Continuer<svg class="ico"><use href="#i-arrow-right"/></svg></button></div>
       </div>
     </div>
-    <div class="card center hidden" id="missionEnd"></div>
+    <div class="card center hidden" id="challengeEnd"></div>
   </section>
 
-  <!-- ---------- MODULE 4 : SPRINT ---------- -->
-  <section class="view" id="view-sprint">
-    <div class="section-title"><span class="emo">⚡</span><h2>Mode Sprint</h2></div>
-    <div class="card center" id="sprintIntro">
-      <h3>60 secondes chrono !</h3>
-      <p>Réponds le plus vite possible. Chaque bonne réponse rapporte des points,
-         et ta <b>série 🔥</b> (bonnes réponses d'affilée) augmente tes gains : +1 point bonus toutes les 5 réponses justes consécutives.</p>
-      <p class="muted" id="sprintBest"></p>
-      <div class="btn-row center"><button class="btn btn-primary" id="sprintStart">⚡ C'est parti !</button></div>
+  <!-- 4. La course -->
+  <section class="view" id="view-race">
+    <div class="page-title"><div class="ico-circle a4"><svg class="ico"><use href="#i-timer"/></svg></div><div><h2>La course</h2><p>Réponds vite et bien !</p></div></div>
+    <div class="card center" id="raceIntro">
+      <h3>1 minute chrono</h3>
+      <p>Clique sur la bonne réponse le plus vite possible.</p>
+      <p>Une bonne réponse = <b>1 point</b>. Tous les 5 bonnes réponses de suite, tu gagnes <b>1 point en plus</b>.</p>
+      <p class="muted" id="raceBest"></p>
+      <div class="btn-row center"><button class="btn btn-main" id="raceStart"><svg class="ico"><use href="#i-play"/></svg>Partez !</button></div>
     </div>
-    <div class="card hidden" id="sprintPlay">
-      <div class="sprint-top">
-        <div><div class="muted">⏱️ Temps</div><div class="value" id="sTime">60</div></div>
-        <div><div class="muted">⭐ Score</div><div class="value" id="sScore">0</div></div>
-        <div><div class="muted">🔥 Série</div><div class="value streak" id="sStreak">0</div></div>
+    <div class="card hidden" id="racePlay">
+      <div class="race-top">
+        <div><div class="label"><svg class="ico"><use href="#i-timer"/></svg>Temps</div><div class="value" id="rTime">60</div></div>
+        <div><div class="label"><svg class="ico"><use href="#i-star"/></svg>Points</div><div class="value" id="rScore">0</div></div>
+        <div><div class="label"><svg class="ico"><use href="#i-flame"/></svg>De suite</div><div class="value streak" id="rStreak">0</div></div>
       </div>
-      <div class="bar timer-bar" style="margin:10px 0"><span id="sBar" style="width:100%"></span></div>
-      <div class="sprint-q" id="sprintQ"></div>
-      <div class="flash" id="sFlash" aria-live="polite"></div>
+      <div class="bar timer-bar" style="margin:10px 0"><span id="rBar" style="width:100%"></span></div>
+      <div class="race-q" id="raceQ"></div>
+      <div class="flash" id="rFlash" aria-live="polite"></div>
     </div>
-    <div class="card center hidden" id="sprintEnd"></div>
+    <div class="card center hidden" id="raceEnd"></div>
   </section>
 
-  <!-- ---------- MODULE 5 : BADGES ---------- -->
-  <section class="view" id="view-badges">
-    <div class="section-title"><span class="emo">🏅</span><h2>Récompenses & Progression</h2></div>
+  <!-- 5. Mes récompenses -->
+  <section class="view" id="view-rewards">
+    <div class="page-title"><div class="ico-circle a5"><svg class="ico"><use href="#i-award"/></svg></div><div><h2>Mes récompenses</h2><p>Gagne des étoiles pour monter de niveau.</p></div></div>
     <div class="card level-card" id="levelCard"></div>
-    <div class="card"><h3>📊 Tes statistiques</h3><div class="stats" id="statsGrid"></div></div>
-    <div class="card"><h3>🏅 Tes badges</h3><div class="badges" id="badgeGrid"></div></div>
+    <div class="card"><h3>Mes résultats</h3><div class="stats" id="statsGrid"></div></div>
+    <div class="card"><h3>Mes badges</h3><div class="badges" id="badgeGrid"></div></div>
     <div class="card center">
-      <p class="muted">Ta progression est enregistrée automatiquement sur cet appareil.</p>
-      <button class="btn btn-danger" id="btnReset">🗑️ Réinitialiser ma progression</button>
+      <p class="muted">Tes résultats sont gardés sur cet ordinateur ou cette tablette.</p>
+      <button class="btn btn-danger" id="btnReset"><svg class="ico"><use href="#i-trash-2"/></svg>Tout recommencer à zéro</button>
     </div>
   </section>
 </main>
 
-<div id="toasts" aria-live="polite"></div>
+<footer>Mission Relatifs · Mathématiques 1ère année collège · Icônes <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a></footer>
+
+<div id="messages" aria-live="polite"></div>
 
 <script>
 'use strict';
-/*
-   3. CONFIGURATION – modifiez ici les textes principaux
-*/
-const CONFIG = {
-  title: 'Mission Relatifs',
-  subject: 'Les nombres relatifs',
-  audience: '1ère année collège',
-  welcome: 'Bienvenue à bord, astronaute ! Explore, entraîne-toi, relève des défis et gagne des badges. Commence par la Découverte si c\'est ta première mission.',
-  storageKey: 'missionRelatifs.v1',
-  xpPerLevel: 120,
-  levelTitles: ['Cadet de l\'espace', 'Apprenti pilote', 'Pilote', 'Navigateur', 'Commandant', 'Capitaine stellaire', 'Amiral galactique', 'Légende du cosmos'],
-  // Messages bienveillants (tirés au hasard)
-  good: ['Bravo ! 🚀', 'Excellent, tu es en orbite ! 🌟', 'Parfait, c\'est exactement ça !', 'Super raisonnement ! 👏', 'Bien joué, astronaute ! ✨', 'Tu progresses à la vitesse de la lumière ! ⚡'],
-  bad: ['Pas grave, on apprend en se trompant 💪', 'Presque ! Lis la correction, tu vas y arriver.', 'Chaque erreur te rapproche de la réussite 🌱', 'Courage, astronaute ! On continue ensemble.', 'Bonne tentative ! Observe bien les signes.', 'Ce n\'est qu\'une petite turbulence, garde le cap ! 🛰️'],
-  // XP gagnée
-  xp: { discoverStep: 5, discoverDone: 30, training: 10, trainingWithHint: 5, mission: 15, missionWin: 50, sprint: 3, badge: 20 },
-  missionLength: 10,
-  missionLives: 3,
-  missionTimePerQ: 25,   // secondes
-  sprintDuration: 60     // secondes
+
+/* ---------- Réglages faciles à changer ---------- */
+const SETTINGS = {
+  storageKey: 'missionRelatifs.v2',
+  starsPerLevel: 120,
+  levelNames: ['Débutant', 'Apprenti', 'Bon élève', 'Confirmé', 'Expert', 'Champion', 'Super champion', 'Légende'],
+  goodWords: ['Bravo !', 'Très bien !', 'C\'est juste !', 'Exact !', 'Super !', 'Bien joué !'],
+  badWords: ['Pas grave, lis la correction.', 'Presque ! Regarde l\'explication.', 'On apprend aussi en se trompant.', 'Ce n\'est pas ça, mais tu vas y arriver.'],
+  stars: { step: 5, lessonDone: 30, practice: 10, practiceWithHelp: 5, challenge: 15, challengeWon: 50, race: 3, badge: 20 },
+  challengeLength: 10,
+  hearts: 3,
+  secondsPerQuestion: 25,
+  raceSeconds: 60
 };
 
-/*
-   OUTILS GÉNÉRAUX
-*/
+/* ---------- Petits outils ---------- */
 const $  = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-/** Entier non nul dans [-r ; r] */
-const rndNZ = r => (Math.random() < .5 ? -1 : 1) * rnd(1, r);
+const rndNZ = r => (Math.random() < .5 ? -1 : 1) * rnd(1, r);   // entier non nul entre -r et r
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const icon = (name, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-/** Nombre signé : +5, −3, 0 (vrai signe moins typographique) */
-const S = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '0';
-/** Nombre signé entre parenthèses : (+5), (−3), 0 */
-const P = n => n === 0 ? '0' : '(' + S(n) + ')';
-/** Nombre signé coloré (bleu négatif, rouge positif) */
-const C = n => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${S(n)}</span>`;
+// Écriture des nombres : +5, −3, (−3), et en couleur
+const S  = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '0';
+const P  = n => n === 0 ? '0' : '(' + S(n) + ')';
+const C  = n => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${S(n)}</span>`;
 const CP = n => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${P(n)}</span>`;
 
-/** Lit une saisie d'élève : accepte « -4 », « − 4 », « (+7) », « 7 »… Renvoie NaN si invalide. */
-function parseRel(str) {
-  const s = String(str).replace(/\s/g, '').replace(/[−–—]/g, '-').replace(/[()]/g, '');
+// Lit ce que l'élève tape : « -4 », « − 4 », « (+7) » ou « 7 »
+function readNumber(text) {
+  const s = String(text).replace(/\s/g, '').replace(/[−–—]/g, '-').replace(/[()]/g, '');
   return /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : NaN;
 }
 
-/*
-   SAUVEGARDE (localStorage) – XP, statistiques, badges, préférences
-*/
-const defaultState = () => ({
-  xp: 0, totalCorrect: 0, totalAnswered: 0, errors: 0,
-  discoverySeen: [], discoveryDone: false,
-  trainingDone: 0, trainingBest: 0, trainingNoHint: false,
-  missionsPlayed: 0, missionsWon: 0, missionBest: 0, missionPerfect: false, missionTimerWon: false,
-  precision: false,
-  sprintsPlayed: 0, sprintBest: 0, sprintBestStreak: 0,
+/* ---------- Sauvegarde ---------- */
+const emptySave = () => ({
+  stars: 0, right: 0, answered: 0, mistakes: 0,
+  stepsSeen: [], lessonDone: false,
+  practiceDone: 0, practiceBest: 0, practiceNoHelp: false,
+  challengesPlayed: 0, challengesWon: 0, challengeBest: 0, challengePerfect: false, challengeTimerWon: false,
+  precise: false,
+  racesPlayed: 0, raceBest: 0, raceBestStreak: 0,
   badges: {},
   prefs: { theme: 'light', big: false }
 });
-let state = load();
+let save = loadSave();
 
-function load() {
+function loadSave() {
   try {
-    const raw = localStorage.getItem(CONFIG.storageKey);
+    const raw = localStorage.getItem(SETTINGS.storageKey);
     if (raw) {
-      const data = JSON.parse(raw);
-      const base = defaultState();
+      const data = JSON.parse(raw), base = emptySave();
       return { ...base, ...data, prefs: { ...base.prefs, ...(data.prefs || {}) }, badges: data.badges || {} };
     }
-  } catch (e) { /* stockage indisponible : on continue sans sauvegarde */ }
-  return defaultState();
+  } catch (e) { /* pas de stockage possible : on joue sans sauvegarde */ }
+  return emptySave();
 }
-function save() {
-  try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); } catch (e) { /* ignoré */ }
+function store() {
+  try { localStorage.setItem(SETTINGS.storageKey, JSON.stringify(save)); } catch (e) { /* rien */ }
 }
 
-/* ---------- Niveau & XP ---------- */
-const levelInfo = (xp = state.xp) => {
-  const level = Math.floor(xp / CONFIG.xpPerLevel) + 1;
-  const inLevel = xp % CONFIG.xpPerLevel;
-  const title = CONFIG.levelTitles[Math.min(level - 1, CONFIG.levelTitles.length - 1)];
-  return { level, inLevel, pct: inLevel / CONFIG.xpPerLevel * 100, title };
-};
-
-function addXP(n) {
+/* ---------- Étoiles et niveaux ---------- */
+function levelOf(stars = save.stars) {
+  const level = Math.floor(stars / SETTINGS.starsPerLevel) + 1;
+  const inLevel = stars % SETTINGS.starsPerLevel;
+  return { level, inLevel, pct: inLevel / SETTINGS.starsPerLevel * 100, name: SETTINGS.levelNames[Math.min(level - 1, SETTINGS.levelNames.length - 1)] };
+}
+function giveStars(n) {
   if (n <= 0) return;
-  const before = levelInfo().level;
-  state.xp += n;
-  floatXP(n);
-  const after = levelInfo();
-  if (after.level > before) toast('🆙', `Niveau ${after.level} atteint !`, `Tu es maintenant <b>${after.title}</b>. Continue comme ça !`);
+  const before = levelOf().level;
+  save.stars += n;
+  showStars(n);
+  const now = levelOf();
+  if (now.level > before) message('trophy', `Niveau ${now.level} !`, `Tu es maintenant « ${now.name} ».`);
   checkBadges();
-  save();
-  updateHeader();
+  store();
+  refreshHeader();
 }
-
-/** Enregistre une réponse dans les statistiques globales */
-function recordAnswer(ok) {
-  state.totalAnswered++;
-  if (ok) state.totalCorrect++; else state.errors++;
-  save();
+function countAnswer(ok) {
+  save.answered++;
+  if (ok) save.right++; else save.mistakes++;
+  store();
 }
-
-function updateHeader() {
-  const L = levelInfo();
-  $('#hdrLevel').textContent = `Niv. ${L.level} · ${L.title}`;
-  $('#hdrXp').textContent = `${L.inLevel} / ${CONFIG.xpPerLevel} XP`;
+function refreshHeader() {
+  const L = levelOf();
+  $('#hdrLevel').textContent = `Niveau ${L.level} · ${L.name}`;
+  $('#hdrStars').textContent = `${L.inLevel} / ${SETTINGS.starsPerLevel} étoiles`;
   $('#hdrBar').style.width = L.pct + '%';
 }
 
-/*
-   BADGES – chaque badge a une condition test(state)
-*/
+/* ---------- Badges ---------- */
 const BADGES = [
-  { id: 'premier_pas', emo: '👣', name: 'Premier Pas',      desc: 'Donner ta première bonne réponse.',                 test: s => s.totalCorrect >= 1 },
-  { id: 'explorateur', emo: '🔭', name: 'Explorateur',      desc: 'Terminer toutes les étapes de la Découverte.',     test: s => s.discoveryDone },
-  { id: 'apprenti',    emo: '🎯', name: 'Apprenti Pilote',  desc: 'Terminer un Entraînement complet.',                test: s => s.trainingDone >= 1 },
-  { id: 'autonome',    emo: '🧠', name: 'Autonome',         desc: 'Terminer un Entraînement sans aucun indice.',      test: s => s.trainingNoHint },
-  { id: 'precision',   emo: '🎯', name: 'Précision',        desc: 'Au moins 90 % de réussite en Entraînement ou en Mission.', test: s => s.precision },
-  { id: 'sauveteur',   emo: '🛰️', name: 'Sauveteur d\'Orion', desc: 'Réussir une Mission.',                           test: s => s.missionsWon >= 1 },
-  { id: 'sans_faute',  emo: '💎', name: 'Sans Faute',       desc: 'Réussir une Mission sans perdre de vie.',          test: s => s.missionPerfect },
-  { id: 'chrono',      emo: '⏱️', name: 'Contre la Montre', desc: 'Réussir une Mission avec le chronomètre.',         test: s => s.missionTimerWon },
-  { id: 'serie',       emo: '🔥', name: 'Série de Feu',     desc: 'Faire une série de 10 en Sprint.',                 test: s => s.sprintBestStreak >= 10 },
-  { id: 'eclair',      emo: '⚡', name: 'Éclair',           desc: 'Marquer au moins 20 points en Sprint.',            test: s => s.sprintBest >= 20 },
-  { id: 'maitre',      emo: '🧮', name: 'Maître du Calcul', desc: 'Donner 50 bonnes réponses au total.',              test: s => s.totalCorrect >= 50 },
-  { id: 'perseverant', emo: '💪', name: 'Persévérant',      desc: 'Continuer malgré 10 erreurs : se tromper, c\'est apprendre !', test: s => s.errors >= 10 },
-  { id: 'commandant',  emo: '👨‍🚀', name: 'Commandant',     desc: 'Atteindre le niveau 5.',                            test: s => levelInfo(s.xp).level >= 5 }
+  { id: 'first',     icon: 'footprints', color: '#d3ecf6', name: 'Premier pas',      desc: 'Donner une première bonne réponse.',          test: s => s.right >= 1 },
+  { id: 'lesson',    icon: 'book-open',  color: '#dbe4fb', name: 'Curieux',          desc: 'Finir « J\'apprends ».',                       test: s => s.lessonDone },
+  { id: 'practice',  icon: 'pencil',     color: '#d6f1e4', name: 'Bon élève',        desc: 'Finir « Je m\'entraîne ».',                    test: s => s.practiceDone >= 1 },
+  { id: 'nohelp',    icon: 'brain',      color: '#e8e0fb', name: 'Sans aide',        desc: 'Finir l\'entraînement sans le bouton Aide.',   test: s => s.practiceNoHelp },
+  { id: 'precise',   icon: 'target',     color: '#fde3d6', name: 'Précision',        desc: 'Avoir 9 bonnes réponses sur 10 ou mieux.',     test: s => s.precise },
+  { id: 'challenge', icon: 'flag',       color: '#f9dbe6', name: 'Défi réussi',      desc: 'Gagner le défi.',                              test: s => s.challengesWon >= 1 },
+  { id: 'perfect',   icon: 'gem',        color: '#d5eeee', name: 'Sans faute',       desc: 'Gagner le défi sans perdre de cœur.',          test: s => s.challengePerfect },
+  { id: 'fast',      icon: 'timer',      color: '#fdefd2', name: 'Rapide',           desc: 'Gagner le défi avec le chrono.',               test: s => s.challengeTimerWon },
+  { id: 'fire',      icon: 'flame',      color: '#fbe2d2', name: 'En feu',           desc: '10 bonnes réponses de suite dans la course.',  test: s => s.raceBestStreak >= 10 },
+  { id: 'flash',     icon: 'zap',        color: '#f4def3', name: 'Éclair',           desc: 'Marquer 20 points dans la course.',            test: s => s.raceBest >= 20 },
+  { id: 'calc',      icon: 'calculator', color: '#d3ecf6', name: 'Maître du calcul', desc: 'Donner 50 bonnes réponses en tout.',           test: s => s.right >= 50 },
+  { id: 'brave',     icon: 'dumbbell',   color: '#d6f1e4', name: 'Courageux',        desc: 'Continuer après 10 erreurs. Bravo de t\'accrocher !', test: s => s.mistakes >= 10 },
+  { id: 'champion',  icon: 'crown',      color: '#fdefd2', name: 'Champion',         desc: 'Arriver au niveau 5.',                         test: s => levelOf(s.stars).level >= 5 }
 ];
-
 function checkBadges() {
-  let changed = true;
-  while (changed) {               // boucle : un badge peut faire monter de niveau et en débloquer un autre
-    changed = false;
+  let again = true;
+  while (again) {             // un badge donne des étoiles, qui peuvent débloquer « Champion »
+    again = false;
     for (const b of BADGES) {
-      if (!state.badges[b.id] && b.test(state)) {
-        state.badges[b.id] = Date.now();
-        state.xp += CONFIG.xp.badge;
-        toast(b.emo, `Badge débloqué : ${b.name} !`, `${b.desc} <b>+${CONFIG.xp.badge} XP</b>`);
-        changed = true;
+      if (!save.badges[b.id] && b.test(save)) {
+        save.badges[b.id] = Date.now();
+        save.stars += SETTINGS.stars.badge;
+        message(b.icon, `Nouveau badge : ${b.name}`, `${b.desc} (+${SETTINGS.stars.badge} étoiles)`);
+        again = true;
       }
     }
   }
-  save();
-  updateHeader();
+  store();
+  refreshHeader();
 }
 
-/* ---------- Petites animations de feedback ---------- */
-function toast(emo, title, text) {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.innerHTML = `<span class="t-emo">${emo}</span><div><b>${title}</b><br><small>${text}</small></div>`;
-  $('#toasts').append(t);
-  setTimeout(() => t.remove(), 4200);
+/* ---------- Messages à l'écran ---------- */
+function message(ico, title, text) {
+  const m = document.createElement('div');
+  m.className = 'message';
+  m.innerHTML = `<div class="ico-circle" style="background:var(--soft-primary)">${icon(ico)}</div><div><b>${title}</b><br><small>${text}</small></div>`;
+  $('#messages').append(m);
+  setTimeout(() => m.remove(), 4200);
 }
-function floatXP(n) {
+function showStars(n) {
   const s = document.createElement('div');
-  s.className = 'xp-float';
-  s.textContent = `+${n} XP`;
+  s.className = 'stars-float';
+  s.innerHTML = `+${n} ${icon('star', 'fill')}`;
   document.body.append(s);
   setTimeout(() => s.remove(), 1300);
 }
-function celebrate() {
-  if (reducedMotion()) return;
-  const emos = ['⭐', '🚀', '✨', '🪐', '🌟', '🎉'];
-  for (let i = 0; i < 26; i++) {
+function confetti() {
+  if (calm()) return;
+  const colors = ['#b4cbf5', '#d2c4f1', '#f8dca6', '#bfe6d2', '#f7c9ad', '#f2cdcd'];
+  for (let i = 0; i < 30; i++) {
     const c = document.createElement('span');
     c.className = 'confetti';
-    c.textContent = pick(emos);
-    c.style.left = rnd(0, 96) + 'vw';
+    c.style.left = rnd(0, 97) + 'vw';
+    c.style.background = pick(colors);
     c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
     c.style.animationDelay = (Math.random() * .5) + 's';
     document.body.append(c);
@@ -641,977 +650,911 @@ function celebrate() {
   }
 }
 
-/*
-   DROITE GRADUÉE EN SVG (réutilisée dans la Découverte)
-   points : [{v, color, label, emoji}]   arcs : [{from, to, color, label}]
-*/
-let svgUid = 0;
-function lineSVG({ min, max, points = [], arcs = [], every = 1 }) {
+/* ---------- Droite graduée (dessin SVG) ----------
+   points : [{ v, color, label }]   arrows : [{ from, to, color, label }] */
+let svgCount = 0;
+function numberLine({ min, max, points = [], arrows = [], every = 1 }) {
   const W = 720, H = 150, pad = 30, y = 100;
   const X = v => pad + (v - min) * (W - 2 * pad) / (max - min);
-  const uid = ++svgUid;
-  let s = `<svg class="nl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Droite graduée de ${S(min)} à ${S(max)}"><defs>`;
-  arcs.forEach((a, i) => {
-    s += `<marker id="mk${uid}_${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${a.color}"/></marker>`;
+  const id = ++svgCount;
+  let s = `<svg class="nl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Droite graduée"><defs>`;
+  arrows.forEach((a, i) => {
+    s += `<marker id="m${id}_${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${a.color}"/></marker>`;
   });
-  s += `<marker id="ax${uid}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e99595"/></marker></defs>`;
-  // Demi-droite négative (bleu) et positive (rouge)
+  s += `<marker id="end${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e99595"/></marker></defs>`;
+  // partie négative en bleu, partie positive en rose
   s += `<line x1="${X(min) - 12}" y1="${y}" x2="${X(0)}" y2="${y}" stroke="#7fa9e0" stroke-width="2.5"/>`;
-  s += `<line x1="${X(0)}" y1="${y}" x2="${X(max) + 16}" y2="${y}" stroke="#e99595" stroke-width="2.5" marker-end="url(#ax${uid})"/>`;
-  // Graduations
+  s += `<line x1="${X(0)}" y1="${y}" x2="${X(max) + 16}" y2="${y}" stroke="#e99595" stroke-width="2.5" marker-end="url(#end${id})"/>`;
   for (let v = min; v <= max; v++) {
-    const big = v === 0;
-    s += `<line x1="${X(v)}" y1="${y - (big ? 12 : 7)}" x2="${X(v)}" y2="${y + (big ? 12 : 7)}" style="stroke:var(--text)" stroke-width="${big ? 2 : 1}"/>`;
-    if (v % every === 0) s += `<text x="${X(v)}" y="${y + 32}" text-anchor="middle" font-size="17" font-weight="${big ? 700 : 500}" style="fill:${v < 0 ? 'var(--neg)' : v > 0 ? 'var(--pos)' : 'var(--text)'}">${S(v)}</text>`;
+    const zero = v === 0;
+    s += `<line x1="${X(v)}" y1="${y - (zero ? 12 : 7)}" x2="${X(v)}" y2="${y + (zero ? 12 : 7)}" style="stroke:var(--text)" stroke-width="${zero ? 2 : 1}"/>`;
+    if (v % every === 0) s += `<text x="${X(v)}" y="${y + 32}" text-anchor="middle" font-size="17" font-weight="${zero ? 700 : 500}" style="fill:${v < 0 ? 'var(--neg)' : v > 0 ? 'var(--pos)' : 'var(--text)'}">${S(v)}</text>`;
   }
-  // Arcs (déplacements)
-  arcs.forEach((a, i) => {
+  arrows.forEach((a, i) => {
     if (a.from === a.to) return;
     const x1 = X(a.from), x2 = X(a.to), h = Math.min(56, 18 + Math.abs(x2 - x1) * .2) + i * 14, mx = (x1 + x2) / 2;
-    s += `<path d="M${x1},${y - 8} Q${mx},${y - 8 - 2 * h} ${x2},${y - 8}" fill="none" stroke="${a.color}" stroke-width="2.2" marker-end="url(#mk${uid}_${i})"/>`;
+    s += `<path d="M${x1},${y - 8} Q${mx},${y - 8 - 2 * h} ${x2},${y - 8}" fill="none" stroke="${a.color}" stroke-width="2.2" marker-end="url(#m${id}_${i})"/>`;
     if (a.label) s += `<text x="${mx}" y="${y - 12 - h}" text-anchor="middle" font-size="17" font-weight="600" fill="${a.color}">${a.label}</text>`;
   });
-  // Points
   points.forEach(p => {
     if (p.v < min || p.v > max) return;
-    if (p.emoji) {
-      s += `<text x="${X(p.v)}" y="${y + 9}" text-anchor="middle" font-size="30">${p.emoji}</text>`;
-    } else {
-      s += `<circle cx="${X(p.v)}" cy="${y}" r="7" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>`;
-    }
-    if (p.label) s += `<text x="${X(p.v)}" y="${y - 18}" text-anchor="middle" font-size="18" font-weight="700" fill="${p.color || '#e2b154'}">${p.label}</text>`;
+    s += `<circle cx="${X(p.v)}" cy="${y}" r="${p.big ? 10 : 7}" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>`;
+    if (p.label) s += `<text x="${X(p.v)}" y="${y - 18}" text-anchor="middle" font-size="18" font-weight="700" fill="${p.color}">${p.label}</text>`;
   });
   return s + '</svg>';
 }
 
-/** Petite animation numérique (ease-in-out) avec requestAnimationFrame */
-let rafId = null;
-function animateValue(from, to, dur, onFrame, onEnd) {
-  cancelAnimationFrame(rafId);
-  const d = reducedMotion() ? 1 : dur;
-  const t0 = performance.now();
+// Petite animation d'une valeur (pour faire glisser un point)
+let frame = null;
+function slide(from, to, ms, onStep, onEnd) {
+  cancelAnimationFrame(frame);
+  const d = calm() ? 1 : ms, t0 = performance.now();
   const step = t => {
     const k = Math.min(1, (t - t0) / d);
     const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    onFrame(from + (to - from) * e);
-    if (k < 1) rafId = requestAnimationFrame(step); else if (onEnd) onEnd();
+    onStep(from + (to - from) * e);
+    if (k < 1) frame = requestAnimationFrame(step); else if (onEnd) onEnd();
   };
-  rafId = requestAnimationFrame(step);
+  frame = requestAnimationFrame(step);
 }
 
-/*
-   EXPLICATIONS RÉUTILISABLES (règles de calcul rédigées pas à pas)
-*/
-function addExplain(a, b) {
+/* ---------- Explications des calculs ---------- */
+function explainAdd(a, b) {
   const s = a + b;
-  if (a === 0 || b === 0) return `<p>Ajouter 0 ne change pas un nombre : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
+  if (a === 0 || b === 0) return `<p>Ajouter 0 ne change rien : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
   const da = Math.abs(a), db = Math.abs(b);
   if (Math.sign(a) === Math.sign(b)) {
-    return `<p>➊ ${C(a)} et ${C(b)} ont le <b>même signe</b> (${a > 0 ? '+' : '−'}).</p>
-            <p>➋ On <b>additionne</b> leurs distances à zéro : ${da} + ${db} = ${da + db}.</p>
-            <p>➌ On garde ce signe commun : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
+    return `<p><b>Étape 1.</b> ${C(a)} et ${C(b)} ont le <b>même signe</b> (${a > 0 ? '+' : '−'}).</p>
+            <p><b>Étape 2.</b> J'ajoute les distances à zéro : ${da} + ${db} = ${da + db}.</p>
+            <p><b>Étape 3.</b> Je garde le signe ${a > 0 ? '+' : '−'} : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
   }
-  if (da === db) return `<p>➊ ${C(a)} et ${C(b)} sont <b>opposés</b> (même distance à zéro, signes contraires).</p><p>➋ La somme de deux nombres opposés est toujours nulle : <b>${P(a)} + ${P(b)} = 0</b>.</p>`;
-  const big = da > db ? a : b;
-  return `<p>➊ ${C(a)} et ${C(b)} sont de <b>signes contraires</b>.</p>
-          <p>➋ On <b>soustrait</b> les distances à zéro (la plus grande moins la plus petite) : ${Math.max(da, db)} − ${Math.min(da, db)} = ${Math.abs(da - db)}.</p>
-          <p>➌ On prend le signe du nombre le plus éloigné de zéro, ici ${C(big)} : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
+  if (da === db) return `<p>${C(a)} et ${C(b)} sont des nombres <b>opposés</b>. Leur somme fait toujours 0.</p><p><b>${P(a)} + ${P(b)} = 0</b></p>`;
+  const far = da > db ? a : b;
+  return `<p><b>Étape 1.</b> ${C(a)} et ${C(b)} ont des <b>signes différents</b>.</p>
+          <p><b>Étape 2.</b> Je fais la grande distance moins la petite : ${Math.max(da, db)} − ${Math.min(da, db)} = ${Math.abs(da - db)}.</p>
+          <p><b>Étape 3.</b> Je garde le signe du nombre le plus loin de 0 (${C(far)}) : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
 }
-function addHint(a, b) {
-  if (a === 0 || b === 0) return 'Que se passe-t-il quand on ajoute 0 à un nombre ?';
+function helpAdd(a, b) {
+  if (a === 0 || b === 0) return 'Que se passe-t-il quand on ajoute 0 ?';
   return Math.sign(a) === Math.sign(b)
-    ? 'Les deux nombres ont le <b>même signe</b> : additionne leurs distances à zéro, puis garde ce signe.'
-    : 'Les signes sont <b>contraires</b> : fais la différence des distances à zéro, puis prends le signe du nombre le plus « loin » de zéro.';
+    ? 'Les deux nombres ont le <b>même signe</b>. Ajoute les distances à zéro et garde ce signe.'
+    : 'Les signes sont <b>différents</b>. Fais la grande distance moins la petite, puis prends le signe du nombre le plus loin de 0.';
 }
-function compareExplain(a, b) {
-  const rel = a < b ? '<' : a > b ? '>' : '=';
+function explainCompare(a, b) {
+  const sign = a < b ? '<' : a > b ? '>' : '=';
   let why;
   if (a === b) why = 'Les deux nombres sont égaux.';
-  else if (a === 0 || b === 0) why = '0 est plus grand que tous les nombres négatifs et plus petit que tous les nombres positifs.';
+  else if (a === 0 || b === 0) why = '0 est plus grand que les nombres négatifs et plus petit que les nombres positifs.';
   else if (Math.sign(a) !== Math.sign(b)) why = 'Un nombre <b>négatif</b> est toujours plus petit qu\'un nombre <b>positif</b>.';
-  else if (a < 0) why = `Les deux sont <b>négatifs</b> : le plus petit est celui qui a la plus <b>grande</b> distance à zéro (${Math.abs(a)} et ${Math.abs(b)}). Pense au thermomètre : −8 °C est plus froid que −3 °C !`;
-  else why = `Les deux sont <b>positifs</b> : on compare simplement leurs distances à zéro (${a} et ${b}).`;
-  return `<p>${why}</p><p>Sur la droite graduée, le plus petit est le plus à gauche. Donc <b>${S(a)} ${rel} ${S(b)}</b>.</p>`;
+  else if (a < 0) why = `Les deux nombres sont <b>négatifs</b>. Le plus petit est celui qui est le plus <b>loin</b> de 0. Exemple : −8 °C, c'est plus froid que −3 °C.`;
+  else why = 'Les deux nombres sont <b>positifs</b>. On compare comme d\'habitude.';
+  return `<p>${why}</p><p>Sur la droite graduée, le plus petit est à gauche. Donc <b>${S(a)} ${sign} ${S(b)}</b>.</p>`;
 }
 
-/*
-   GÉNÉRATEURS DE QUESTIONS
-   Chaque question : { type: 'qcm'|'input'|'gap', prompt, answer, choices?, hint, explain }
-   - qcm   : answer et choices sont des chaînes
-   - input : answer est un nombre entier
-   - gap   : comme input, le « __ » du prompt devient une case à compléter
-*/
-/** Construit 4 choix numériques distincts autour de la bonne réponse */
-function numChoices(ans, distractors) {
-  const set = new Set([ans]);
-  distractors.forEach(d => { if (set.size < 4) set.add(d); });
+/* ---------- Fabrique de questions ----------
+   type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
+function fourChoices(answer, others) {
+  const set = new Set([answer]);
+  others.forEach(o => { if (set.size < 4) set.add(o); });
   let k = 1;
-  while (set.size < 4) { set.add(ans + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * rnd(1, 2)); k++; }
+  while (set.size < 4) { set.add(answer + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * rnd(1, 2)); k++; }
   return shuffle([...set]).map(S);
 }
 
-const GEN = {
-  opposite({ r = 9, qcm = false } = {}) {
+const MAKE = {
+  opposite({ r = 9, buttons = false } = {}) {
     const a = rndNZ(r);
     const q = {
-      type: qcm ? 'qcm' : 'input',
-      prompt: `Quel est l'opposé de <b>${S(a)}</b> ?`,
-      answer: qcm ? S(-a) : -a,
-      hint: 'L\'opposé d\'un nombre est à la <b>même distance de zéro</b>, mais de l\'autre côté : on change seulement le signe.',
-      explain: `<p>${C(a)} et ${C(-a)} sont tous les deux à ${Math.abs(a)} unités de zéro, de part et d'autre de 0.</p><p>L'opposé de ${S(a)} est donc <b>${S(-a)}</b>.</p>`
+      type: buttons ? 'choice' : 'type',
+      text: `Quel est l'opposé de <b>${C(a)}</b> ?`,
+      answer: buttons ? S(-a) : -a,
+      help: 'Pour trouver l\'opposé, on garde le même nombre et on <b>change le signe</b>.',
+      explain: `<p>${C(a)} et ${C(-a)} sont à la même distance de 0 (${Math.abs(a)}), chacun d'un côté.</p><p>L'opposé de ${S(a)} est <b>${S(-a)}</b>.</p>`
     };
-    if (qcm) q.choices = numChoices(-a, [a, Math.abs(a) + 1, -a + (a > 0 ? -1 : 1)]);
+    if (buttons) q.choices = fourChoices(-a, [a, Math.abs(a) + 1, -a + (a > 0 ? -1 : 1)]);
     return q;
   },
   distance({ r = 9 } = {}) {
     const a = rndNZ(r);
     return {
-      type: 'input',
-      prompt: `Quelle est la distance à zéro de <b>${S(a)}</b> ?`,
+      type: 'type',
+      text: `Quelle est la distance à zéro de <b>${C(a)}</b> ?`,
       answer: Math.abs(a),
-      hint: 'La distance à zéro, c\'est le nombre de pas entre 0 et ce point. Une distance n\'est jamais négative !',
-      explain: `<p>Sur la droite graduée, il y a ${Math.abs(a)} unités entre 0 et ${C(a)}.</p><p>La distance à zéro de ${S(a)} est <b>${Math.abs(a)}</b> (on « enlève » le signe).</p>`
+      help: 'Compte le nombre de pas entre 0 et ce nombre. Une distance n\'a pas de signe −.',
+      explain: `<p>Entre 0 et ${C(a)}, il y a ${Math.abs(a)} pas.</p><p>La distance à zéro de ${S(a)} est <b>${Math.abs(a)}</b>.</p>`
     };
   },
-  compare({ r = 10, neg = false } = {}) {
+  compare({ r = 10, negOnly = false } = {}) {
     let a, b;
-    do { a = neg ? -rnd(1, r) : rndNZ(r); b = neg ? -rnd(1, r) : rndNZ(r); } while (a === b);
-    const ans = a < b ? '<' : '>';
-    let hint;
-    if (Math.sign(a) !== Math.sign(b)) hint = 'Un nombre positif est-il plus grand ou plus petit qu\'un nombre négatif ?';
-    else if (a < 0) hint = 'Deux nombres négatifs : le plus grand est celui qui est le plus <b>proche de zéro</b>. Pense au thermomètre !';
-    else hint = 'Deux nombres positifs : compare simplement leurs distances à zéro.';
+    do { a = negOnly ? -rnd(1, r) : rndNZ(r); b = negOnly ? -rnd(1, r) : rndNZ(r); } while (a === b);
+    let help;
+    if (Math.sign(a) !== Math.sign(b)) help = 'Un nombre positif est-il plus grand ou plus petit qu\'un nombre négatif ?';
+    else if (a < 0) help = 'Deux nombres négatifs : le plus grand est celui qui est le plus <b>près de 0</b>. Pense au thermomètre.';
+    else help = 'Deux nombres positifs : compare-les comme d\'habitude.';
     return {
-      type: 'qcm',
-      prompt: `Compare : <b>${S(a)}</b> &nbsp;?&nbsp; <b>${S(b)}</b>`,
-      answer: ans, choices: ['<', '>', '='],
-      hint, explain: compareExplain(a, b)
+      type: 'choice',
+      text: `Quel signe faut-il mettre ? &nbsp; <b>${C(a)}</b> &nbsp;…&nbsp; <b>${C(b)}</b>`,
+      answer: a < b ? '<' : '>', choices: ['<', '>', '='],
+      help, explain: explainCompare(a, b)
     };
   },
   smallest({ r = 10 } = {}) {
     const set = new Set();
     while (set.size < 4) set.add(rndNZ(r));
-    const nums = [...set];
-    const min = Math.min(...nums);
+    const nums = [...set], min = Math.min(...nums);
     return {
-      type: 'qcm',
-      prompt: 'Quel est le <b>plus petit</b> de ces nombres ?',
+      type: 'choice',
+      text: 'Quel est le <b>plus petit</b> nombre ?',
       answer: S(min), choices: shuffle(nums).map(S),
-      hint: 'Le plus petit nombre est celui qui est placé le plus à <b>gauche</b> sur la droite graduée.',
-      explain: `<p>Rangés du plus petit au plus grand : ${[...nums].sort((x, y) => x - y).map(C).join(' &lt; ')}.</p><p>Le plus petit est donc <b>${S(min)}</b>.</p>`
+      help: 'Imagine la droite graduée : le plus petit nombre est le plus à <b>gauche</b>.',
+      explain: `<p>Du plus petit au plus grand : ${[...nums].sort((x, y) => x - y).map(C).join(' &lt; ')}.</p><p>Le plus petit est <b>${S(min)}</b>.</p>`
     };
   },
-  add({ r = 9, mode = 'any', qcm = false } = {}) {
+  add({ r = 9, mode = 'any', buttons = false } = {}) {
     const a = rndNZ(r);
     let b = rndNZ(r);
     if (mode === 'same') b = Math.sign(a) * Math.abs(b);
     if (mode === 'diff') { b = -Math.sign(a) * Math.abs(b); if (Math.abs(b) === Math.abs(a)) b += -Math.sign(a); }
     const ans = a + b;
-    const q = { type: qcm ? 'qcm' : 'input', prompt: `Calcule : <b>${P(a)} + ${P(b)}</b>`, answer: qcm ? S(ans) : ans, hint: addHint(a, b), explain: addExplain(a, b) };
-    if (qcm) q.choices = numChoices(ans, [a - b, -ans, (Math.abs(a) + Math.abs(b)) * (ans < 0 ? 1 : -1)]);
+    const q = { type: buttons ? 'choice' : 'type', text: `Calcule : <b>${CP(a)} + ${CP(b)}</b>`, answer: buttons ? S(ans) : ans, help: helpAdd(a, b), explain: explainAdd(a, b) };
+    if (buttons) q.choices = fourChoices(ans, [a - b, -ans, (Math.abs(a) + Math.abs(b)) * (ans < 0 ? 1 : -1)]);
     return q;
   },
-  sub({ r = 9, qcm = false } = {}) {
-    const a = rndNZ(r), b = rndNZ(r);
-    const ans = a - b;
+  sub({ r = 9, buttons = false } = {}) {
+    const a = rndNZ(r), b = rndNZ(r), ans = a - b;
     const q = {
-      type: qcm ? 'qcm' : 'input',
-      prompt: `Calcule : <b>${P(a)} − ${P(b)}</b>`,
-      answer: qcm ? S(ans) : ans,
-      hint: 'Soustraire un nombre, c\'est <b>ajouter son opposé</b>. Transforme d\'abord la soustraction en addition !',
-      explain: `<p>➀ On transforme : ${CP(a)} − ${CP(b)} = ${CP(a)} + ${CP(-b)} (on ajoute l'opposé de ${S(b)}).</p>${addExplain(a, -b)}`
+      type: buttons ? 'choice' : 'type',
+      text: `Calcule : <b>${CP(a)} − ${CP(b)}</b>`,
+      answer: buttons ? S(ans) : ans,
+      help: 'Soustraire un nombre, c\'est <b>ajouter son opposé</b>. Commence par transformer le calcul.',
+      explain: `<p><b>D'abord :</b> ${CP(a)} − ${CP(b)} = ${CP(a)} + ${CP(-b)} (j'ajoute l'opposé de ${S(b)}).</p>${explainAdd(a, -b)}`
     };
-    if (qcm) q.choices = numChoices(ans, [a + b, -ans, -a - b]);
+    if (buttons) q.choices = fourChoices(ans, [a + b, -ans, -a - b]);
     return q;
   },
-  gapAdd({ r = 9 } = {}) {
+  missing({ r = 9 } = {}) {
     const a = rndNZ(r), x = rndNZ(r), c = a + x;
     return {
-      type: 'gap',
-      prompt: `Complète : <b>${P(a)} + </b>__<b> = ${P(c)}</b>`,
+      type: 'blank',
+      text: `Trouve le nombre qui manque : <b>${CP(a)} + </b>__<b> = ${CP(c)}</b>`,
       answer: x,
-      hint: `Sur la droite graduée, combien de pas faut-il faire pour aller de ${S(a)} à ${S(c)}, et dans quel sens (vers la droite = +, vers la gauche = −) ?`,
-      explain: `<p>On cherche le nombre qui, ajouté à ${S(a)}, donne ${S(c)}.</p>
-                <p>Il faut aller de ${C(a)} à ${C(c)} : ${Math.abs(x)} pas vers la ${x > 0 ? 'droite' : 'gauche'}, donc le nombre est <b>${S(x)}</b>.</p>
-                <p>Vérification : ${P(a)} + ${P(x)} = ${S(c)} ✔️</p>`
+      help: `Sur la droite graduée, pour aller de ${S(a)} à ${S(c)} : combien de pas ? Vers la droite (+) ou vers la gauche (−) ?`,
+      explain: `<p>Pour aller de ${C(a)} à ${C(c)}, je fais ${Math.abs(x)} pas vers la ${x > 0 ? 'droite' : 'gauche'}.</p>
+                <p>Le nombre qui manque est <b>${S(x)}</b>.</p><p>Je vérifie : ${P(a)} + ${P(x)} = ${S(c)}. C'est bon !</p>`
     };
   },
-  story() {
+  problem() {
     if (Math.random() < .5) {
       const t = rnd(-12, 6), d = rndNZ(10), t2 = t + d;
       return {
-        type: 'input',
-        prompt: `🌡️ Ce matin, sur la base lunaire, il fait <b>${S(t)} °C</b>. La température ${d > 0 ? 'monte' : 'baisse'} de <b>${Math.abs(d)} °C</b>. Quelle est la nouvelle température (en °C) ?`,
+        type: 'type',
+        text: `Le matin, il fait <b>${S(t)} °C</b>. Pendant la journée, la température ${d > 0 ? 'monte' : 'baisse'} de <b>${Math.abs(d)} °C</b>. Quelle température fait-il le soir ?`,
         answer: t2,
-        hint: d > 0 ? 'Une hausse de température, c\'est <b>ajouter un nombre positif</b>.' : 'Une baisse de température, c\'est <b>ajouter un nombre négatif</b>.',
-        explain: `<p>On traduit l'énoncé par un calcul : ${P(t)} + ${P(d)}.</p>${addExplain(t, d)}<p>La nouvelle température est <b>${S(t2)} °C</b>.</p>`
+        help: d > 0 ? 'Quand la température monte, on <b>ajoute un nombre positif</b>.' : 'Quand la température baisse, on <b>ajoute un nombre négatif</b>.',
+        explain: `<p>Je calcule : ${P(t)} + ${P(d)}.</p>${explainAdd(t, d)}<p>Le soir, il fait <b>${S(t2)} °C</b>.</p>`
       };
     }
     const e = rnd(-4, 3), d = rndNZ(6), e2 = e + d;
     return {
-      type: 'input',
-      prompt: `🛗 L'ascenseur de la station est à l'étage <b>${S(e)}</b> (les étages négatifs sont sous la surface). Il ${d > 0 ? 'monte' : 'descend'} de <b>${Math.abs(d)} étages</b>. À quel étage arrive-t-il ?`,
+      type: 'type',
+      text: `Un ascenseur est à l'étage <b>${S(e)}</b> (les étages négatifs sont sous le sol). Il ${d > 0 ? 'monte' : 'descend'} de <b>${Math.abs(d)} étages</b>. À quel étage arrive-t-il ?`,
       answer: e2,
-      hint: d > 0 ? 'Monter, c\'est ajouter un nombre positif.' : 'Descendre, c\'est ajouter un nombre négatif.',
-      explain: `<p>On calcule : ${P(e)} + ${P(d)}.</p>${addExplain(e, d)}<p>L'ascenseur arrive à l'étage <b>${S(e2)}</b>.</p>`
+      help: d > 0 ? 'Monter, c\'est ajouter un nombre positif.' : 'Descendre, c\'est ajouter un nombre négatif.',
+      explain: `<p>Je calcule : ${P(e)} + ${P(d)}.</p>${explainAdd(e, d)}<p>L'ascenseur arrive à l'étage <b>${S(e2)}</b>.</p>`
     };
   }
 };
 
-/*
-   COMPOSANT « QUESTION » (partagé par Entraînement, Mission et Sprint)
-   renderQuestion(conteneur, question, onDone(ok, réponse)) → { lock() }
-*/
-function renderQuestion(host, q, onDone) {
-  host.innerHTML = '';
-  let answered = false;
-  const prompt = document.createElement('div');
-  prompt.className = 'q-prompt';
-  host.append(prompt);
+/* ---------- Affichage d'une question ----------
+   showQuestion(zone, question, quandFini(juste, réponse)) renvoie { lock } */
+function showQuestion(zone, q, done) {
+  zone.innerHTML = '';
+  let finished = false;
+  const text = document.createElement('div');
+  text.className = 'question';
+  zone.append(text);
 
-  // --- Choix multiple ---
-  if (q.type === 'qcm') {
-    prompt.innerHTML = q.prompt;
+  if (q.type === 'choice') {
+    text.innerHTML = q.text;
     const grid = document.createElement('div');
     grid.className = 'choices';
-    const btns = q.choices.map(c => {
+    const buttons = q.choices.map(c => {
       const b = document.createElement('button');
       b.className = 'choice';
       b.textContent = c;
       b.onclick = () => {
-        if (answered) return;
-        answered = true;
+        if (finished) return;
         const ok = c === q.answer;
         b.classList.add(ok ? 'good' : 'bad');
         lock();
-        onDone(ok, c);
+        done(ok, c);
       };
       grid.append(b);
       return b;
     });
-    host.append(grid);
+    zone.append(grid);
     function lock() {
-      answered = true;
-      btns.forEach(b => { b.disabled = true; if (b.textContent === q.answer) b.classList.add('good'); });
+      finished = true;
+      buttons.forEach(b => { b.disabled = true; if (b.textContent === q.answer) b.classList.add('good'); });
     }
     return { lock };
   }
 
-  // --- Saisie (input) ou nombre manquant (gap) ---
+  // Réponse à taper (ou nombre manquant)
   const input = document.createElement('input');
-  input.className = 'num-input';
+  input.className = 'answer-input';
   input.type = 'text';
-  input.inputMode = 'text';
   input.autocomplete = 'off';
   input.placeholder = '?';
   input.setAttribute('aria-label', 'Ta réponse');
-  const sign = document.createElement('button');
-  sign.className = 'sign-btn';
-  sign.type = 'button';
-  sign.textContent = '+/−';
-  sign.title = 'Changer le signe';
-  sign.onclick = () => {             // pratique sur smartphone où le « − » est difficile à taper
+  const signBtn = document.createElement('button');
+  signBtn.className = 'sign-btn';
+  signBtn.type = 'button';
+  signBtn.textContent = '+ / −';
+  signBtn.title = 'Changer le signe';
+  signBtn.onclick = () => {      // utile sur tablette, où le signe − est difficile à trouver
     const v = input.value.trim().replace(/[−–]/g, '-');
     input.value = v.startsWith('-') ? v.slice(1) : v.startsWith('+') ? '-' + v.slice(1) : '-' + v;
     input.focus();
   };
   const help = document.createElement('div');
   help.className = 'input-help';
-  const validate = document.createElement('button');
-  validate.className = 'btn btn-good';
-  validate.textContent = '✔ Valider';
+  const ok = document.createElement('button');
+  ok.className = 'btn btn-ok';
+  ok.innerHTML = icon('check') + 'Valider';
+  const row = document.createElement('div');
+  row.className = 'answer-row';
 
-  if (q.type === 'gap') {
-    prompt.innerHTML = q.prompt.replace('__', '<span class="gap-slot"></span>');
-    const slot = $('.gap-slot', prompt);
-    slot.append(input, sign);
-    const row = document.createElement('div');
-    row.className = 'input-row';
-    row.append(validate);
-    host.append(row, help);
+  if (q.type === 'blank') {
+    text.innerHTML = q.text.replace('__', '<span class="blank"></span>');
+    $('.blank', text).append(input, signBtn);
+    row.append(ok);
   } else {
-    prompt.innerHTML = q.prompt;
-    const row = document.createElement('div');
-    row.className = 'input-row';
-    row.append(input, sign, validate);
-    host.append(row, help);
+    text.innerHTML = q.text;
+    row.append(input, signBtn, ok);
   }
+  zone.append(row, help);
 
   const submit = () => {
-    if (answered) return;
-    const v = parseRel(input.value);
+    if (finished) return;
+    const v = readNumber(input.value);
     if (Number.isNaN(v)) {
-      help.textContent = 'Écris un nombre entier, par exemple −4 ou +7 (le bouton +/− change le signe).';
+      help.textContent = 'Écris un nombre, par exemple −4 ou 7. Le bouton « + / − » change le signe.';
       input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
       return;
     }
     help.textContent = '';
-    answered = true;
-    const ok = v === q.answer;
-    input.classList.add(ok ? 'good' : 'bad');
+    const good = v === q.answer;
+    input.classList.add(good ? 'good' : 'bad');
     lock();
-    onDone(ok, v);
+    done(good, v);
   };
-  validate.onclick = submit;
+  ok.onclick = submit;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
   setTimeout(() => input.focus({ preventScroll: true }), 50);
 
-  function lock() { answered = true; input.disabled = true; sign.disabled = true; validate.disabled = true; }
+  function lock() { finished = true; input.disabled = true; signBtn.disabled = true; ok.disabled = true; }
   return { lock };
 }
 
-/** Bloc de correction bienveillant */
-function feedbackHTML(ok, q, extra = '') {
+function resultHTML(good, q, extra = '') {
   const shown = typeof q.answer === 'number' ? S(q.answer) : q.answer;
-  return `<div class="fb ${ok ? 'good' : 'bad'}">
-    <div class="fb-title">${ok ? '✅ ' + pick(CONFIG.good) : '💡 ' + pick(CONFIG.bad)}</div>
-    ${ok ? '' : `<p>La bonne réponse est <b>${shown}</b>.</p>`}
-    <div class="explain"><b>Correction :</b>${q.explain}</div>${extra}
+  return `<div class="result ${good ? 'good' : 'bad'}">
+    <div class="head">${icon(good ? 'circle-check' : 'circle-x')}${good ? pick(SETTINGS.goodWords) : pick(SETTINGS.badWords)}</div>
+    ${good ? '' : `<p>La bonne réponse est <b>${shown}</b>.</p>`}
+    <div><b>Explication :</b>${q.explain}</div>${extra}
   </div>`;
 }
 
-/*
-   NAVIGATION ENTRE LES VUES
-*/
-let currentView = 'home';
-function go(view) {
-  stopTimers();
-  currentView = view;
-  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
-  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.go === view));
-  if (view === 'home') renderHome();
-  if (view === 'discover') renderStep();
-  if (view === 'training' && !training.q) startTraining();
-  if (view === 'mission') missionShow('intro');
-  if (view === 'sprint') sprintShow('intro');
-  if (view === 'badges') renderBadges();
+/* ---------- Navigation ---------- */
+function go(page) {
+  stopEverything();
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + page));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.go === page));
+  if (page === 'home') showHome();
+  if (page === 'learn') showStep();
+  if (page === 'practice' && !practice.q) startPractice();
+  if (page === 'challenge') challengeScreen('intro');
+  if (page === 'race') raceScreen('intro');
+  if (page === 'rewards') showRewards();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
   if (b) go(b.dataset.go);
 });
-
-/** Arrête tous les chronomètres (changement de vue) */
-function stopTimers() {
-  clearInterval(mission.timerId);
-  clearInterval(sprint.timerId);
-  sprint.running = false;
-  cancelAnimationFrame(rafId);
-  discToken++;
+function stopEverything() {
+  clearInterval(challenge.timer);
+  clearInterval(race.timer);
+  race.running = false;
+  cancelAnimationFrame(frame);
+  stepToken++;
 }
 
-/* ---------- ACCUEIL ---------- */
-function renderHome() {
-  $('#heroTitle').textContent = CONFIG.title;
-  $('#heroSubtitle').textContent = `${CONFIG.subject} · ${CONFIG.audience}`;
-  $('#heroWelcome').textContent = CONFIG.welcome;
-  $('#stDiscover').textContent = state.discoveryDone ? '✅ Terminé' : `${state.discoverySeen.length}/${STEPS.length} étapes`;
-  $('#stTraining').textContent = state.trainingDone ? `Meilleur : ${state.trainingBest}/${TRAINING_PLAN.length}` : 'À commencer';
-  $('#stMission').textContent = state.missionsWon ? `🛰️ ${state.missionsWon} réussie(s)` : 'Prêt au décollage ?';
-  $('#stSprint').textContent = state.sprintBest ? `Record : ${state.sprintBest} pts` : 'Aucun record';
-  $('#stBadges').textContent = `${Object.keys(state.badges).length}/${BADGES.length} badges`;
+function showHome() {
+  $('#stLearn').textContent = save.lessonDone ? 'Terminé' : `${save.stepsSeen.length} / ${STEPS.length} étapes`;
+  $('#stPractice').textContent = save.practiceDone ? `Meilleur : ${save.practiceBest} / ${PRACTICE.length}` : 'Pas encore fait';
+  $('#stChallenge').textContent = save.challengesWon ? `Gagné ${save.challengesWon} fois` : 'Pas encore gagné';
+  $('#stRace').textContent = save.raceBest ? `Record : ${save.raceBest} points` : 'Pas encore de record';
+  $('#stRewards').textContent = `${Object.keys(save.badges).length} / ${BADGES.length} badges`;
 }
 
-/*
-   MODULE 1 – DÉCOUVERTE : étapes avec simulations interactives
-*/
-let discIndex = 0;
-let discToken = 0;   // invalide les animations/délais d'une étape quittée
+/* ---------- 1. J'apprends ---------- */
+let stepIndex = 0;
+let stepToken = 0;   // sert à arrêter les animations quand on change d'étape
+
+function slider(id, label, min, max, value) {
+  return `<div class="slider"><label for="${id}">${label} <output id="${id}Out"></output></label><input type="range" id="${id}" min="${min}" max="${max}" value="${value}"></div>`;
+}
+function remember(html) {
+  return `<div class="remember"><div class="title">${icon('lightbulb')}À retenir</div>${html}</div>`;
+}
 
 const STEPS = [
-  { // ---------- Étape 1 : thermomètre ----------
-    title: '1. Des nombres avec un signe',
-    render(body) {
+  {
+    title: 'Les nombres négatifs',
+    show(body) {
       body.innerHTML = `
-        <p>Dans la vie, on a besoin de nombres <b>en dessous de zéro</b> : températures en hiver, étages au sous-sol, profondeur sous la mer…
-           Ce sont les <b>nombres relatifs</b>.</p>
-        <div class="sim two-col">
-          <div class="thermo" aria-hidden="true">
-            <div class="thermo-scale">+30 °C</div>
+        <p>Quand il fait très froid, la température descend <b>sous 0</b>.</p>
+        <p>On écrit alors un signe <b class="neg">−</b> devant le nombre : <span class="neg">−5 °C</span>. C'est un <b>nombre négatif</b>.</p>
+        <div class="box two-col">
+          <div class="thermo" aria-hidden="true">+30 °C
             <div class="thermo-tube"><div class="thermo-fill" id="tFill"></div><div class="thermo-zero" style="bottom:40%"></div></div>
             <div class="thermo-bulb" id="tBulb"></div>
           </div>
           <div style="width:100%">
-            <div class="slider-row"><label for="tRange">🌡️ Fais varier la température <output id="tOut"></output></label>
-              <input type="range" id="tRange" min="-20" max="30" value="-6"></div>
+            ${slider('temp', 'Bouge le curseur :', -20, 30, -6)}
             <div class="eq" id="tBig"></div>
-            <p id="tMsg"></p>
+            <p id="tText"></p>
           </div>
         </div>
-        <div class="rule">📌 Un nombre relatif s'écrit avec un <b>signe</b> (+ ou −) et une <b>distance à zéro</b>.
-          Les nombres <span class="pos">positifs</span> sont plus grands que 0, les nombres <span class="neg">négatifs</span> plus petits que 0.
-          <b>0</b> est à la fois positif et négatif.</div>`;
-      const r = $('#tRange', body);
-      const upd = () => {
+        ${remember(`<p>Un nombre <span class="pos">positif</span> est plus grand que 0 : +3, +12…</p>
+          <p>Un nombre <span class="neg">négatif</span> est plus petit que 0 : −3, −12…</p>
+          <p>Ensemble, on les appelle les <b>nombres relatifs</b>.</p>`)}`;
+      const r = $('#temp', body);
+      const update = () => {
         const v = +r.value;
         const col = v < 0 ? 'var(--neg)' : v > 0 ? 'var(--pos)' : 'var(--muted)';
         $('#tFill', body).style.height = ((v + 20) / 50 * 100) + '%';
         $('#tFill', body).style.background = col;
         $('#tBulb', body).style.background = col;
-        $('#tOut', body).innerHTML = C(v) + ' °C';
+        $('#tempOut', body).innerHTML = C(v) + ' °C';
         $('#tBig', body).innerHTML = C(v) + ' °C';
-        $('#tMsg', body).innerHTML = v < 0
-          ? `${S(v)} est un nombre <b class="neg">négatif</b> : il fait ${-v} degrés <b>en dessous</b> de zéro. Brrr ! 🥶`
-          : v > 0 ? `${S(v)} est un nombre <b class="pos">positif</b> : il fait ${v} degrés <b>au-dessus</b> de zéro. ☀️ (On peut aussi écrire simplement ${v}.)`
-          : '0 °C : ni positif ni négatif… ou plutôt les deux ! L\'eau commence à geler. ❄️';
+        $('#tText', body).innerHTML = v < 0 ? `C'est un nombre <b class="neg">négatif</b>. Il fait ${-v} degrés sous zéro.`
+          : v > 0 ? `C'est un nombre <b class="pos">positif</b>. Il fait ${v} degrés au-dessus de zéro. On peut aussi écrire ${v}.`
+          : '0 °C : c\'est zéro. L\'eau commence à geler.';
       };
-      r.oninput = upd; upd();
+      r.oninput = update; update();
     }
   },
-  { // ---------- Étape 2 : droite graduée ----------
-    title: '2. La droite graduée',
-    render(body, token) {
+  {
+    title: 'La droite graduée',
+    show(body, token) {
       body.innerHTML = `
-        <p>On range les nombres relatifs sur une <b>droite graduée</b>. Le point <b>O</b> correspond à 0 (l'origine).
-           Les positifs sont à <b class="pos">droite</b>, les négatifs à <b class="neg">gauche</b>.</p>
-        <div class="sim">
-          <div class="nlbox" id="lineBox"></div>
-          <div class="slider-row"><label for="aRange">🚀 Déplace la fusée A <output id="aOut"></output></label>
-            <input type="range" id="aRange" min="-10" max="10" value="3"></div>
-          <p id="aMsg"></p>
-          <div class="info" id="aChallenge"></div>
+        <p>On peut placer les nombres relatifs sur une <b>droite graduée</b>.</p>
+        <p>Le point <b>O</b> est à 0. Les positifs sont à <b class="pos">droite</b>, les négatifs à <b class="neg">gauche</b>.</p>
+        <div class="box">
+          <div class="linebox" id="lineA"></div>
+          ${slider('posA', 'Déplace le point A :', -10, 10, 3)}
+          <p id="aText"></p>
+          <div class="note" id="aGame"></div>
         </div>
-        <div class="rule">📌 Le nombre qui repère un point sur la droite graduée s'appelle son <b>abscisse</b>. On écrit A(${S(-4)}).</div>`;
-      const r = $('#aRange', body);
+        ${remember('<p>Le nombre qui donne la place d\'un point s\'appelle son <b>abscisse</b>. On écrit par exemple A(−4).</p>')}`;
+      const r = $('#posA', body);
       let target = -7;
       const newTarget = () => { let t; do { t = rndNZ(9); } while (t === +r.value); target = t; };
-      const upd = () => {
+      const ask = () => { $('#aGame', body).innerHTML = `<b>Petit jeu :</b> place le point A sur <b>${C(target)}</b>.`; };
+      const update = () => {
         const v = +r.value;
-        $('#lineBox', body).innerHTML = lineSVG({ min: -10, max: 10, points: [{ v: 0, color: '#e2b154', label: 'O' }, { v, emoji: '🚀' }, { v, label: 'A', color: '#5fbccb' }] });
-        $('#aOut', body).innerHTML = 'A(' + C(v) + ')';
-        $('#aMsg', body).innerHTML = v === 0 ? 'A est sur l\'origine O : son abscisse est 0.'
-          : `L'abscisse de A est <b>${C(v)}</b> : A est à ${Math.abs(v)} unités ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
+        $('#lineA', body).innerHTML = numberLine({ min: -10, max: 10, points: [{ v: 0, color: '#e2b154', label: 'O' }, { v, color: '#5fbccb', label: 'A', big: true }] });
+        $('#posAOut', body).innerHTML = 'A(' + C(v) + ')';
+        $('#aText', body).innerHTML = v === 0 ? 'A est sur O. Son abscisse est 0.'
+          : `L'abscisse de A est <b>${C(v)}</b>. A est à ${Math.abs(v)} pas ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
         if (v === target) {
-          $('#aChallenge', body).innerHTML = `🎯 Bravo ! La fusée est bien au point d'abscisse ${C(target)}. Nouveau défi dans un instant…`;
-          setTimeout(() => { if (token !== discToken) return; newTarget(); showChallenge(); }, 1500);
+          $('#aGame', body).innerHTML = `Bravo ! A est bien sur ${C(target)}. On recommence…`;
+          setTimeout(() => { if (token !== stepToken) return; newTarget(); ask(); }, 1500);
         }
       };
-      const showChallenge = () => { $('#aChallenge', body).innerHTML = `🎯 <b>Mini-défi :</b> place la fusée au point d'abscisse <b>${C(target)}</b>.`; };
-      r.oninput = upd; showChallenge(); upd();
+      r.oninput = update; ask(); update();
     }
   },
-  { // ---------- Étape 3 : opposés & distance à zéro ----------
-    title: '3. Opposés et distance à zéro',
-    render(body) {
+  {
+    title: 'L\'opposé et la distance à zéro',
+    show(body) {
       body.innerHTML = `
-        <p>Deux nombres <b>opposés</b> sont à la <b>même distance de zéro</b>, mais de chaque côté. Comme un reflet dans un miroir placé sur 0 !</p>
-        <div class="sim">
-          <div class="nlbox" id="oppBox"></div>
-          <div class="slider-row"><label for="oRange">Choisis un nombre <output id="oOut"></output></label>
-            <input type="range" id="oRange" min="-10" max="10" value="6"></div>
-          <div class="eq" id="oEq"></div>
+        <p>Deux nombres <b>opposés</b> sont à la même distance de 0, mais chacun d'un côté. Comme dans un miroir !</p>
+        <div class="box">
+          <div class="linebox" id="lineO"></div>
+          ${slider('opp', 'Choisis un nombre :', -10, 10, 6)}
+          <div class="eq" id="oText"></div>
         </div>
-        <div class="rule">📌 La <b>distance à zéro</b> d'un nombre, c'est ce nombre sans son signe : la distance à zéro de −6 est 6.<br>
-          📌 L'<b>opposé</b> de ${S(6)} est ${S(-6)} ; l'opposé de ${S(-2)} est ${S(2)}. La somme de deux opposés vaut 0.</div>`;
-      const r = $('#oRange', body);
-      const upd = () => {
+        ${remember(`<p>La <b>distance à zéro</b>, c'est le nombre sans son signe. La distance à zéro de −6 est 6.</p>
+          <p>L'<b>opposé</b> de +6 est −6. L'opposé de −2 est +2.</p>`)}`;
+      const r = $('#opp', body);
+      const update = () => {
         const v = +r.value;
-        $('#oOut', body).innerHTML = C(v);
-        $('#oppBox', body).innerHTML = lineSVG({
+        $('#oppOut', body).innerHTML = C(v);
+        $('#lineO', body).innerHTML = numberLine({
           min: -10, max: 10,
           points: [{ v, color: '#5fbccb', label: 'M' }, { v: -v, color: '#a993dd', label: "M'" }],
-          arcs: v === 0 ? [] : [{ from: 0, to: v, color: '#5fbccb', label: String(Math.abs(v)) }, { from: 0, to: -v, color: '#a993dd', label: String(Math.abs(v)) }]
+          arrows: v === 0 ? [] : [{ from: 0, to: v, color: '#5fbccb', label: String(Math.abs(v)) }, { from: 0, to: -v, color: '#a993dd', label: String(Math.abs(v)) }]
         });
-        $('#oEq', body).innerHTML = v === 0 ? 'L\'opposé de 0 est 0 lui-même !'
-          : `Opposé de ${C(v)} → ${C(-v)} &nbsp;·&nbsp; distance à zéro : ${Math.abs(v)}`;
+        $('#oText', body).innerHTML = v === 0 ? 'L\'opposé de 0, c\'est 0.'
+          : `L'opposé de ${C(v)} est ${C(-v)}<br><small class="muted">Distance à zéro : ${Math.abs(v)}</small>`;
       };
-      r.oninput = upd; upd();
+      r.oninput = update; update();
     }
   },
-  { // ---------- Étape 4 : comparer ----------
-    title: '4. Comparer deux nombres relatifs',
-    render(body) {
+  {
+    title: 'Comparer deux nombres',
+    show(body) {
       body.innerHTML = `
-        <p>Sur la droite graduée, <b>le plus petit est toujours le plus à gauche</b>. Teste avec deux nombres !</p>
-        <div class="sim">
-          <div class="nlbox" id="cmpBox"></div>
-          <div class="slider-row"><label for="c1">Nombre A <output id="c1o"></output></label><input type="range" id="c1" min="-10" max="10" value="-7"></div>
-          <div class="slider-row"><label for="c2">Nombre B <output id="c2o"></output></label><input type="range" id="c2" min="-10" max="10" value="-2"></div>
-          <div class="big-compare" id="cmpBig"></div>
-          <div id="cmpWhy"></div>
+        <p>Sur la droite graduée, le nombre le plus petit est toujours <b>le plus à gauche</b>.</p>
+        <div class="box">
+          <div class="linebox" id="lineC"></div>
+          ${slider('nA', 'Nombre A :', -10, 10, -7)}
+          ${slider('nB', 'Nombre B :', -10, 10, -2)}
+          <div class="big-sign" id="cSign"></div>
+          <div id="cWhy"></div>
         </div>
-        <div class="rule">📌 Un nombre négatif est plus petit qu'un nombre positif.<br>
-          📌 Entre deux négatifs, le plus petit est celui qui a la plus <b>grande</b> distance à zéro : −7 &lt; −2.<br>
-          📌 Entre deux positifs, le plus petit est celui qui a la plus petite distance à zéro.</div>`;
-      const r1 = $('#c1', body), r2 = $('#c2', body);
-      const upd = () => {
-        const a = +r1.value, b = +r2.value;
-        $('#c1o', body).innerHTML = C(a); $('#c2o', body).innerHTML = C(b);
-        $('#cmpBox', body).innerHTML = lineSVG({ min: -10, max: 10, points: [{ v: a, color: '#5fbccb', label: 'A' }, { v: b, color: '#ef9f72', label: a === b ? 'A=B' : 'B' }] });
-        $('#cmpBig', body).innerHTML = `${C(a)} ${a < b ? '&lt;' : a > b ? '&gt;' : '='} ${C(b)}`;
-        $('#cmpWhy', body).innerHTML = compareExplain(a, b);
+        ${remember(`<p>Un nombre négatif est plus petit qu'un nombre positif : −5 &lt; +1.</p>
+          <p>Entre deux négatifs, le plus petit est le plus loin de 0 : −7 &lt; −2.</p>`)}`;
+      const ra = $('#nA', body), rb = $('#nB', body);
+      const update = () => {
+        const a = +ra.value, b = +rb.value;
+        $('#nAOut', body).innerHTML = C(a); $('#nBOut', body).innerHTML = C(b);
+        $('#lineC', body).innerHTML = numberLine({ min: -10, max: 10, points: [{ v: a, color: '#5fbccb', label: 'A' }, { v: b, color: '#ef9f72', label: a === b ? 'A = B' : 'B' }] });
+        $('#cSign', body).innerHTML = `${C(a)} ${a < b ? '&lt;' : a > b ? '&gt;' : '='} ${C(b)}`;
+        $('#cWhy', body).innerHTML = explainCompare(a, b);
       };
-      r1.oninput = r2.oninput = upd; upd();
+      ra.oninput = rb.oninput = update; update();
     }
   },
-  { // ---------- Étape 5 : addition avec la fusée ----------
-    title: '5. Additionner deux nombres relatifs',
-    render(body, token) { additionSim(body, token, false); }
-  },
-  { // ---------- Étape 6 : soustraction ----------
-    title: '6. Soustraire un nombre relatif',
-    render(body, token) { additionSim(body, token, true); }
-  },
-  { // ---------- Étape 7 : synthèse ----------
-    title: '7. Synthèse : les règles à retenir',
-    render(body) {
+  { title: 'Additionner', show(body, token) { moveDemo(body, token, false); } },
+  { title: 'Soustraire',  show(body, token) { moveDemo(body, token, true); } },
+  {
+    title: 'Résumé de la leçon',
+    show(body) {
       body.innerHTML = `
-        <div class="rules-grid">
-          <div class="rule-card"><h3>🔢 Nombre relatif</h3><p>Un signe + une distance à zéro. Positifs &gt; 0, négatifs &lt; 0.</p></div>
-          <div class="rule-card" style="border-color:var(--violet)"><h3>🪞 Opposés</h3><p>Même distance à zéro, signes contraires : ${S(4)} et ${S(-4)}. Leur somme vaut 0.</p></div>
-          <div class="rule-card" style="border-color:var(--cyan)"><h3>⚖️ Comparer</h3><p>Le plus petit est le plus à gauche. Négatif &lt; positif. Entre deux négatifs, le plus proche de 0 est le plus grand.</p></div>
-          <div class="rule-card" style="border-color:var(--good)"><h3>➕ Même signe</h3><p>On additionne les distances à zéro et on garde le signe : (−3) + (−5) = −8.</p></div>
-          <div class="rule-card" style="border-color:var(--orange)"><h3>➕ Signes contraires</h3><p>On soustrait les distances à zéro et on prend le signe du plus éloigné de 0 : (−7) + (+2) = −5.</p></div>
-          <div class="rule-card" style="border-color:var(--pos)"><h3>➖ Soustraction</h3><p>Soustraire, c'est ajouter l'opposé : (+3) − (−4) = (+3) + (+4) = +7.</p></div>
+        <div class="summary">
+          <div><h4>Nombre relatif</h4><p>Un signe + ou − et une distance à zéro.</p></div>
+          <div style="border-color:var(--violet)"><h4>Opposés</h4><p>Même distance à zéro, signes différents : +4 et −4.</p></div>
+          <div style="border-color:var(--cyan)"><h4>Comparer</h4><p>Le plus petit est à gauche. Entre deux négatifs, le plus près de 0 est le plus grand.</p></div>
+          <div style="border-color:var(--good)"><h4>Addition, même signe</h4><p>J'ajoute les distances et je garde le signe : (−3) + (−5) = −8.</p></div>
+          <div style="border-color:var(--orange)"><h4>Addition, signes différents</h4><p>Grande distance moins petite, signe du plus loin de 0 : (−7) + (+2) = −5.</p></div>
+          <div style="border-color:var(--pos)"><h4>Soustraction</h4><p>J'ajoute l'opposé : (+3) − (−4) = (+3) + (+4) = +7.</p></div>
         </div>
-        <div class="btn-row center"><button class="btn btn-accent" data-go="training">🎯 Je m'entraîne maintenant !</button></div>`;
+        <div class="btn-row center"><button class="btn btn-main" data-go="practice">${icon('pencil')}Je m'entraîne</button></div>`;
     }
   }
 ];
 
-/** Simulation de la fusée qui se déplace sur la droite (addition ou soustraction) */
-function additionSim(body, token, isSub) {
+// Démonstration : un point part de 0 et se déplace sur la droite
+function moveDemo(body, token, minus) {
   body.innerHTML = `
-    <p>${isSub
-      ? 'Pour soustraire un nombre relatif, on <b>ajoute son opposé</b>. La fusée fait alors exactement comme pour une addition !'
-      : 'La fusée part de 0, avance jusqu\'au premier nombre, puis se déplace du second : vers la <b class="pos">droite</b> s\'il est positif, vers la <b class="neg">gauche</b> s\'il est négatif.'}</p>
-    <div class="sim">
-      <div class="nlbox" id="addBox"></div>
-      <div class="slider-row"><label for="ad1">Premier nombre <output id="ad1o"></output></label><input type="range" id="ad1" min="-8" max="8" value="${isSub ? 3 : 5}"></div>
-      <div class="slider-row"><label for="ad2">Second nombre <output id="ad2o"></output></label><input type="range" id="ad2" min="-8" max="8" value="${isSub ? -4 : -7}"></div>
-      <div class="eq" id="addEq"></div>
-      <div class="btn-row center"><button class="btn btn-primary" id="addGo">🚀 Lancer la fusée</button></div>
-      <div id="addWhy"></div>
+    <p>${minus
+      ? 'Pour <b>soustraire</b> un nombre, on <b>ajoute son opposé</b>. Ensuite, on fait comme pour une addition.'
+      : 'Le point part de 0 et va au premier nombre. Ensuite, il avance du second nombre : vers la <b class="pos">droite</b> si le nombre est positif, vers la <b class="neg">gauche</b> s\'il est négatif.'}</p>
+    <div class="box">
+      <div class="linebox" id="lineM"></div>
+      ${slider('m1', 'Premier nombre :', -8, 8, minus ? 3 : 5)}
+      ${slider('m2', 'Deuxième nombre :', -8, 8, minus ? -4 : -7)}
+      <div class="eq" id="mEq"></div>
+      <div class="btn-row center"><button class="btn btn-main" id="mGo">${icon('play')}Voir le déplacement</button></div>
+      <div id="mWhy"></div>
     </div>
-    <div class="rule">${isSub
-      ? '📌 <b>a − b = a + (opposé de b)</b>. Exemple : (+3) − (−4) = (+3) + (+4) = +7.'
-      : '📌 <b>Même signe</b> : on additionne les distances à zéro et on garde le signe.<br>📌 <b>Signes contraires</b> : on soustrait les distances à zéro et on prend le signe du nombre le plus éloigné de zéro.'}</div>`;
-  const r1 = $('#ad1', body), r2 = $('#ad2', body);
-  let busy = false;
-  const draw = (rocket, arcs, res) => {
+    ${remember(minus
+      ? '<p><b>a − b = a + (l\'opposé de b)</b></p><p>Exemple : (+3) − (−4) = (+3) + (+4) = +7.</p>'
+      : '<p><b>Même signe :</b> j\'ajoute les distances à zéro et je garde le signe.</p><p><b>Signes différents :</b> grande distance moins petite, et je garde le signe du nombre le plus loin de 0.</p>')}`;
+  const r1 = $('#m1', body), r2 = $('#m2', body);
+  let moving = false;
+  const draw = (pos, arrows, end) => {
     const pts = [{ v: 0, color: '#e2b154', label: 'O' }];
-    if (res !== undefined) pts.push({ v: res, color: '#6fbf96' });
-    pts.push({ v: rocket, emoji: '🚀' });
-    $('#addBox', body).innerHTML = lineSVG({ min: -16, max: 16, every: 2, points: pts, arcs });
+    pts.push({ v: pos, color: end === undefined ? '#a993dd' : '#6fbf96', big: true });
+    $('#lineM', body).innerHTML = numberLine({ min: -16, max: 16, every: 2, points: pts, arrows });
   };
-  const eqText = (res) => {
-    const a = +r1.value, b = +r2.value, bb = isSub ? -b : b;
-    const r = res === undefined ? '<span style="color:var(--accent)">?</span>' : C(res);
-    return isSub ? `${CP(a)} − ${CP(b)} = ${CP(a)} + ${CP(bb)} = ${r}` : `${CP(a)} + ${CP(b)} = ${r}`;
+  const line = res => {
+    const a = +r1.value, b = +r2.value;
+    const r = res === undefined ? '<span class="muted">?</span>' : C(res);
+    return minus ? `${CP(a)} − ${CP(b)} = ${CP(a)} + ${CP(-b)} = ${r}` : `${CP(a)} + ${CP(b)} = ${r}`;
   };
   const reset = () => {
-    if (busy) return;
-    $('#ad1o', body).innerHTML = C(+r1.value); $('#ad2o', body).innerHTML = C(+r2.value);
-    draw(0, []); $('#addEq', body).innerHTML = eqText(); $('#addWhy', body).innerHTML = '';
+    if (moving) return;
+    $('#m1Out', body).innerHTML = C(+r1.value); $('#m2Out', body).innerHTML = C(+r2.value);
+    draw(0, []); $('#mEq', body).innerHTML = line(); $('#mWhy', body).innerHTML = '';
   };
   r1.oninput = r2.oninput = reset;
-  $('#addGo', body).onclick = () => {
-    if (busy) return;
-    busy = true; r1.disabled = r2.disabled = true;
-    const a = +r1.value, b = isSub ? -(+r2.value) : +r2.value, res = a + b;
-    const arcA = { from: 0, to: a, color: '#5fbccb', label: S(a) };
-    animateValue(0, a, 700 + Math.abs(a) * 80, v => draw(v, []), () => {
-      if (token !== discToken) return;
-      animateValue(a, res, 700 + Math.abs(b) * 80, v => draw(v, [arcA]), () => {
-        if (token !== discToken) return;
-        draw(res, [arcA, { from: a, to: res, color: '#ef9f72', label: S(b) }], res);
-        $('#addEq', body).innerHTML = eqText(res);
-        $('#addWhy', body).innerHTML = `<div class="info">${isSub ? `<p>On remplace « − ${P(+r2.value)} » par « + ${P(b)} ».</p>` : ''}${addExplain(a, b)}</div>`;
-        busy = false; r1.disabled = r2.disabled = false;
+  $('#mGo', body).onclick = () => {
+    if (moving) return;
+    moving = true; r1.disabled = r2.disabled = true;
+    const a = +r1.value, b = minus ? -(+r2.value) : +r2.value, res = a + b;
+    const first = { from: 0, to: a, color: '#5fbccb', label: S(a) };
+    slide(0, a, 700 + Math.abs(a) * 80, v => draw(v, []), () => {
+      if (token !== stepToken) return;
+      slide(a, res, 700 + Math.abs(b) * 80, v => draw(v, [first]), () => {
+        if (token !== stepToken) return;
+        draw(res, [first, { from: a, to: res, color: '#ef9f72', label: S(b) }], res);
+        $('#mEq', body).innerHTML = line(res);
+        $('#mWhy', body).innerHTML = `<div class="note">${minus ? `<p>Je remplace « − ${P(+r2.value)} » par « + ${P(b)} ».</p>` : ''}${explainAdd(a, b)}</div>`;
+        moving = false; r1.disabled = r2.disabled = false;
       });
     });
   };
   reset();
 }
 
-function renderStep() {
-  discToken++;
-  const token = discToken;
-  const step = STEPS[discIndex];
-  // Points de navigation
-  $('#discDots').innerHTML = STEPS.map((s, i) =>
-    `<button class="dot ${i === discIndex ? 'current' : ''} ${state.discoverySeen.includes(i) ? 'seen' : ''}" data-step="${i}" aria-label="Étape ${i + 1}">${i + 1}</button>`).join('');
-  $$('#discDots .dot').forEach(d => d.onclick = () => { discIndex = +d.dataset.step; renderStep(); });
-  $('#discTitle').textContent = step.title;
-  step.render($('#discBody'), token);
-  // Sur petit écran, on centre la droite graduée sur 0
-  $$('#discBody .nlbox').forEach(b => { b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; });
-  $('#discPrev').disabled = discIndex === 0;
-  $('#discNext').textContent = discIndex === STEPS.length - 1 ? '🏁 Terminer' : 'Suivant ➡';
-  // Progression : chaque étape vue rapporte de l'XP une seule fois
-  if (!state.discoverySeen.includes(discIndex)) {
-    state.discoverySeen.push(discIndex);
-    addXP(CONFIG.xp.discoverStep);
+function showStep() {
+  stepToken++;
+  const token = stepToken, step = STEPS[stepIndex];
+  $('#stepDots').innerHTML = STEPS.map((s, i) =>
+    `<button class="step-dot ${i === stepIndex ? 'current' : ''} ${save.stepsSeen.includes(i) ? 'seen' : ''}" data-step="${i}" title="${s.title}">${i + 1}</button>`).join('');
+  $$('#stepDots .step-dot').forEach(d => d.onclick = () => { stepIndex = +d.dataset.step; showStep(); });
+  $('#stepTitle').textContent = `Étape ${stepIndex + 1} sur ${STEPS.length} : ${step.title}`;
+  step.show($('#stepBody'), token);
+  // sur téléphone, on centre la droite graduée sur 0
+  $$('#stepBody .linebox').forEach(b => { b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; });
+  $('#stepPrev').disabled = stepIndex === 0;
+  $('#stepNext').innerHTML = stepIndex === STEPS.length - 1 ? `J'ai fini${icon('check')}` : `Suivant${icon('arrow-right')}`;
+  if (!save.stepsSeen.includes(stepIndex)) {
+    save.stepsSeen.push(stepIndex);
+    giveStars(SETTINGS.stars.step);
   }
 }
-$('#discPrev').onclick = () => { if (discIndex > 0) { discIndex--; renderStep(); } };
-$('#discNext').onclick = () => {
-  if (discIndex < STEPS.length - 1) { discIndex++; renderStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if (!state.discoveryDone && state.discoverySeen.length >= STEPS.length) {
-    state.discoveryDone = true;
-    toast('🔭', 'Découverte terminée !', 'Tu connais maintenant toutes les règles. Place à l\'entraînement !');
-    addXP(CONFIG.xp.discoverDone);
-    celebrate();
+$('#stepPrev').onclick = () => { if (stepIndex > 0) { stepIndex--; showStep(); } };
+$('#stepNext').onclick = () => {
+  if (stepIndex < STEPS.length - 1) { stepIndex++; showStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (!save.lessonDone && save.stepsSeen.length >= STEPS.length) {
+    save.lessonDone = true;
+    message('book-open', 'Leçon terminée !', 'Maintenant, entraîne-toi.');
+    giveStars(SETTINGS.stars.lessonDone);
+    confetti();
   }
-  go('training');
+  go('practice');
 };
 
-/*
-   MODULE 2 – ENTRAÎNEMENT : questions progressives, indice, correction
-   [générateur, options, niveau de difficulté]
-*/
-const TRAINING_PLAN = [
+/* ---------- 2. Je m'entraîne ----------
+   [type de question, réglages, difficulté 1 à 3] */
+const PRACTICE = [
   ['opposite', { r: 9 }, 1],
   ['distance', { r: 9 }, 1],
-  ['compare', { r: 10 }, 1],
-  ['compare', { r: 10, neg: true }, 2],
+  ['compare',  { r: 10 }, 1],
+  ['compare',  { r: 10, negOnly: true }, 2],
   ['smallest', { r: 10 }, 2],
-  ['add', { r: 9, mode: 'same' }, 2],
-  ['add', { r: 9, mode: 'diff' }, 2],
-  ['add', { r: 12 }, 3],
-  ['sub', { r: 9 }, 3],
-  ['sub', { r: 12 }, 3],
-  ['gapAdd', { r: 9 }, 3],
-  ['story', {}, 3]
+  ['add',      { r: 9, mode: 'same' }, 2],
+  ['add',      { r: 9, mode: 'diff' }, 2],
+  ['add',      { r: 12 }, 3],
+  ['sub',      { r: 9 }, 3],
+  ['sub',      { r: 12 }, 3],
+  ['missing',  { r: 9 }, 3],
+  ['problem',  {}, 3]
 ];
-const training = { i: 0, score: 0, hintUsed: false, hintsTotal: 0, q: null };
+const LEVEL_TAGS = { 1: ['Facile', 'easy'], 2: ['Moyen', 'medium'], 3: ['Difficile', 'hard'] };
+const practice = { i: 0, score: 0, helped: false, helps: 0, q: null };
 
-function startTraining() {
-  Object.assign(training, { i: 0, score: 0, hintUsed: false, hintsTotal: 0, q: null });
-  $('#trainPlay').classList.remove('hidden');
-  $('#trainEnd').classList.add('hidden');
-  nextTraining();
+function startPractice() {
+  Object.assign(practice, { i: 0, score: 0, helped: false, helps: 0, q: null });
+  $('#practicePlay').classList.remove('hidden');
+  $('#practiceEnd').classList.add('hidden');
+  nextPractice();
 }
-function nextTraining() {
-  const [gen, opts, lvl] = TRAINING_PLAN[training.i];
-  const q = GEN[gen](opts);
-  training.q = q;
-  training.hintUsed = false;
-  $('#trainCount').textContent = `Question ${training.i + 1} / ${TRAINING_PLAN.length}`;
-  $('#trainLevel').textContent = 'Niveau ' + '★'.repeat(lvl) + '☆'.repeat(3 - lvl);
-  $('#trainBar').style.width = (training.i / TRAINING_PLAN.length * 100) + '%';
-  $('#trainHintBox').classList.add('hidden');
-  $('#trainFb').innerHTML = '';
-  $('#trainNext').classList.add('hidden');
-  $('#trainHint').classList.remove('hidden');
-  $('#trainHint').disabled = false;
-  renderQuestion($('#trainQ'), q, ok => {
-    recordAnswer(ok);
-    if (ok) { training.score++; addXP(training.hintUsed ? CONFIG.xp.trainingWithHint : CONFIG.xp.training); }
+function nextPractice() {
+  const [kind, opts, lvl] = PRACTICE[practice.i];
+  const q = MAKE[kind](opts);
+  practice.q = q;
+  practice.helped = false;
+  $('#practiceCount').textContent = `Question ${practice.i + 1} sur ${PRACTICE.length}`;
+  $('#practiceLevel').textContent = LEVEL_TAGS[lvl][0];
+  $('#practiceLevel').className = 'tag ' + LEVEL_TAGS[lvl][1];
+  $('#practiceBar').style.width = (practice.i / PRACTICE.length * 100) + '%';
+  $('#practiceHintBox').classList.add('hidden');
+  $('#practiceResult').innerHTML = '';
+  $('#practiceNext').classList.add('hidden');
+  $('#practiceHint').classList.remove('hidden');
+  $('#practiceHint').disabled = false;
+  showQuestion($('#practiceQ'), q, good => {
+    countAnswer(good);
+    if (good) { practice.score++; giveStars(practice.helped ? SETTINGS.stars.practiceWithHelp : SETTINGS.stars.practice); }
     else checkBadges();
-    $('#trainFb').innerHTML = feedbackHTML(ok, q);
-    $('#trainHint').classList.add('hidden');
-    $('#trainNext').classList.remove('hidden');
-    $('#trainNext').textContent = training.i === TRAINING_PLAN.length - 1 ? '🏁 Voir mon bilan' : 'Question suivante ➡';
-    $('#trainNext').focus({ preventScroll: true });
+    $('#practiceResult').innerHTML = resultHTML(good, q);
+    $('#practiceHint').classList.add('hidden');
+    $('#practiceNext').classList.remove('hidden');
+    $('#practiceNext').innerHTML = practice.i === PRACTICE.length - 1 ? `Voir mon résultat${icon('arrow-right')}` : `Question suivante${icon('arrow-right')}`;
+    $('#practiceNext').focus({ preventScroll: true });
   });
 }
-$('#trainHint').onclick = () => {
-  if (!training.q) return;
-  if (!training.hintUsed) training.hintsTotal++;
-  training.hintUsed = true;
-  const box = $('#trainHintBox');
-  box.innerHTML = '💡 <b>Indice :</b> ' + training.q.hint;
-  box.classList.remove('hidden');
-  $('#trainHint').disabled = true;
+$('#practiceHint').onclick = () => {
+  if (!practice.q) return;
+  if (!practice.helped) practice.helps++;
+  practice.helped = true;
+  $('#practiceHintBox').innerHTML = `${icon('lightbulb')} <b>Aide :</b> ${practice.q.help}`;
+  $('#practiceHintBox').classList.remove('hidden');
+  $('#practiceHint').disabled = true;
 };
-$('#trainNext').onclick = () => {
-  training.i++;
-  if (training.i < TRAINING_PLAN.length) nextTraining(); else endTraining();
+$('#practiceNext').onclick = () => {
+  practice.i++;
+  if (practice.i < PRACTICE.length) nextPractice(); else endPractice();
 };
-function endTraining() {
-  const n = TRAINING_PLAN.length, sc = training.score;
-  state.trainingDone++;
-  state.trainingBest = Math.max(state.trainingBest, sc);
-  if (training.hintsTotal === 0) state.trainingNoHint = true;
-  if (sc / n >= .9) state.precision = true;
-  save(); checkBadges();
-  const msg = sc === n ? 'Incroyable, un sans-faute ! Tu es prêt(e) pour la Mission. 🏆'
-    : sc >= n * .75 ? 'Très beau travail ! Encore un petit effort et ce sera parfait. 🌟'
-    : sc >= n * .5 ? 'Bon entraînement ! Relis les corrections et recommence : tu vas progresser vite. 💪'
-    : 'Tu as osé te lancer, c\'est le plus important ! Revois la Découverte puis réessaie. 🌱';
-  $('#trainPlay').classList.add('hidden');
-  const end = $('#trainEnd');
-  end.classList.remove('hidden');
-  end.innerHTML = `<div style="font-size:3rem">${sc >= n * .75 ? '🏆' : '🚀'}</div>
-    <h3>Bilan de l'entraînement</h3>
+function endPractice() {
+  const n = PRACTICE.length, sc = practice.score;
+  save.practiceDone++;
+  save.practiceBest = Math.max(save.practiceBest, sc);
+  if (practice.helps === 0) save.practiceNoHelp = true;
+  if (sc / n >= .9) save.precise = true;
+  store(); checkBadges();
+  const text = sc === n ? 'Aucune erreur ! Tu es prêt pour le défi.'
+    : sc >= n * .75 ? 'Très bon travail ! Encore un petit effort.'
+    : sc >= n * .5 ? 'C\'est bien ! Relis les explications et recommence.'
+    : 'Tu as essayé, c\'est important. Relis la leçon et recommence.';
+  $('#practicePlay').classList.add('hidden');
+  $('#practiceEnd').classList.remove('hidden');
+  $('#practiceEnd').innerHTML = `
+    <div class="ico-circle a2" style="margin:0 auto 8px">${icon(sc >= n * .75 ? 'trophy' : 'pencil')}</div>
+    <h3>Ton résultat</h3>
     <p class="eq">${sc} / ${n}</p>
-    <p>${msg}</p>
-    <p class="muted">Indices utilisés : ${training.hintsTotal}</p>
+    <p>${text}</p>
+    <p class="muted">Aide utilisée : ${practice.helps} fois</p>
     <div class="btn-row center">
-      <button class="btn" id="trainAgain">🔄 Nouvel entraînement</button>
-      <button class="btn btn-primary" data-go="mission">🛰️ Passer à la Mission</button>
-      <button class="btn" data-go="discover">🔭 Revoir la Découverte</button>
+      <button class="btn" id="practiceAgain">${icon('rotate-ccw')}Recommencer</button>
+      <button class="btn btn-main" data-go="challenge">${icon('flag')}Aller au défi</button>
+      <button class="btn" data-go="learn">${icon('book-open')}Relire la leçon</button>
     </div>`;
-  $('#trainAgain').onclick = startTraining;
-  if (sc >= n * .75) celebrate();
-  training.q = null;    // le prochain passage dans le module relance une série
+  $('#practiceAgain').onclick = startPractice;
+  if (sc >= n * .75) confetti();
+  practice.q = null;
 }
 
-/*
-   MODULE 3 – MISSION : vies, points, chrono optionnel, questions variées
-*/
-const MISSION_PLAN = [
-  () => GEN.compare({ r: 12 }),
-  () => GEN.smallest({ r: 12 }),
-  () => GEN.add({ r: 10, qcm: true }),
-  () => GEN.opposite({ r: 15, qcm: true }),
-  () => GEN.add({ r: 12 }),
-  () => GEN.sub({ r: 10 }),
-  () => GEN.sub({ r: 10, qcm: true }),
-  () => GEN.gapAdd({ r: 10 }),
-  () => GEN.gapAdd({ r: 12 }),
-  () => GEN.story()
+/* ---------- 3. Le défi ---------- */
+const CHALLENGE = [
+  () => MAKE.compare({ r: 12 }),
+  () => MAKE.smallest({ r: 12 }),
+  () => MAKE.add({ r: 10, buttons: true }),
+  () => MAKE.opposite({ r: 15, buttons: true }),
+  () => MAKE.add({ r: 12 }),
+  () => MAKE.sub({ r: 10 }),
+  () => MAKE.sub({ r: 10, buttons: true }),
+  () => MAKE.missing({ r: 10 }),
+  () => MAKE.missing({ r: 12 }),
+  () => MAKE.problem()
 ];
-const mission = { i: 0, lives: 3, score: 0, correct: 0, timer: false, timeLeft: 0, timerId: null, qs: [], ctrl: null };
+const challenge = { i: 0, hearts: 3, score: 0, right: 0, withTimer: false, left: 0, timer: null, list: [], current: null };
 
-function missionShow(which) {
-  $('#missionIntro').classList.toggle('hidden', which !== 'intro');
-  $('#missionPlay').classList.toggle('hidden', which !== 'play');
-  $('#missionEnd').classList.toggle('hidden', which !== 'end');
+function challengeScreen(which) {
+  $('#challengeIntro').classList.toggle('hidden', which !== 'intro');
+  $('#challengePlay').classList.toggle('hidden', which !== 'play');
+  $('#challengeEnd').classList.toggle('hidden', which !== 'end');
 }
-$('#missionStart').onclick = () => {
-  Object.assign(mission, { i: 0, lives: CONFIG.missionLives, score: 0, correct: 0, timer: $('#missionTimer').checked });
-  mission.qs = shuffle(MISSION_PLAN).slice(0, CONFIG.missionLength).map(f => f());
-  state.missionsPlayed++; save();
-  $('#mTimerBar').classList.toggle('hidden', !mission.timer);
-  missionShow('play');
-  nextMission();
+$('#challengeStart').onclick = () => {
+  Object.assign(challenge, { i: 0, hearts: SETTINGS.hearts, score: 0, right: 0, withTimer: $('#challengeTimer').checked });
+  challenge.list = shuffle(CHALLENGE).slice(0, SETTINGS.challengeLength).map(make => make());
+  save.challengesPlayed++; store();
+  $('#cTimerBar').classList.toggle('hidden', !challenge.withTimer);
+  challengeScreen('play');
+  nextChallenge();
 };
-function updateHud() {
-  $('#mHearts').innerHTML = Array.from({ length: CONFIG.missionLives }, (_, k) => `<span class="${k < mission.lives ? '' : 'heart-lost'}">❤️</span>`).join('');
-  $('#mScore').textContent = mission.score;
-  $('#mCount').textContent = `${Math.min(mission.i + 1, CONFIG.missionLength)}/${CONFIG.missionLength}`;
-  $('#mEnergy').style.width = (mission.correct / CONFIG.missionLength * 100) + '%';
+function refreshScore() {
+  $('#cHearts').innerHTML = Array.from({ length: SETTINGS.hearts }, (_, k) => icon('heart', k < challenge.hearts ? 'fill' : 'lost')).join('');
+  $('#cScore').textContent = challenge.score;
+  $('#cCount').textContent = `${Math.min(challenge.i + 1, SETTINGS.challengeLength)} / ${SETTINGS.challengeLength}`;
 }
-function nextMission() {
-  const q = mission.qs[mission.i];
-  $('#missionFb').innerHTML = '';
-  $('#missionNext').classList.add('hidden');
-  updateHud();
-  mission.ctrl = renderQuestion($('#missionQ'), q, ok => answerMission(ok, q));
-  if (mission.timer) {
-    mission.timeLeft = CONFIG.missionTimePerQ;
-    const bar = $('#mTimer');
-    clearInterval(mission.timerId);
-    mission.timerId = setInterval(() => {
-      mission.timeLeft -= .1;
-      bar.style.width = Math.max(0, mission.timeLeft / CONFIG.missionTimePerQ * 100) + '%';
-      $('#mTimerBar').classList.toggle('low', mission.timeLeft < 6);
-      if (mission.timeLeft <= 0) {        // temps écoulé = réponse fausse
-        clearInterval(mission.timerId);
-        mission.ctrl.lock();
-        answerMission(false, q, true);
+function nextChallenge() {
+  const q = challenge.list[challenge.i];
+  $('#challengeResult').innerHTML = '';
+  $('#challengeNext').classList.add('hidden');
+  refreshScore();
+  challenge.current = showQuestion($('#challengeQ'), q, good => answerChallenge(good, q));
+  if (challenge.withTimer) {
+    challenge.left = SETTINGS.secondsPerQuestion;
+    clearInterval(challenge.timer);
+    challenge.timer = setInterval(() => {
+      challenge.left -= .1;
+      $('#cTimer').style.width = Math.max(0, challenge.left / SETTINGS.secondsPerQuestion * 100) + '%';
+      $('#cTimerBar').classList.toggle('low', challenge.left < 6);
+      if (challenge.left <= 0) {       // temps fini : on compte une erreur
+        clearInterval(challenge.timer);
+        challenge.current.lock();
+        answerChallenge(false, q, true);
       }
     }, 100);
   }
 }
-function answerMission(ok, q, timeout = false) {
-  clearInterval(mission.timerId);
-  recordAnswer(ok);
+function answerChallenge(good, q, timeUp = false) {
+  clearInterval(challenge.timer);
+  countAnswer(good);
   let extra = '';
-  if (ok) {
-    const bonus = mission.timer ? Math.round(Math.max(0, mission.timeLeft) * 4) : 0;
-    mission.score += 100 + bonus;
-    mission.correct++;
-    if (bonus) extra = `<p>⏱️ Bonus de rapidité : <b>+${bonus}</b> points</p>`;
-    addXP(CONFIG.xp.mission);
+  if (good) {
+    const bonus = challenge.withTimer ? Math.round(Math.max(0, challenge.left) * 4) : 0;
+    challenge.score += 100 + bonus;
+    challenge.right++;
+    if (bonus) extra = `<p>Bonus de vitesse : <b>+${bonus} points</b></p>`;
+    giveStars(SETTINGS.stars.challenge);
   } else {
-    mission.lives--;
-    extra = timeout ? '<p>⏱️ Le temps est écoulé… Respire, la prochaine sera la bonne !</p>' : '';
-    if (mission.lives > 0) extra += `<p>❤️ Il te reste ${mission.lives} vie${mission.lives > 1 ? 's' : ''}. Tu peux le faire !</p>`;
+    challenge.hearts--;
+    if (timeUp) extra = '<p>Le temps est fini. Ce n\'est pas grave !</p>';
+    if (challenge.hearts > 0) extra += `<p>Il te reste ${challenge.hearts} cœur${challenge.hearts > 1 ? 's' : ''}. Continue !</p>`;
     checkBadges();
   }
-  updateHud();
-  $('#missionFb').innerHTML = feedbackHTML(ok, q, extra);
-  const last = mission.i === CONFIG.missionLength - 1 || mission.lives <= 0;
-  $('#missionNext').textContent = last ? '🏁 Voir le résultat' : 'Continuer ➡';
-  $('#missionNext').classList.remove('hidden');
-  $('#missionNext').focus({ preventScroll: true });
+  refreshScore();
+  $('#challengeResult').innerHTML = resultHTML(good, q, extra);
+  const last = challenge.i === SETTINGS.challengeLength - 1 || challenge.hearts <= 0;
+  $('#challengeNext').innerHTML = last ? `Voir mon résultat${icon('arrow-right')}` : `Continuer${icon('arrow-right')}`;
+  $('#challengeNext').classList.remove('hidden');
+  $('#challengeNext').focus({ preventScroll: true });
 }
-$('#missionNext').onclick = () => {
-  if (mission.lives <= 0 || mission.i >= CONFIG.missionLength - 1) return endMission();
-  mission.i++;
-  nextMission();
+$('#challengeNext').onclick = () => {
+  if (challenge.hearts <= 0 || challenge.i >= SETTINGS.challengeLength - 1) return endChallenge();
+  challenge.i++;
+  nextChallenge();
 };
-function endMission() {
-  clearInterval(mission.timerId);
-  const won = mission.lives > 0;
-  const n = CONFIG.missionLength;
-  state.missionBest = Math.max(state.missionBest, mission.score);
+function endChallenge() {
+  clearInterval(challenge.timer);
+  const won = challenge.hearts > 0, n = SETTINGS.challengeLength;
+  save.challengeBest = Math.max(save.challengeBest, challenge.score);
   if (won) {
-    state.missionsWon++;
-    if (mission.lives === CONFIG.missionLives) state.missionPerfect = true;
-    if (mission.timer) state.missionTimerWon = true;
-    if (mission.correct / n >= .9) state.precision = true;
-    addXP(CONFIG.xp.missionWin);
-    celebrate();
+    save.challengesWon++;
+    if (challenge.hearts === SETTINGS.hearts) save.challengePerfect = true;
+    if (challenge.withTimer) save.challengeTimerWon = true;
+    if (challenge.right / n >= .9) save.precise = true;
+    giveStars(SETTINGS.stars.challengeWon);
+    confetti();
   }
-  save(); checkBadges();
-  missionShow('end');
-  $('#missionEnd').innerHTML = won
-    ? `<div style="font-size:3.2rem">🛰️✨</div><h3>Mission réussie ! La station Orion brille de nouveau !</h3>
-       <p class="eq">${mission.score} points</p>
-       <p>${mission.correct}/${n} bonnes réponses · ${'❤️'.repeat(mission.lives)} vie(s) restante(s)</p>
-       <p>${mission.lives === CONFIG.missionLives ? 'Sans perdre une seule vie : quel talent ! 💎' : 'L\'équipage te remercie, héros de l\'espace ! 🙌'}</p>`
-    : `<div style="font-size:3.2rem">🌌</div><h3>La station a encore besoin de toi !</h3>
-       <p class="eq">${mission.score} points</p>
-       <p>Tu as rallumé ${mission.correct} réacteur(s). Chaque essai te rend plus fort(e) : relis les corrections et retente ta chance ! 💪</p>`;
-  $('#missionEnd').innerHTML += `<p class="muted">Meilleur score : ${state.missionBest} points</p>
-    <div class="btn-row center"><button class="btn btn-primary" id="missionAgain">🔄 Nouvelle mission</button>
-    <button class="btn" data-go="training">🎯 M'entraîner</button><button class="btn" data-go="badges">🏅 Mes badges</button></div>`;
-  $('#missionAgain').onclick = () => missionShow('intro');
+  store(); checkBadges();
+  challengeScreen('end');
+  $('#challengeEnd').innerHTML = (won
+    ? `<div class="ico-circle a3" style="margin:0 auto 8px">${icon('trophy')}</div><h3>Défi réussi !</h3>
+       <p class="eq">${challenge.score} points</p>
+       <p>${challenge.right} bonnes réponses sur ${n}.</p>
+       <p>${challenge.hearts === SETTINGS.hearts ? 'Et sans perdre un seul cœur. Bravo !' : 'Bravo, tu as réussi !'}</p>`
+    : `<div class="ico-circle a3" style="margin:0 auto 8px">${icon('heart')}</div><h3>Plus de cœurs…</h3>
+       <p class="eq">${challenge.score} points</p>
+       <p>Tu as eu ${challenge.right} bonnes réponses. Relis les explications et réessaie : tu vas progresser !</p>`)
+    + `<p class="muted">Ton meilleur score : ${save.challengeBest} points</p>
+    <div class="btn-row center"><button class="btn btn-main" id="challengeAgain">${icon('rotate-ccw')}Rejouer</button>
+    <button class="btn" data-go="practice">${icon('pencil')}M'entraîner</button></div>`;
+  $('#challengeAgain').onclick = () => challengeScreen('intro');
 }
 
-/*
-   MODULE 4 – SPRINT : 60 s, questions rapides, score & série
-*/
-const sprint = { running: false, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: 0, end: 0, timerId: null };
-const SPRINT_GENS = [
-  () => GEN.compare({ r: 10 }),
-  () => GEN.add({ r: 9, qcm: true }),
-  () => GEN.add({ r: 6, qcm: true }),
-  () => GEN.sub({ r: 7, qcm: true }),
-  () => GEN.opposite({ r: 20, qcm: true })
+/* ---------- 4. La course ---------- */
+const race = { running: false, score: 0, streak: 0, bestStreak: 0, right: 0, answered: 0, end: 0, timer: null };
+const RACE = [
+  () => MAKE.compare({ r: 10 }),
+  () => MAKE.add({ r: 9, buttons: true }),
+  () => MAKE.add({ r: 6, buttons: true }),
+  () => MAKE.sub({ r: 7, buttons: true }),
+  () => MAKE.opposite({ r: 20, buttons: true })
 ];
-function sprintShow(which) {
-  sprint.running = which === 'play' ? sprint.running : false;
-  $('#sprintIntro').classList.toggle('hidden', which !== 'intro');
-  $('#sprintPlay').classList.toggle('hidden', which !== 'play');
-  $('#sprintEnd').classList.toggle('hidden', which !== 'end');
-  $('#sprintBest').textContent = state.sprintBest ? `🏆 Ton record : ${state.sprintBest} points · meilleure série : ${state.sprintBestStreak}` : 'Pas encore de record : à toi de jouer !';
+function raceScreen(which) {
+  if (which !== 'play') race.running = false;
+  $('#raceIntro').classList.toggle('hidden', which !== 'intro');
+  $('#racePlay').classList.toggle('hidden', which !== 'play');
+  $('#raceEnd').classList.toggle('hidden', which !== 'end');
+  $('#raceBest').textContent = save.raceBest ? `Ton record : ${save.raceBest} points` : 'Pas encore de record. À toi de jouer !';
 }
-$('#sprintStart').onclick = () => {
-  Object.assign(sprint, { running: true, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: 0, end: Date.now() + CONFIG.sprintDuration * 1000 });
-  sprintShow('play');
-  $('#sFlash').textContent = '';
-  updateSprintHud();
-  nextSprint();
-  clearInterval(sprint.timerId);
-  sprint.timerId = setInterval(() => {
-    const left = Math.max(0, (sprint.end - Date.now()) / 1000);
-    $('#sTime').textContent = Math.ceil(left);
-    $('#sBar').style.width = (left / CONFIG.sprintDuration * 100) + '%';
-    $('#sBar').parentElement.classList.toggle('low', left < 10);
-    if (left <= 0) endSprint();
+$('#raceStart').onclick = () => {
+  Object.assign(race, { running: true, score: 0, streak: 0, bestStreak: 0, right: 0, answered: 0, end: Date.now() + SETTINGS.raceSeconds * 1000 });
+  raceScreen('play');
+  race.running = true;
+  $('#rFlash').textContent = '';
+  refreshRace();
+  nextRace();
+  clearInterval(race.timer);
+  race.timer = setInterval(() => {
+    const left = Math.max(0, (race.end - Date.now()) / 1000);
+    $('#rTime').textContent = Math.ceil(left);
+    $('#rBar').style.width = (left / SETTINGS.raceSeconds * 100) + '%';
+    $('#rBar').parentElement.classList.toggle('low', left < 10);
+    if (left <= 0) endRace();
   }, 100);
 };
-function updateSprintHud() {
-  $('#sScore').textContent = sprint.score;
-  const st = $('#sStreak');
-  st.textContent = sprint.streak;
-  st.classList.remove('hot'); void st.offsetWidth;
-  if (sprint.streak && sprint.streak % 5 === 0) st.classList.add('hot');
+function refreshRace() {
+  $('#rScore').textContent = race.score;
+  const st = $('#rStreak');
+  st.textContent = race.streak;
+  st.classList.remove('pop'); void st.offsetWidth;
+  if (race.streak && race.streak % 5 === 0) st.classList.add('pop');
 }
-function nextSprint() {
-  if (!sprint.running) return;
-  const q = pick(SPRINT_GENS)();
-  renderQuestion($('#sprintQ'), q, ok => {
-    if (!sprint.running) return;
-    sprint.answered++;
-    recordAnswer(ok);
-    if (ok) {
-      sprint.correct++;
-      sprint.streak++;
-      sprint.bestStreak = Math.max(sprint.bestStreak, sprint.streak);
-      const pts = 1 + Math.floor(sprint.streak / 5);    // bonus de série
-      sprint.score += pts;
-      $('#sFlash').innerHTML = `<span style="color:var(--good)">✅ +${pts} ${sprint.streak >= 5 ? '🔥 Série en feu !' : pick(['Bien !', 'Top !', 'Oui !', 'Bravo !'])}</span>`;
+function nextRace() {
+  if (!race.running) return;
+  const q = pick(RACE)();
+  showQuestion($('#raceQ'), q, good => {
+    if (!race.running) return;
+    race.answered++;
+    countAnswer(good);
+    if (good) {
+      race.right++;
+      race.streak++;
+      race.bestStreak = Math.max(race.bestStreak, race.streak);
+      const pts = 1 + Math.floor(race.streak / 5);
+      race.score += pts;
+      $('#rFlash').innerHTML = `<span style="color:var(--good)">+${pts} ${race.streak >= 5 ? '· Super série !' : pick(['Bien !', 'Oui !', 'Bravo !'])}</span>`;
     } else {
-      sprint.streak = 0;
-      $('#sFlash').innerHTML = `<span style="color:var(--bad)">C'était ${q.answer}. Pas grave, enchaîne ! 💪</span>`;
+      race.streak = 0;
+      $('#rFlash').innerHTML = `<span style="color:var(--bad)">La réponse était ${q.answer}. Continue !</span>`;
     }
-    updateSprintHud();
-    setTimeout(nextSprint, ok ? 350 : 1100);
+    refreshRace();
+    setTimeout(nextRace, good ? 350 : 1100);
   });
 }
-function endSprint() {
-  if (!sprint.running) return;
-  sprint.running = false;
-  clearInterval(sprint.timerId);
-  const record = sprint.score > state.sprintBest;
-  state.sprintsPlayed++;
-  state.sprintBest = Math.max(state.sprintBest, sprint.score);
-  state.sprintBestStreak = Math.max(state.sprintBestStreak, sprint.bestStreak);
-  save();
-  addXP(sprint.correct * CONFIG.xp.sprint);
+function endRace() {
+  if (!race.running) return;
+  race.running = false;
+  clearInterval(race.timer);
+  const record = race.score > save.raceBest;
+  save.racesPlayed++;
+  save.raceBest = Math.max(save.raceBest, race.score);
+  save.raceBestStreak = Math.max(save.raceBestStreak, race.bestStreak);
+  store();
+  giveStars(race.right * SETTINGS.stars.race);
   checkBadges();
-  sprintShow('end');
-  const rate = sprint.answered ? Math.round(sprint.correct / sprint.answered * 100) : 0;
-  $('#sprintEnd').innerHTML = `<div style="font-size:3rem">${record ? '🏆' : '⚡'}</div>
-    <h3>${record ? 'Nouveau record !' : 'Sprint terminé !'}</h3>
-    <p class="eq">${sprint.score} points</p>
+  raceScreen('end');
+  $('#raceEnd').innerHTML = `
+    <div class="ico-circle a4" style="margin:0 auto 8px">${icon(record ? 'trophy' : 'timer')}</div>
+    <h3>${record ? 'Nouveau record !' : 'Course terminée !'}</h3>
+    <p class="eq">${race.score} points</p>
     <div class="stats">
-      <div class="stat"><div class="value">${sprint.correct}/${sprint.answered}</div><div class="label">Bonnes réponses</div></div>
-      <div class="stat"><div class="value">${rate} %</div><div class="label">Réussite</div></div>
-      <div class="stat"><div class="value">🔥 ${sprint.bestStreak}</div><div class="label">Meilleure série</div></div>
+      <div class="stat"><div class="value">${race.right} / ${race.answered}</div><div class="label">Bonnes réponses</div></div>
+      <div class="stat"><div class="value">${race.bestStreak}</div><div class="label">Meilleure série</div></div>
     </div>
-    <p>${record ? 'Tu as battu ton record, félicitations ! 🎉' : sprint.score > 0 ? 'Belle course ! Chaque sprint t\'entraîne à calculer plus vite. 🚀' : 'Le plus dur, c\'est de commencer… et c\'est fait ! Réessaie 💪'}</p>
-    <div class="btn-row center"><button class="btn btn-primary" id="sprintAgain">🔄 Rejouer</button><button class="btn" data-go="badges">🏅 Mes badges</button></div>`;
-  $('#sprintAgain').onclick = () => $('#sprintStart').click();
-  if (record && sprint.score > 0) celebrate();
+    <p>${record ? 'Tu as battu ton record. Bravo !' : race.score > 0 ? 'Bonne course ! Rejoue pour aller encore plus vite.' : 'Rejoue, tu vas y arriver !'}</p>
+    <div class="btn-row center"><button class="btn btn-main" id="raceAgain">${icon('rotate-ccw')}Rejouer</button><button class="btn" data-go="rewards">${icon('award')}Mes récompenses</button></div>`;
+  $('#raceAgain').onclick = () => $('#raceStart').click();
+  if (record && race.score > 0) confetti();
 }
 
-/*
-   MODULE 5 – BADGES & PROGRESSION
-*/
-function renderBadges() {
-  const L = levelInfo();
-  const unlocked = Object.keys(state.badges).length;
+/* ---------- 5. Mes récompenses ---------- */
+function showRewards() {
+  const L = levelOf(), count = Object.keys(save.badges).length;
   $('#levelCard').innerHTML = `
-    <div class="level-orb" style="--p:${L.pct}%"><div><div class="muted" style="font-size:.8rem">NIVEAU</div><div class="n">${L.level}</div></div></div>
+    <div class="ring" style="--p:${L.pct}%"><div><div class="muted" style="font-size:.8rem">Niveau</div><div class="n">${L.level}</div></div></div>
     <div>
-      <h3>👩‍🚀 ${L.title}</h3>
-      <p><b>${state.xp} XP</b> au total · encore <b>${CONFIG.xpPerLevel - L.inLevel} XP</b> pour le niveau ${L.level + 1}</p>
+      <h3>${L.name}</h3>
+      <p>Tu as <b>${save.stars} étoiles</b>. Encore <b>${SETTINGS.starsPerLevel - L.inLevel}</b> pour passer au niveau ${L.level + 1}.</p>
       <div class="bar"><span style="width:${L.pct}%"></span></div>
-      <p class="muted">🏅 ${unlocked} / ${BADGES.length} badges débloqués</p>
+      <p class="muted">${count} badge${count > 1 ? 's' : ''} sur ${BADGES.length}</p>
     </div>`;
-  const rate = state.totalAnswered ? Math.round(state.totalCorrect / state.totalAnswered * 100) : 0;
+  const rate = save.answered ? Math.round(save.right / save.answered * 100) : 0;
   const stats = [
-    ['✅', state.totalCorrect, 'Bonnes réponses'],
-    ['🎯', rate + ' %', 'Taux de réussite'],
-    ['🔭', `${state.discoverySeen.length}/${STEPS.length}`, 'Étapes découvertes'],
-    ['📘', state.trainingDone, 'Entraînements finis'],
-    ['🛰️', `${state.missionsWon}/${state.missionsPlayed}`, 'Missions réussies'],
-    ['⚡', state.sprintBest, 'Record Sprint'],
-    ['🔥', state.sprintBestStreak, 'Meilleure série']
+    [save.right, 'Bonnes réponses'],
+    [rate + ' %', 'Réussite'],
+    [`${save.stepsSeen.length} / ${STEPS.length}`, 'Étapes de la leçon'],
+    [save.practiceDone, 'Entraînements finis'],
+    [`${save.challengesWon} / ${save.challengesPlayed}`, 'Défis gagnés'],
+    [save.raceBest, 'Record de la course']
   ];
-  $('#statsGrid').innerHTML = stats.map(([e, v, l]) => `<div class="stat"><div class="value">${e} ${v}</div><div class="label">${l}</div></div>`).join('');
+  $('#statsGrid').innerHTML = stats.map(([v, l]) => `<div class="stat"><div class="value">${v}</div><div class="label">${l}</div></div>`).join('');
   $('#badgeGrid').innerHTML = BADGES.map(b => {
-    const got = state.badges[b.id];
-    const date = got ? new Date(got).toLocaleDateString('fr-FR') : '';
-    return `<div class="badge ${got ? '' : 'locked'}" title="${b.desc}">
-      <span class="b-emo">${b.emo}</span><h4>${b.name}</h4><p>${b.desc}</p>
-      ${got ? `<p style="color:var(--good);font-weight:700">Obtenu le ${date}</p>` : ''}</div>`;
+    const got = save.badges[b.id];
+    return `<div class="badge ${got ? '' : 'locked'}">
+      ${got ? '' : `<span class="lock">${icon('lock')}</span>`}
+      <div class="ico-circle" style="background:${b.color};color:#3b4060">${icon(b.icon)}</div>
+      <h4>${b.name}</h4><p>${b.desc}</p>
+      ${got ? `<p class="date">Gagné le ${new Date(got).toLocaleDateString('fr-FR')}</p>` : ''}</div>`;
   }).join('');
 }
 $('#btnReset').onclick = () => {
-  if (!confirm('Veux-tu vraiment effacer toute ta progression (XP, statistiques et badges) ?')) return;
-  const prefs = state.prefs;
-  state = defaultState();
-  state.prefs = prefs;
-  save();
-  updateHeader();
-  renderBadges();
-  training.q = null;
-  toast('🧹', 'Progression réinitialisée', 'Un nouveau voyage commence. Bonne mission !');
+  if (!confirm('Tu veux vraiment tout effacer ? Tes étoiles et tes badges vont disparaître.')) return;
+  const prefs = save.prefs;
+  save = emptySave();
+  save.prefs = prefs;
+  store();
+  refreshHeader();
+  showRewards();
+  practice.q = null;
+  message('rotate-ccw', 'C\'est reparti !', 'Tout est remis à zéro.');
 };
 
-/*
-   PRÉFÉRENCES D'AFFICHAGE (thème, mode projection) & DÉMARRAGE
-*/
+/* ---------- Affichage : couleurs et taille du texte ---------- */
 function applyPrefs() {
-  document.documentElement.dataset.theme = state.prefs.theme;
-  document.documentElement.classList.toggle('big', state.prefs.big);
+  const dark = save.prefs.theme === 'dark';
+  document.documentElement.dataset.theme = save.prefs.theme;
+  document.documentElement.classList.toggle('big', save.prefs.big);
+  $('#btnTheme').innerHTML = icon(dark ? 'sun' : 'moon') + `<span>${dark ? 'Mode jour' : 'Mode nuit'}</span>`;
+  $('#btnBig').innerHTML = icon(save.prefs.big ? 'zoom-out' : 'zoom-in') + `<span>${save.prefs.big ? 'Réduire' : 'Agrandir'}</span>`;
 }
-$('#btnTheme').onclick = () => { state.prefs.theme = state.prefs.theme === 'dark' ? 'light' : 'dark'; applyPrefs(); save(); };
-$('#btnBig').onclick = () => { state.prefs.big = !state.prefs.big; applyPrefs(); save(); };
+$('#btnTheme').onclick = () => { save.prefs.theme = save.prefs.theme === 'dark' ? 'light' : 'dark'; applyPrefs(); store(); };
+$('#btnBig').onclick = () => { save.prefs.big = !save.prefs.big; applyPrefs(); store(); };
 
-document.title = CONFIG.title;
-$('#appTitle').textContent = CONFIG.title;
 applyPrefs();
-updateHeader();
+refreshHeader();
 go('home');
 </script>
 </body>
