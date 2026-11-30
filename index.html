@@ -6,7 +6,6 @@
 <title>Mission Relatifs</title>
 <meta name="description" content="Application pédagogique interactive sur les nombres relatifs – 1ère année collège">
 <!--
-  ============================================================================
   MISSION RELATIFS – Application pédagogique en un seul fichier
   Thème   : Les nombres relatifs (repérage, opposés, comparaison, addition,
             soustraction)
@@ -19,52 +18,51 @@
     3. JS   : CONFIG (textes faciles à modifier) → outils → sauvegarde/XP/badges
               → générateurs de questions → composant question → modules
   Aucune dépendance externe : ouvrir le fichier dans un navigateur suffit.
-  ============================================================================
 -->
 <style>
-/* ========================= 1. THÈME & VARIABLES ========================= */
+/* 1. THÈME & VARIABLES */
 :root {
-  --bg: #0b1033;
-  --bg2: #151c52;
-  --card: #1c2462;
-  --card2: #252f78;
-  --text: #f4f6ff;
-  --muted: #b3bbeb;
-  --border: rgba(255,255,255,.12);
-  --primary: #5b8cff;
-  --accent: #ffcc33;
-  --good: #2ecc71;
-  --bad: #ff5c7a;
-  --violet: #a66bff;
-  --cyan: #29d3e6;
-  --orange: #ff9f43;
-  --neg: #4fa3ff;   /* couleur des nombres négatifs */
-  --pos: #ff6b6b;   /* couleur des nombres positifs */
-  --shadow: 0 10px 30px rgba(0,0,0,.35);
-  --radius: 20px;
-  --star-opacity: .7;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --bg: #eef2ff;
-  --bg2: #dfe6ff;
+  --bg: #f7f5fb;
+  --bg2: #eaf1fb;
   --card: #ffffff;
-  --card2: #f1f4ff;
-  --text: #18204d;
-  --muted: #545d8c;
-  --border: rgba(24,32,77,.14);
-  --primary: #3a66e6;
-  --accent: #d99a00;
-  --good: #179c52;
-  --bad: #e0244a;
-  --violet: #7d3ee0;
-  --cyan: #0b9fb3;
-  --orange: #e07a10;
-  --neg: #1f6fd6;
-  --pos: #d63a3a;
-  --shadow: 0 8px 24px rgba(30,40,110,.12);
+  --card2: #f5f3fa;
+  --text: #3b4060;
+  --muted: #8b90a9;
+  --border: rgba(59,64,96,.09);
+  --primary: #7c9fe6;
+  --accent: #e9b65c;
+  --good: #4fae86;
+  --bad: #e07c7c;
+  --violet: #a993dd;
+  --cyan: #5fbccb;
+  --orange: #f0a679;
+  --neg: #6f9fd8;   /* nombres négatifs */
+  --pos: #e08585;   /* nombres positifs */
+  --shadow: 0 4px 18px rgba(110,100,160,.08);
+  --radius: 18px;
   --star-opacity: 0;
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1f2336;
+  --bg2: #272c43;
+  --card: #2a3049;
+  --card2: #333a55;
+  --text: #eceef6;
+  --muted: #a6acc5;
+  --border: rgba(255,255,255,.08);
+  --primary: #93b2ee;
+  --accent: #f0c987;
+  --good: #8fd1b0;
+  --bad: #f0a3a3;
+  --violet: #c2b2ec;
+  --cyan: #9fdbe5;
+  --orange: #f3bd97;
+  --neg: #93b9ea;
+  --pos: #f0a6a6;
+  --shadow: 0 6px 20px rgba(0,0,0,.25);
+  --star-opacity: .3;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -98,7 +96,7 @@ button { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .center { text-align: center; }
 
-/* ========================= BARRE DU HAUT ========================= */
+/* BARRE DU HAUT */
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -107,12 +105,12 @@ button { font: inherit; color: inherit; }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; cursor: pointer; background: none; border: 0; padding: 0; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.15rem; cursor: pointer; background: none; border: 0; padding: 0; }
 .brand .logo { font-size: 1.6rem; }
 .xpbox { flex: 1; min-width: 160px; max-width: 360px; margin-left: auto; }
 .xpbox .xp-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 600; }
-.bar { height: 12px; border-radius: 99px; background: var(--card2); overflow: hidden; border: 1px solid var(--border); }
-.bar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--orange)); transition: width .5s ease; }
+.bar { height: 7px; border-radius: 99px; background: var(--card2); overflow: hidden; border: 1px solid var(--border); }
+.bar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #f4d08f, #f2b897); transition: width .5s ease; }
 .icon-btn {
   min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
   background: var(--card); cursor: pointer; font-size: 1.15rem;
@@ -126,9 +124,9 @@ button { font: inherit; color: inherit; }
   flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); border-radius: 99px;
   padding: 8px 14px; cursor: pointer; font-weight: 600; white-space: nowrap; min-height: 42px;
 }
-.tab.active { background: var(--primary); color: #fff; border-color: transparent; }
+.tab.active { background: #c9d9f7; color: #2f3554; border-color: transparent; }
 
-/* ========================= MISE EN PAGE ========================= */
+/* MISE EN PAGE */
 main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 60px; }
 .view { display: none; animation: fadeIn .35s ease; }
 .view.active { display: block; }
@@ -142,7 +140,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 60px; }
 .section-title .emo { font-size: 2rem; }
 .section-title h2 { margin: 0; font-size: 1.6rem; }
 
-/* ========================= BOUTONS ========================= */
+/* BOUTONS */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 10px 20px; border-radius: 14px; border: 1px solid var(--border);
@@ -152,60 +150,65 @@ main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 60px; }
 .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
 .btn:active:not(:disabled) { transform: translateY(0); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: linear-gradient(135deg, var(--primary), var(--violet)); color: #fff; border: 0; }
-.btn-accent  { background: linear-gradient(135deg, var(--accent), var(--orange)); color: #241a00; border: 0; }
-.btn-good    { background: var(--good); color: #fff; border: 0; }
-.btn-danger  { background: transparent; color: var(--bad); border: 2px solid var(--bad); }
+.btn-primary { background: linear-gradient(135deg, #b4cbf5, #d2c4f1); color: #2f3554; border: 0; }
+.btn-accent  { background: linear-gradient(135deg, #f8dca6, #f7c9ad); color: #4a3412; border: 0; }
+.btn-good    { background: #bfe6d2; color: #23523e; border: 0; }
+.btn-danger  { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .btn-row.center { justify-content: center; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* ========================= ACCUEIL ========================= */
-.hero { text-align: center; padding: 28px 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 35%, var(--card)), color-mix(in srgb, var(--violet) 30%, var(--card))); }
+/* ACCUEIL */
+.hero { text-align: center; padding: 28px 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, var(--card)), color-mix(in srgb, var(--violet) 14%, var(--card))); }
 .hero .big-emoji { font-size: 3.4rem; display: inline-block; animation: float 3s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-8px) rotate(-6deg); } }
 .hero h1 { font-size: 2.2rem; margin-top: 6px; }
 .hero .subtitle { color: var(--muted); font-weight: 600; }
 .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .module {
-  text-align: left; border: 0; border-radius: var(--radius); padding: 18px; cursor: pointer; color: #fff;
+  text-align: left; border: 1px solid rgba(59,64,96,.06); border-radius: var(--radius); padding: 18px; cursor: pointer; color: #2f3554;
   box-shadow: var(--shadow); transition: transform .15s ease; min-height: 150px; display: flex; flex-direction: column; gap: 4px;
 }
 .module:hover { transform: translateY(-4px) scale(1.01); }
 .module .m-emo { font-size: 2.2rem; }
 .module h3 { margin: 2px 0; font-size: 1.25rem; }
 .module p { margin: 0; font-size: .92rem; opacity: .95; }
-.module .m-status { margin-top: auto; font-size: .82rem; font-weight: 700; background: rgba(0,0,0,.22); border-radius: 99px; padding: 3px 10px; align-self: flex-start; }
-.m-discover { background: linear-gradient(135deg, #1aa3b8, #2361d6); }
-.m-training { background: linear-gradient(135deg, #1e9e5a, #138a8a); }
-.m-mission  { background: linear-gradient(135deg, #e8572f, #c2185b); }
-.m-sprint   { background: linear-gradient(135deg, #7b3fe4, #c13ad8); }
-.m-badges   { background: linear-gradient(135deg, #d99100, #e0602a); }
+.module .m-status { margin-top: auto; font-size: .82rem; font-weight: 700; background: rgba(255,255,255,.7); border-radius: 99px; padding: 3px 10px; align-self: flex-start; }
+.m-discover { background: linear-gradient(135deg, #d3ecf6, #dbe4fb); }
+.m-training { background: linear-gradient(135deg, #d6f1e4, #d5eeee); }
+.m-mission  { background: linear-gradient(135deg, #fde3d6, #f9dbe6); }
+.m-sprint   { background: linear-gradient(135deg, #e8e0fb, #f4def3); }
+.m-badges   { background: linear-gradient(135deg, #fdefd2, #fbe2d2); }
 
-/* ========================= DÉCOUVERTE ========================= */
+/* DÉCOUVERTE */
 .steps-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-.dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); background: var(--card2); cursor: pointer; font-weight: 800; font-size: .85rem; }
+.dot { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card2); cursor: pointer; font-weight: 600; font-size: .85rem; }
 .dot.seen { border-color: var(--good); }
-.dot.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+.dot.current { background: #c9d9f7; color: #2f3554; border-color: var(--primary); }
 .sim { background: var(--card2); border-radius: 16px; padding: 16px; margin: 12px 0; border: 1px solid var(--border); }
 .two-col { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
 @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; justify-items: center; } }
 .slider-row { margin: 10px 0; }
 .slider-row label { display: flex; justify-content: space-between; font-weight: 700; gap: 8px; }
 .slider-row output { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-input[type="range"] { width: 100%; accent-color: var(--primary); height: 32px; cursor: pointer; }
-.info { border-left: 5px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
-.rule { border-left: 5px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
-.eq { font-size: 1.6rem; font-weight: 800; text-align: center; margin: 10px 0; font-variant-numeric: tabular-nums; word-break: break-word; }
+/* Curseurs fins et doux */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: 99px; background: linear-gradient(90deg, #c4d6f5, #f2cdcd); }
+input[type="range"]::-moz-range-track { height: 5px; border-radius: 99px; background: linear-gradient(90deg, #c4d6f5, #f2cdcd); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); box-shadow: 0 2px 6px rgba(80,90,150,.2); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); }
+.info { border-left: 3px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
+.rule { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
+.eq { font-size: 1.6rem; font-weight: 600; text-align: center; margin: 10px 0; font-variant-numeric: tabular-nums; word-break: break-word; }
 .neg { color: var(--neg); } .pos { color: var(--pos); }
-.big-compare { font-size: 2.4rem; font-weight: 900; text-align: center; margin: 6px 0; }
+.big-compare { font-size: 2.4rem; font-weight: 700; text-align: center; margin: 6px 0; }
 
 /* Thermomètre */
 .thermo { display: flex; flex-direction: column; align-items: center; }
-.thermo-tube { position: relative; width: 34px; height: 220px; border-radius: 20px 20px 0 0; background: var(--card); border: 3px solid var(--muted); border-bottom: 0; overflow: hidden; }
+.thermo-tube { position: relative; width: 34px; height: 220px; border-radius: 20px 20px 0 0; background: var(--card); border: 1.5px solid var(--muted); border-bottom: 0; overflow: hidden; }
 .thermo-fill { position: absolute; bottom: 0; left: 0; right: 0; transition: height .25s ease, background .25s; }
 .thermo-zero { position: absolute; left: -2px; right: -2px; height: 2px; background: var(--text); }
-.thermo-bulb { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--muted); margin-top: -6px; transition: background .25s; }
+.thermo-bulb { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--muted); margin-top: -6px; transition: background .25s; }
 .thermo-scale { font-size: .8rem; color: var(--muted); }
 
 /* Droite graduée (SVG) */
@@ -214,81 +217,81 @@ svg.nl { width: 100%; height: auto; display: block; min-width: 540px; }
 svg.nl text { font-family: inherit; }
 
 .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.rule-card { background: var(--card2); border-radius: 16px; padding: 14px; border-top: 5px solid var(--primary); }
+.rule-card { background: var(--card2); border-radius: 16px; padding: 14px; border-top: 3px solid var(--primary); }
 .rule-card h3 { font-size: 1.05rem; }
 
-/* ========================= QUESTIONS ========================= */
+/* QUESTIONS */
 .q-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .pill { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--card2); font-weight: 700; font-size: .85rem; border: 1px solid var(--border); }
 .q-prompt { font-size: 1.35rem; font-weight: 700; margin: 10px 0 14px; }
 .q-prompt b { color: var(--accent); }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .choice {
-  min-height: 60px; border-radius: 14px; border: 2px solid var(--border); background: var(--card2);
-  font-size: 1.4rem; font-weight: 800; cursor: pointer; transition: transform .1s ease;
+  min-height: 60px; border-radius: 14px; border: 1px solid var(--border); background: var(--card2);
+  font-size: 1.4rem; font-weight: 600; cursor: pointer; transition: transform .1s ease;
 }
 .choice:hover:not(:disabled) { transform: scale(1.03); border-color: var(--primary); }
-.choice.good, .num-input.good { background: var(--good); color: #fff; border-color: var(--good); }
-.choice.bad,  .num-input.bad  { background: var(--bad);  color: #fff; border-color: var(--bad); }
+.choice.good, .num-input.good { background: #cdeedd; color: #1f5a40; border-color: #8fd1b0; }
+.choice.bad,  .num-input.bad  { background: #f9d6d6; color: #7a2e2e; border-color: #f0a3a3; }
 .choice:disabled { cursor: default; }
 .input-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .num-input {
-  font-size: 1.6rem; font-weight: 800; width: 6.5ch; text-align: center; padding: 6px 8px; min-height: 54px;
-  border-radius: 12px; border: 3px solid var(--primary); background: var(--card); color: var(--text);
+  font-size: 1.6rem; font-weight: 600; width: 6.5ch; text-align: center; padding: 6px 8px; min-height: 54px;
+  border-radius: 12px; border: 1.5px solid var(--primary); background: var(--card); color: var(--text);
 }
 .gap-slot { display: inline-flex; vertical-align: middle; gap: 6px; align-items: center; margin: 0 4px; }
-.sign-btn { min-width: 54px; min-height: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.sign-btn { min-width: 54px; min-height: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); font-size: 1.2rem; font-weight: 600; cursor: pointer; }
 .input-help { font-size: .85rem; color: var(--bad); min-height: 1.2em; margin-top: 4px; }
 .shake { animation: shake .4s; }
 @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 
-.hint-box { border-left: 5px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
-.fb { border-radius: 14px; padding: 12px 16px; margin-top: 14px; border-left: 6px solid; }
+.hint-box { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.fb { border-radius: 14px; padding: 12px 16px; margin-top: 14px; border-left: 3px solid; }
 .fb.good { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
 .fb.bad  { border-color: var(--bad);  background: color-mix(in srgb, var(--bad) 12%, transparent); }
-.fb .fb-title { font-weight: 800; font-size: 1.15rem; }
+.fb .fb-title { font-weight: 600; font-size: 1.15rem; }
 .fb .explain { margin-top: 6px; }
 .progress-wrap { margin: 6px 0 14px; }
 
-/* ========================= MISSION ========================= */
+/* MISSION */
 .hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .hud-item { background: var(--card2); border-radius: 14px; padding: 8px 12px; text-align: center; border: 1px solid var(--border); }
 .hud-item .label { font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.hud-item .value { font-size: 1.4rem; font-weight: 900; }
+.hud-item .value { font-size: 1.4rem; font-weight: 700; }
 .hearts { font-size: 1.4rem; letter-spacing: 2px; }
 .heart-lost { filter: grayscale(1); opacity: .35; }
-.energy > span { background: linear-gradient(90deg, var(--cyan), var(--good)); }
-.timer-bar > span { background: linear-gradient(90deg, var(--good), var(--accent)); transition: width .1s linear; }
-.timer-bar.low > span { background: var(--bad); }
+.energy > span { background: linear-gradient(90deg, #a8dde6, #a9dcc3); }
+.timer-bar > span { background: linear-gradient(90deg, #a9dcc3, #f4d08f); transition: width .1s linear; }
+.timer-bar.low > span { background: #f0a3a3; }
 .toggle { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; margin: 10px 0; }
 .toggle input { width: 24px; height: 24px; accent-color: var(--primary); }
 
-/* ========================= SPRINT ========================= */
+/* SPRINT */
 .sprint-top { display: flex; justify-content: space-around; text-align: center; gap: 8px; flex-wrap: wrap; }
-.sprint-top .value { font-size: 2.2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.sprint-top .value { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .streak { color: var(--orange); }
 .streak.hot { animation: pulse .6s ease; }
 @keyframes pulse { 50% { transform: scale(1.25); } }
 .sprint-q .q-prompt { font-size: 1.8rem; text-align: center; }
 .sprint-q .choice { min-height: 74px; font-size: 1.7rem; }
-.flash { text-align: center; font-weight: 800; min-height: 1.6em; margin-top: 8px; }
+.flash { text-align: center; font-weight: 600; min-height: 1.6em; margin-top: 8px; }
 
-/* ========================= BADGES ========================= */
+/* BADGES */
 .level-card { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
 .level-orb {
   width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; text-align: center;
   background: conic-gradient(var(--accent) var(--p, 0%), var(--card2) 0); position: relative;
 }
 .level-orb::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--card); }
-.level-orb div { position: relative; z-index: 1; font-weight: 900; line-height: 1.1; }
+.level-orb div { position: relative; z-index: 1; font-weight: 700; line-height: 1.1; }
 .level-orb .n { font-size: 2.2rem; }
 @media (max-width: 480px) { .level-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .stat { background: var(--card2); border-radius: 14px; padding: 10px; text-align: center; }
-.stat .value { font-size: 1.5rem; font-weight: 900; }
+.stat .value { font-size: 1.5rem; font-weight: 700; }
 .stat .label { font-size: .8rem; color: var(--muted); font-weight: 700; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-.badge { background: var(--card2); border-radius: 18px; padding: 14px 10px; text-align: center; border: 2px solid var(--accent); position: relative; }
+.badge { background: var(--card2); border-radius: 18px; padding: 14px 10px; text-align: center; border: 1px solid var(--accent); position: relative; }
 .badge .b-emo { font-size: 2.6rem; display: block; }
 .badge h4 { margin: 4px 0; font-size: 1rem; }
 .badge p { margin: 0; font-size: .8rem; color: var(--muted); }
@@ -296,12 +299,12 @@ svg.nl text { font-family: inherit; }
 .badge.locked .b-emo { filter: grayscale(1); opacity: .35; }
 .badge.locked::after { content: "🔒"; position: absolute; top: 8px; right: 10px; font-size: 1rem; }
 
-/* ========================= TOASTS, XP, CONFETTIS ========================= */
+/* TOASTS, XP, CONFETTIS */
 #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
-.toast { background: var(--card); border: 2px solid var(--accent); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; animation: toastIn .4s ease; max-width: 360px; }
+.toast { background: var(--card); border: 1px solid var(--accent); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; animation: toastIn .4s ease; max-width: 360px; }
 .toast .t-emo { font-size: 2rem; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } }
-.xp-float { position: fixed; top: 64px; right: 24px; z-index: 101; font-weight: 900; font-size: 1.3rem; color: var(--accent); pointer-events: none; animation: xpUp 1.3s ease forwards; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.xp-float { position: fixed; top: 64px; right: 24px; z-index: 101; font-weight: 700; font-size: 1.3rem; color: var(--accent); pointer-events: none; animation: xpUp 1.3s ease forwards;  }
 @keyframes xpUp { to { opacity: 0; transform: translateY(-40px); } }
 .confetti { position: fixed; top: -40px; z-index: 99; pointer-events: none; font-size: 1.8rem; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
@@ -320,7 +323,7 @@ svg.nl text { font-family: inherit; }
 </head>
 <body>
 
-<!-- ========================= 2. STRUCTURE HTML ========================= -->
+<!-- 2. STRUCTURE HTML -->
 <header class="topbar">
   <button class="brand" data-go="home" aria-label="Retour à l'accueil"><span class="logo">🚀</span><span id="appTitle">Mission Relatifs</span></button>
   <div class="xpbox" aria-label="Progression">
@@ -460,9 +463,9 @@ svg.nl text { font-family: inherit; }
 
 <script>
 'use strict';
-/* =========================================================================
+/*
    3. CONFIGURATION – modifiez ici les textes principaux
-   ========================================================================= */
+*/
 const CONFIG = {
   title: 'Mission Relatifs',
   subject: 'Les nombres relatifs',
@@ -482,9 +485,9 @@ const CONFIG = {
   sprintDuration: 60     // secondes
 };
 
-/* =========================================================================
+/*
    OUTILS GÉNÉRAUX
-   ========================================================================= */
+*/
 const $  = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -508,9 +511,9 @@ function parseRel(str) {
   return /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : NaN;
 }
 
-/* =========================================================================
+/*
    SAUVEGARDE (localStorage) – XP, statistiques, badges, préférences
-   ========================================================================= */
+*/
 const defaultState = () => ({
   xp: 0, totalCorrect: 0, totalAnswered: 0, errors: 0,
   discoverySeen: [], discoveryDone: false,
@@ -519,7 +522,7 @@ const defaultState = () => ({
   precision: false,
   sprintsPlayed: 0, sprintBest: 0, sprintBestStreak: 0,
   badges: {},
-  prefs: { theme: 'dark', big: false }
+  prefs: { theme: 'light', big: false }
 });
 let state = load();
 
@@ -572,9 +575,9 @@ function updateHeader() {
   $('#hdrBar').style.width = L.pct + '%';
 }
 
-/* =========================================================================
+/*
    BADGES – chaque badge a une condition test(state)
-   ========================================================================= */
+*/
 const BADGES = [
   { id: 'premier_pas', emo: '👣', name: 'Premier Pas',      desc: 'Donner ta première bonne réponse.',                 test: s => s.totalCorrect >= 1 },
   { id: 'explorateur', emo: '🔭', name: 'Explorateur',      desc: 'Terminer toutes les étapes de la Découverte.',     test: s => s.discoveryDone },
@@ -638,10 +641,10 @@ function celebrate() {
   }
 }
 
-/* =========================================================================
+/*
    DROITE GRADUÉE EN SVG (réutilisée dans la Découverte)
    points : [{v, color, label, emoji}]   arcs : [{from, to, color, label}]
-   ========================================================================= */
+*/
 let svgUid = 0;
 function lineSVG({ min, max, points = [], arcs = [], every = 1 }) {
   const W = 720, H = 150, pad = 30, y = 100;
@@ -651,22 +654,22 @@ function lineSVG({ min, max, points = [], arcs = [], every = 1 }) {
   arcs.forEach((a, i) => {
     s += `<marker id="mk${uid}_${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${a.color}"/></marker>`;
   });
-  s += `<marker id="ax${uid}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker></defs>`;
+  s += `<marker id="ax${uid}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e99595"/></marker></defs>`;
   // Demi-droite négative (bleu) et positive (rouge)
-  s += `<line x1="${X(min) - 12}" y1="${y}" x2="${X(0)}" y2="${y}" stroke="#4fa3ff" stroke-width="4"/>`;
-  s += `<line x1="${X(0)}" y1="${y}" x2="${X(max) + 16}" y2="${y}" stroke="#ff6b6b" stroke-width="4" marker-end="url(#ax${uid})"/>`;
+  s += `<line x1="${X(min) - 12}" y1="${y}" x2="${X(0)}" y2="${y}" stroke="#7fa9e0" stroke-width="2.5"/>`;
+  s += `<line x1="${X(0)}" y1="${y}" x2="${X(max) + 16}" y2="${y}" stroke="#e99595" stroke-width="2.5" marker-end="url(#ax${uid})"/>`;
   // Graduations
   for (let v = min; v <= max; v++) {
     const big = v === 0;
-    s += `<line x1="${X(v)}" y1="${y - (big ? 12 : 7)}" x2="${X(v)}" y2="${y + (big ? 12 : 7)}" style="stroke:var(--text)" stroke-width="${big ? 3 : 1.5}"/>`;
-    if (v % every === 0) s += `<text x="${X(v)}" y="${y + 32}" text-anchor="middle" font-size="17" font-weight="${big ? 900 : 600}" style="fill:${v < 0 ? 'var(--neg)' : v > 0 ? 'var(--pos)' : 'var(--text)'}">${S(v)}</text>`;
+    s += `<line x1="${X(v)}" y1="${y - (big ? 12 : 7)}" x2="${X(v)}" y2="${y + (big ? 12 : 7)}" style="stroke:var(--text)" stroke-width="${big ? 2 : 1}"/>`;
+    if (v % every === 0) s += `<text x="${X(v)}" y="${y + 32}" text-anchor="middle" font-size="17" font-weight="${big ? 700 : 500}" style="fill:${v < 0 ? 'var(--neg)' : v > 0 ? 'var(--pos)' : 'var(--text)'}">${S(v)}</text>`;
   }
   // Arcs (déplacements)
   arcs.forEach((a, i) => {
     if (a.from === a.to) return;
     const x1 = X(a.from), x2 = X(a.to), h = Math.min(56, 18 + Math.abs(x2 - x1) * .2) + i * 14, mx = (x1 + x2) / 2;
-    s += `<path d="M${x1},${y - 8} Q${mx},${y - 8 - 2 * h} ${x2},${y - 8}" fill="none" stroke="${a.color}" stroke-width="3.5" marker-end="url(#mk${uid}_${i})"/>`;
-    if (a.label) s += `<text x="${mx}" y="${y - 12 - h}" text-anchor="middle" font-size="17" font-weight="800" fill="${a.color}">${a.label}</text>`;
+    s += `<path d="M${x1},${y - 8} Q${mx},${y - 8 - 2 * h} ${x2},${y - 8}" fill="none" stroke="${a.color}" stroke-width="2.2" marker-end="url(#mk${uid}_${i})"/>`;
+    if (a.label) s += `<text x="${mx}" y="${y - 12 - h}" text-anchor="middle" font-size="17" font-weight="600" fill="${a.color}">${a.label}</text>`;
   });
   // Points
   points.forEach(p => {
@@ -674,9 +677,9 @@ function lineSVG({ min, max, points = [], arcs = [], every = 1 }) {
     if (p.emoji) {
       s += `<text x="${X(p.v)}" y="${y + 9}" text-anchor="middle" font-size="30">${p.emoji}</text>`;
     } else {
-      s += `<circle cx="${X(p.v)}" cy="${y}" r="9" fill="${p.color}" stroke="#fff" stroke-width="2"/>`;
+      s += `<circle cx="${X(p.v)}" cy="${y}" r="7" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>`;
     }
-    if (p.label) s += `<text x="${X(p.v)}" y="${y - 18}" text-anchor="middle" font-size="18" font-weight="900" fill="${p.color || '#ffcc33'}">${p.label}</text>`;
+    if (p.label) s += `<text x="${X(p.v)}" y="${y - 18}" text-anchor="middle" font-size="18" font-weight="700" fill="${p.color || '#e2b154'}">${p.label}</text>`;
   });
   return s + '</svg>';
 }
@@ -696,9 +699,9 @@ function animateValue(from, to, dur, onFrame, onEnd) {
   rafId = requestAnimationFrame(step);
 }
 
-/* =========================================================================
+/*
    EXPLICATIONS RÉUTILISABLES (règles de calcul rédigées pas à pas)
-   ========================================================================= */
+*/
 function addExplain(a, b) {
   const s = a + b;
   if (a === 0 || b === 0) return `<p>Ajouter 0 ne change pas un nombre : <b>${P(a)} + ${P(b)} = ${S(s)}</b>.</p>`;
@@ -731,13 +734,13 @@ function compareExplain(a, b) {
   return `<p>${why}</p><p>Sur la droite graduée, le plus petit est le plus à gauche. Donc <b>${S(a)} ${rel} ${S(b)}</b>.</p>`;
 }
 
-/* =========================================================================
+/*
    GÉNÉRATEURS DE QUESTIONS
    Chaque question : { type: 'qcm'|'input'|'gap', prompt, answer, choices?, hint, explain }
    - qcm   : answer et choices sont des chaînes
    - input : answer est un nombre entier
    - gap   : comme input, le « __ » du prompt devient une case à compléter
-   ========================================================================= */
+*/
 /** Construit 4 choix numériques distincts autour de la bonne réponse */
 function numChoices(ans, distractors) {
   const set = new Set([ans]);
@@ -855,10 +858,10 @@ const GEN = {
   }
 };
 
-/* =========================================================================
+/*
    COMPOSANT « QUESTION » (partagé par Entraînement, Mission et Sprint)
    renderQuestion(conteneur, question, onDone(ok, réponse)) → { lock() }
-   ========================================================================= */
+*/
 function renderQuestion(host, q, onDone) {
   host.innerHTML = '';
   let answered = false;
@@ -967,9 +970,9 @@ function feedbackHTML(ok, q, extra = '') {
   </div>`;
 }
 
-/* =========================================================================
+/*
    NAVIGATION ENTRE LES VUES
-   ========================================================================= */
+*/
 let currentView = 'home';
 function go(view) {
   stopTimers();
@@ -1010,9 +1013,9 @@ function renderHome() {
   $('#stBadges').textContent = `${Object.keys(state.badges).length}/${BADGES.length} badges`;
 }
 
-/* =========================================================================
+/*
    MODULE 1 – DÉCOUVERTE : étapes avec simulations interactives
-   ========================================================================= */
+*/
 let discIndex = 0;
 let discToken = 0;   // invalide les animations/délais d'une étape quittée
 
@@ -1075,7 +1078,7 @@ const STEPS = [
       const newTarget = () => { let t; do { t = rndNZ(9); } while (t === +r.value); target = t; };
       const upd = () => {
         const v = +r.value;
-        $('#lineBox', body).innerHTML = lineSVG({ min: -10, max: 10, points: [{ v: 0, color: '#ffcc33', label: 'O' }, { v, emoji: '🚀' }, { v, label: 'A', color: '#29d3e6' }] });
+        $('#lineBox', body).innerHTML = lineSVG({ min: -10, max: 10, points: [{ v: 0, color: '#e2b154', label: 'O' }, { v, emoji: '🚀' }, { v, label: 'A', color: '#5fbccb' }] });
         $('#aOut', body).innerHTML = 'A(' + C(v) + ')';
         $('#aMsg', body).innerHTML = v === 0 ? 'A est sur l\'origine O : son abscisse est 0.'
           : `L'abscisse de A est <b>${C(v)}</b> : A est à ${Math.abs(v)} unités ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
@@ -1107,8 +1110,8 @@ const STEPS = [
         $('#oOut', body).innerHTML = C(v);
         $('#oppBox', body).innerHTML = lineSVG({
           min: -10, max: 10,
-          points: [{ v, color: '#29d3e6', label: 'M' }, { v: -v, color: '#a66bff', label: "M'" }],
-          arcs: v === 0 ? [] : [{ from: 0, to: v, color: '#29d3e6', label: String(Math.abs(v)) }, { from: 0, to: -v, color: '#a66bff', label: String(Math.abs(v)) }]
+          points: [{ v, color: '#5fbccb', label: 'M' }, { v: -v, color: '#a993dd', label: "M'" }],
+          arcs: v === 0 ? [] : [{ from: 0, to: v, color: '#5fbccb', label: String(Math.abs(v)) }, { from: 0, to: -v, color: '#a993dd', label: String(Math.abs(v)) }]
         });
         $('#oEq', body).innerHTML = v === 0 ? 'L\'opposé de 0 est 0 lui-même !'
           : `Opposé de ${C(v)} → ${C(-v)} &nbsp;·&nbsp; distance à zéro : ${Math.abs(v)}`;
@@ -1135,7 +1138,7 @@ const STEPS = [
       const upd = () => {
         const a = +r1.value, b = +r2.value;
         $('#c1o', body).innerHTML = C(a); $('#c2o', body).innerHTML = C(b);
-        $('#cmpBox', body).innerHTML = lineSVG({ min: -10, max: 10, points: [{ v: a, color: '#29d3e6', label: 'A' }, { v: b, color: '#ff9f43', label: a === b ? 'A=B' : 'B' }] });
+        $('#cmpBox', body).innerHTML = lineSVG({ min: -10, max: 10, points: [{ v: a, color: '#5fbccb', label: 'A' }, { v: b, color: '#ef9f72', label: a === b ? 'A=B' : 'B' }] });
         $('#cmpBig', body).innerHTML = `${C(a)} ${a < b ? '&lt;' : a > b ? '&gt;' : '='} ${C(b)}`;
         $('#cmpWhy', body).innerHTML = compareExplain(a, b);
       };
@@ -1187,8 +1190,8 @@ function additionSim(body, token, isSub) {
   const r1 = $('#ad1', body), r2 = $('#ad2', body);
   let busy = false;
   const draw = (rocket, arcs, res) => {
-    const pts = [{ v: 0, color: '#ffcc33', label: 'O' }];
-    if (res !== undefined) pts.push({ v: res, color: '#2ecc71' });
+    const pts = [{ v: 0, color: '#e2b154', label: 'O' }];
+    if (res !== undefined) pts.push({ v: res, color: '#6fbf96' });
     pts.push({ v: rocket, emoji: '🚀' });
     $('#addBox', body).innerHTML = lineSVG({ min: -16, max: 16, every: 2, points: pts, arcs });
   };
@@ -1207,12 +1210,12 @@ function additionSim(body, token, isSub) {
     if (busy) return;
     busy = true; r1.disabled = r2.disabled = true;
     const a = +r1.value, b = isSub ? -(+r2.value) : +r2.value, res = a + b;
-    const arcA = { from: 0, to: a, color: '#29d3e6', label: S(a) };
+    const arcA = { from: 0, to: a, color: '#5fbccb', label: S(a) };
     animateValue(0, a, 700 + Math.abs(a) * 80, v => draw(v, []), () => {
       if (token !== discToken) return;
       animateValue(a, res, 700 + Math.abs(b) * 80, v => draw(v, [arcA]), () => {
         if (token !== discToken) return;
-        draw(res, [arcA, { from: a, to: res, color: '#ff9f43', label: S(b) }], res);
+        draw(res, [arcA, { from: a, to: res, color: '#ef9f72', label: S(b) }], res);
         $('#addEq', body).innerHTML = eqText(res);
         $('#addWhy', body).innerHTML = `<div class="info">${isSub ? `<p>On remplace « − ${P(+r2.value)} » par « + ${P(b)} ».</p>` : ''}${addExplain(a, b)}</div>`;
         busy = false; r1.disabled = r2.disabled = false;
@@ -1254,10 +1257,10 @@ $('#discNext').onclick = () => {
   go('training');
 };
 
-/* =========================================================================
+/*
    MODULE 2 – ENTRAÎNEMENT : questions progressives, indice, correction
    [générateur, options, niveau de difficulté]
-   ========================================================================= */
+*/
 const TRAINING_PLAN = [
   ['opposite', { r: 9 }, 1],
   ['distance', { r: 9 }, 1],
@@ -1346,9 +1349,9 @@ function endTraining() {
   training.q = null;    // le prochain passage dans le module relance une série
 }
 
-/* =========================================================================
+/*
    MODULE 3 – MISSION : vies, points, chrono optionnel, questions variées
-   ========================================================================= */
+*/
 const MISSION_PLAN = [
   () => GEN.compare({ r: 12 }),
   () => GEN.smallest({ r: 12 }),
@@ -1461,9 +1464,9 @@ function endMission() {
   $('#missionAgain').onclick = () => missionShow('intro');
 }
 
-/* =========================================================================
+/*
    MODULE 4 – SPRINT : 60 s, questions rapides, score & série
-   ========================================================================= */
+*/
 const sprint = { running: false, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: 0, end: 0, timerId: null };
 const SPRINT_GENS = [
   () => GEN.compare({ r: 10 }),
@@ -1550,9 +1553,9 @@ function endSprint() {
   if (record && sprint.score > 0) celebrate();
 }
 
-/* =========================================================================
+/*
    MODULE 5 – BADGES & PROGRESSION
-   ========================================================================= */
+*/
 function renderBadges() {
   const L = levelInfo();
   const unlocked = Object.keys(state.badges).length;
@@ -1595,9 +1598,9 @@ $('#btnReset').onclick = () => {
   toast('🧹', 'Progression réinitialisée', 'Un nouveau voyage commence. Bonne mission !');
 };
 
-/* =========================================================================
+/*
    PRÉFÉRENCES D'AFFICHAGE (thème, mode projection) & DÉMARRAGE
-   ========================================================================= */
+*/
 function applyPrefs() {
   document.documentElement.dataset.theme = state.prefs.theme;
   document.documentElement.classList.toggle('big', state.prefs.big);
