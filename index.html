@@ -204,6 +204,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 /* Droite graduée */
 .linebox { overflow-x: auto; }
 svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
+/* Tableau de la règle des signes */
+.signs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+.signs div { padding: 8px 12px; border-radius: 10px; background: var(--card); text-align: center; font-size: 1.15rem; border: 1px solid var(--border); transition: background .2s; }
+.signs div.on { background: var(--soft-primary); border-color: var(--primary); font-weight: 600; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .summary div { background: var(--card2); border-radius: 14px; padding: 14px; border-top: 3px solid var(--primary); }
 .summary h4 { margin-bottom: 4px; }
@@ -384,7 +388,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
     </div>
     <div class="activities">
       <button class="activity a1" data-go="learn"><span class="num">Activité 1</span><h3><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</h3><p>Je découvre la leçon avec des exemples à manipuler.</p><span class="status" id="stLearn"></span></button>
-      <button class="activity a2" data-go="practice"><span class="num">Activité 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p>12 questions. Je peux demander de l'aide.</p><span class="status" id="stPractice"></span></button>
+      <button class="activity a2" data-go="practice"><span class="num">Activité 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p>15 questions. Je peux demander de l'aide.</p><span class="status" id="stPractice"></span></button>
       <button class="activity a3" data-go="challenge"><span class="num">Activité 3</span><h3><svg class="ico"><use href="#i-flag"/></svg>Le défi</h3><p>10 questions et 3 cœurs. Attention aux erreurs !</p><span class="status" id="stChallenge"></span></button>
       <button class="activity a4" data-go="race"><span class="num">Activité 4</span><h3><svg class="ico"><use href="#i-timer"/></svg>La course</h3><p>1 minute pour répondre au plus de questions possible.</p><span class="status" id="stRace"></span></button>
       <button class="activity a5" data-go="rewards"><span class="num">Activité 5</span><h3><svg class="ico"><use href="#i-award"/></svg>Mes récompenses</h3><p>Mon niveau, mes étoiles et mes badges.</p><span class="status" id="stRewards"></span></button>
@@ -731,6 +735,30 @@ function explainCompare(a, b) {
   return `<p>${why}</p><p>Sur la droite graduée, le plus petit est à gauche. Donc <b>${S(a)} ${sign} ${S(b)}</b>.</p>`;
 }
 
+// Multiplication et division : d'abord le signe, ensuite le nombre
+function explainMulDiv(a, b, op) {
+  const res = op === '×' ? a * b : a / b;
+  const da = Math.abs(a), db = Math.abs(b);
+  if (a === 0) return `<p>0 ${op} un nombre, ça fait toujours 0 : <b>0 ${op} ${P(b)} = 0</b>.</p>`;
+  if (b === 0) return `<p>Un nombre × 0, ça fait toujours 0 : <b>${P(a)} × 0 = 0</b>.</p>`;
+  const same = Math.sign(a) === Math.sign(b);
+  return `<p><b>Étape 1. Le signe.</b> ${same
+      ? 'Les deux nombres ont le <b>même signe</b> : le résultat est <b class="pos">positif</b>.'
+      : 'Les deux nombres ont des <b>signes différents</b> : le résultat est <b class="neg">négatif</b>.'}</p>
+    <p><b>Étape 2. Le nombre.</b> Je ${op === '×' ? 'multiplie' : 'divise'} sans les signes : ${da} ${op} ${db} = ${Math.abs(res)}.</p>
+    <p><b>Résultat :</b> <b>${P(a)} ${op} ${P(b)} = ${S(res)}</b></p>`;
+}
+const helpMulDiv = 'Commence par le signe : <b>même signe → +</b>, <b>signes différents → −</b>. Ensuite, calcule sans les signes.';
+
+// Distance entre deux points A et B
+function explainDistance(a, b) {
+  const big = Math.max(a, b), small = Math.min(a, b), d = big - small;
+  if (a === b) return '<p>A et B sont au même endroit : AB = 0.</p>';
+  return `<p>Je fais : la plus grande abscisse moins la plus petite.</p>
+    <p>AB = ${CP(big)} − ${CP(small)} = ${CP(big)} + ${CP(-small)} = <b>${d}</b></p>
+    <p>Sur la droite, on peut vérifier en comptant les pas entre A et B : il y en a ${d}.</p>`;
+}
+
 /* ---------- Fabrique de questions ----------
    type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
 function fourChoices(answer, others) {
@@ -821,6 +849,50 @@ const MAKE = {
       help: `Sur la droite graduée, pour aller de ${S(a)} à ${S(c)} : combien de pas ? Vers la droite (+) ou vers la gauche (−) ?`,
       explain: `<p>Pour aller de ${C(a)} à ${C(c)}, je fais ${Math.abs(x)} pas vers la ${x > 0 ? 'droite' : 'gauche'}.</p>
                 <p>Le nombre qui manque est <b>${S(x)}</b>.</p><p>Je vérifie : ${P(a)} + ${P(x)} = ${S(c)}. C'est bon !</p>`
+    };
+  },
+  between({ r = 9, buttons = false } = {}) {
+    let a, b;
+    do { a = rnd(-r, r); b = rnd(-r, r); } while (a === b);
+    const d = Math.abs(b - a);
+    const q = {
+      type: buttons ? 'choice' : 'type',
+      text: `Sur une droite graduée, A a pour abscisse <b>${C(a)}</b> et B a pour abscisse <b>${C(b)}</b>. Quelle est la distance <b>AB</b> ?`,
+      answer: buttons ? String(d) : d,
+      help: 'Fais <b>la plus grande abscisse moins la plus petite</b>. Une distance est toujours positive.',
+      explain: explainDistance(a, b)
+    };
+    if (buttons) {
+      const set = new Set([d, Math.abs(Math.abs(a) - Math.abs(b)), Math.abs(a) + Math.abs(b) + 1, d + 2]);
+      let k = 1; while (set.size < 4) set.add(d + k++);
+      [...set].forEach(v => { if (v < 0) set.delete(v); });
+      q.choices = shuffle([...set].slice(0, 4)).map(String);
+    }
+    return q;
+  },
+  mul({ r = 9, buttons = false } = {}) {
+    const a = rndNZ(r), b = rndNZ(r), ans = a * b;
+    const q = { type: buttons ? 'choice' : 'type', text: `Calcule : <b>${CP(a)} × ${CP(b)}</b>`, answer: buttons ? S(ans) : ans, help: helpMulDiv, explain: explainMulDiv(a, b, '×') };
+    if (buttons) q.choices = fourChoices(ans, [-ans, a + b, ans + (ans > 0 ? -1 : 1) * Math.abs(a)]);
+    return q;
+  },
+  div({ r = 9, buttons = false } = {}) {
+    const b = rndNZ(Math.min(r, 9)), res = rndNZ(r), a = b * res;
+    const q = { type: buttons ? 'choice' : 'type', text: `Calcule : <b>${CP(a)} ÷ ${CP(b)}</b>`, answer: buttons ? S(res) : res, help: helpMulDiv, explain: explainMulDiv(a, b, '÷') + `<p>Je vérifie : ${P(b)} × ${P(res)} = ${S(a)}. C'est bon !</p>` };
+    if (buttons) q.choices = fourChoices(res, [-res, res + 1, -res - 1]);
+    return q;
+  },
+  productSign() {
+    const n = rnd(3, 5), nums = Array.from({ length: n }, () => rndNZ(9));
+    const negs = nums.filter(v => v < 0).length;
+    const ans = negs % 2 === 0 ? '+' : '−';
+    return {
+      type: 'choice',
+      text: `Quel est le <b>signe</b> de ce produit ?<br>${nums.map(CP).join(' × ')}`,
+      answer: ans, choices: ['+', '−'],
+      help: 'Inutile de calculer ! Compte combien il y a de nombres <b>négatifs</b>.',
+      explain: `<p>Il y a <b>${negs}</b> nombre${negs > 1 ? 's' : ''} négatif${negs > 1 ? 's' : ''}.</p>
+        <p>${negs % 2 === 0 ? `${negs} est un nombre <b>pair</b> : le produit est <b class="pos">positif</b>.` : `${negs} est un nombre <b>impair</b> : le produit est <b class="neg">négatif</b>.`}</p>`
     };
   },
   problem() {
@@ -1113,6 +1185,109 @@ const STEPS = [
   { title: 'Additionner', show(body, token) { moveDemo(body, token, false); } },
   { title: 'Soustraire',  show(body, token) { moveDemo(body, token, true); } },
   {
+    title: 'La distance entre deux points',
+    show(body) {
+      body.innerHTML = `
+        <p>A et B sont deux points de la droite graduée. La <b>distance AB</b>, c'est la longueur entre A et B.</p>
+        <div class="box">
+          <div class="linebox" id="lineD"></div>
+          ${slider('dA', 'Point A :', -10, 10, -3)}
+          ${slider('dB', 'Point B :', -10, 10, 5)}
+          <div class="eq" id="dRes"></div>
+          <div id="dWhy"></div>
+        </div>
+        ${remember(`<p><b>AB = la plus grande abscisse − la plus petite abscisse</b></p>
+          <p>Exemple : A(−3) et B(+5). AB = (+5) − (−3) = (+5) + (+3) = 8.</p>
+          <p>Une distance est <b>toujours positive</b>.</p>`)}`;
+      const ra = $('#dA', body), rb = $('#dB', body);
+      const update = () => {
+        const a = +ra.value, b = +rb.value;
+        $('#dAOut', body).innerHTML = 'A(' + C(a) + ')'; $('#dBOut', body).innerHTML = 'B(' + C(b) + ')';
+        $('#lineD', body).innerHTML = numberLine({
+          min: -10, max: 10,
+          points: [{ v: a, color: '#5fbccb', label: a === b ? 'A = B' : 'A' }, { v: b, color: '#ef9f72', label: a === b ? '' : 'B' }],
+          arrows: a === b ? [] : [{ from: Math.min(a, b), to: Math.max(a, b), color: '#a993dd', label: String(Math.abs(b - a)) }]
+        });
+        $('#dRes', body).innerHTML = `AB = ${Math.abs(b - a)}`;
+        $('#dWhy', body).innerHTML = explainDistance(a, b);
+      };
+      ra.oninput = rb.oninput = update; update();
+    }
+  },
+  {
+    title: 'Multiplier',
+    show(body) {
+      body.innerHTML = `
+        <p>Pour multiplier deux nombres relatifs, on fait <b>deux choses</b> :</p>
+        <p>1. On trouve le <b>signe</b> du résultat avec la règle des signes.<br>2. On multiplie les nombres <b>sans leur signe</b>.</p>
+        <div class="box">
+          ${slider('x1', 'Premier nombre :', -10, 10, -4)}
+          ${slider('x2', 'Deuxième nombre :', -10, 10, 3)}
+          <div class="eq" id="xEq"></div>
+          <div class="signs" id="xSigns">
+            <div data-k="++">(+) × (+) = <b class="pos">+</b></div>
+            <div data-k="--">(−) × (−) = <b class="pos">+</b></div>
+            <div data-k="+-">(+) × (−) = <b class="neg">−</b></div>
+            <div data-k="-+">(−) × (+) = <b class="neg">−</b></div>
+          </div>
+          <div id="xWhy"></div>
+        </div>
+        ${remember(`<p><b>Même signe → résultat positif.</b> (−4) × (−3) = +12</p>
+          <p><b>Signes différents → résultat négatif.</b> (−4) × (+3) = −12</p>
+          <p>Avec plusieurs nombres, je compte les nombres négatifs : <b>pair → +</b>, <b>impair → −</b>.</p>`)}`;
+      const r1 = $('#x1', body), r2 = $('#x2', body);
+      const update = () => {
+        const a = +r1.value, b = +r2.value;
+        $('#x1Out', body).innerHTML = C(a); $('#x2Out', body).innerHTML = C(b);
+        $('#xEq', body).innerHTML = `${CP(a)} × ${CP(b)} = ${C(a * b)}`;
+        const key = a && b ? (a > 0 ? '+' : '-') + (b > 0 ? '+' : '-') : '';
+        $$('#xSigns div', body).forEach(d => d.classList.toggle('on', d.dataset.k === key));
+        $('#xWhy', body).innerHTML = explainMulDiv(a, b, '×');
+      };
+      r1.oninput = r2.oninput = update; update();
+    }
+  },
+  {
+    title: 'Diviser',
+    show(body) {
+      body.innerHTML = `
+        <p>Pour diviser, c'est la <b>même règle des signes</b> que pour multiplier !</p>
+        <div class="box">
+          ${slider('q2', 'Diviseur (le nombre par lequel on divise) :', -6, 6, -3)}
+          ${slider('q1', 'Change le nombre à diviser :', -8, 8, 4)}
+          <div class="eq" id="qEq"></div>
+          <div class="signs" id="qSigns">
+            <div data-k="++">(+) ÷ (+) = <b class="pos">+</b></div>
+            <div data-k="--">(−) ÷ (−) = <b class="pos">+</b></div>
+            <div data-k="+-">(+) ÷ (−) = <b class="neg">−</b></div>
+            <div data-k="-+">(−) ÷ (+) = <b class="neg">−</b></div>
+          </div>
+          <div id="qWhy"></div>
+        </div>
+        ${remember(`<p><b>Même signe → résultat positif.</b> (−12) ÷ (−3) = +4</p>
+          <p><b>Signes différents → résultat négatif.</b> (+12) ÷ (−3) = −4</p>
+          <p>Attention : on ne peut <b>jamais diviser par 0</b>.</p>`)}`;
+      const rk = $('#q1', body), rb = $('#q2', body);
+      const update = () => {
+        const b = +rb.value, k = +rk.value, a = b * k;
+        $('#q2Out', body).innerHTML = C(b);
+        if (b === 0) {
+          $('#q1Out', body).innerHTML = '';
+          $('#qEq', body).innerHTML = '<span style="color:var(--bad)">On ne peut pas diviser par 0 !</span>';
+          $$('#qSigns div', body).forEach(d => d.classList.remove('on'));
+          $('#qWhy', body).innerHTML = '<p>Choisis un autre diviseur.</p>';
+          return;
+        }
+        $('#q1Out', body).innerHTML = C(a);
+        $('#qEq', body).innerHTML = `${CP(a)} ÷ ${CP(b)} = ${C(k)}`;
+        const key = a ? (a > 0 ? '+' : '-') + (b > 0 ? '+' : '-') : '';
+        $$('#qSigns div', body).forEach(d => d.classList.toggle('on', d.dataset.k === key));
+        $('#qWhy', body).innerHTML = explainMulDiv(a, b, '÷') + (a ? `<p>Je vérifie : ${P(b)} × ${P(k)} = ${S(a)}.</p>` : '');
+      };
+      rk.oninput = rb.oninput = update; update();
+    }
+  },
+  {
     title: 'Résumé de la leçon',
     show(body) {
       body.innerHTML = `
@@ -1123,6 +1298,9 @@ const STEPS = [
           <div style="border-color:var(--good)"><h4>Addition, même signe</h4><p>J'ajoute les distances et je garde le signe : (−3) + (−5) = −8.</p></div>
           <div style="border-color:var(--orange)"><h4>Addition, signes différents</h4><p>Grande distance moins petite, signe du plus loin de 0 : (−7) + (+2) = −5.</p></div>
           <div style="border-color:var(--pos)"><h4>Soustraction</h4><p>J'ajoute l'opposé : (+3) − (−4) = (+3) + (+4) = +7.</p></div>
+          <div style="border-color:var(--violet)"><h4>Distance AB</h4><p>La plus grande abscisse moins la plus petite : A(−3), B(+5), AB = 8.</p></div>
+          <div style="border-color:var(--accent)"><h4>Multiplier et diviser</h4><p>Même signe → +, signes différents → −. (−4) × (−3) = +12 ; (+12) ÷ (−3) = −4.</p></div>
+          <div style="border-color:var(--neg)"><h4>Plusieurs facteurs</h4><p>Je compte les négatifs : pair → +, impair → −. On ne divise jamais par 0.</p></div>
         </div>
         <div class="btn-row center"><button class="btn btn-main" data-go="practice">${icon('pencil')}Je m'entraîne</button></div>`;
     }
@@ -1222,9 +1400,12 @@ const PRACTICE = [
   ['smallest', { r: 10 }, 2],
   ['add',      { r: 9, mode: 'same' }, 2],
   ['add',      { r: 9, mode: 'diff' }, 2],
-  ['add',      { r: 12 }, 3],
   ['sub',      { r: 9 }, 3],
-  ['sub',      { r: 12 }, 3],
+  ['between',  { r: 9 }, 2],
+  ['mul',      { r: 6 }, 2],
+  ['mul',      { r: 10 }, 3],
+  ['div',      { r: 8 }, 3],
+  ['productSign', {}, 3],
   ['missing',  { r: 9 }, 3],
   ['problem',  {}, 3]
 ];
@@ -1314,7 +1495,13 @@ const CHALLENGE = [
   () => MAKE.sub({ r: 10, buttons: true }),
   () => MAKE.missing({ r: 10 }),
   () => MAKE.missing({ r: 12 }),
-  () => MAKE.problem()
+  () => MAKE.problem(),
+  () => MAKE.between({ r: 10, buttons: true }),
+  () => MAKE.between({ r: 12 }),
+  () => MAKE.mul({ r: 10, buttons: true }),
+  () => MAKE.mul({ r: 10 }),
+  () => MAKE.div({ r: 9 }),
+  () => MAKE.productSign()
 ];
 const challenge = { i: 0, hearts: 3, score: 0, right: 0, withTimer: false, left: 0, timer: null, list: [], current: null };
 
@@ -1420,7 +1607,11 @@ const RACE = [
   () => MAKE.add({ r: 9, buttons: true }),
   () => MAKE.add({ r: 6, buttons: true }),
   () => MAKE.sub({ r: 7, buttons: true }),
-  () => MAKE.opposite({ r: 20, buttons: true })
+  () => MAKE.opposite({ r: 20, buttons: true }),
+  () => MAKE.mul({ r: 6, buttons: true }),
+  () => MAKE.div({ r: 6, buttons: true }),
+  () => MAKE.between({ r: 8, buttons: true }),
+  () => MAKE.productSign()
 ];
 function raceScreen(which) {
   if (which !== 'play') race.running = false;
