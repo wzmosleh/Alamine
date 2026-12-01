@@ -1,6 +1,6 @@
-# L'Île aux Signes
+# Signo
 
-L'Île aux Signes est un jeu pour apprendre les **nombres relatifs** en 1ère année de collège (élèves de 11-12 ans).
+Signo est un jeu pour apprendre les **nombres relatifs** en 1ère année de collège (élèves de 11-12 ans).
 
 Tout est dans un seul fichier : `index.html`. Il suffit de l'ouvrir dans un navigateur, même sans internet.
 
