@@ -1,6 +1,6 @@
-# Signo
+# RelatiX
 
-Signo est un jeu pour apprendre les **nombres relatifs** en 1APIC (élèves de 11-12 ans).
+RelatiX est un jeu pour apprendre les **nombres relatifs** en 1APIC (élèves de 11-12 ans).
 
 Idée et conception : R-MOSLEH · Direction Laâyoune.
 
