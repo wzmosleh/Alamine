@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Signo</title>
 <meta name="description" content="Signo : le jeu pour apprendre les nombres relatifs au collège">
 <!--
@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; }
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 10px 16px;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
@@ -123,7 +123,7 @@ button { font: inherit; color: inherit; }
 .tab.active { background: var(--soft-primary); border-color: var(--primary); font-weight: 600; }
 
 /* ---------- Mise en page ---------- */
-main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 40px; }
+main { max-width: 1040px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
 .view { display: none; }
 .view.active { display: block; animation: appear .3s ease; }
 @keyframes appear { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -141,7 +141,7 @@ footer a { color: inherit; }
   background: var(--card2); cursor: pointer; font-weight: 600; font-size: 1rem;
   transition: transform .12s ease, filter .12s ease;
 }
-.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); }
+@media (hover: hover) { .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); } }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn-main { background: linear-gradient(135deg, #b4cbf5, #d2c4f1); color: #2f3554; border: 0; }
 .btn-hint { background: linear-gradient(135deg, #f8dca6, #f7c9ad); color: #4a3412; border: 0; }
@@ -162,7 +162,7 @@ footer a { color: inherit; }
   text-align: left; border: 1px solid rgba(59,64,96,.06); border-radius: var(--radius); padding: 18px; cursor: pointer; color: #2f3554;
   display: flex; flex-direction: column; gap: 6px; min-height: 165px; transition: transform .15s ease; box-shadow: var(--shadow);
 }
-.activity:hover { transform: translateY(-3px); }
+@media (hover: hover) { .activity:hover { transform: translateY(-3px); } }
 .activity .num { font-size: .8rem; font-weight: 600; opacity: .7; }
 .activity h3 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
 .activity p { margin: 0; font-size: .92rem; }
@@ -175,7 +175,7 @@ footer a { color: inherit; }
 
 /* ---------- J'apprends ---------- */
 .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-.step-dot { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); cursor: pointer; font-weight: 600; }
+.step-dot { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); cursor: pointer; font-weight: 600; }
 .step-dot.seen { border-color: var(--good); }
 .step-dot.current { background: var(--soft-primary); border-color: var(--primary); }
 .box { background: var(--card2); border-radius: 16px; padding: 16px; margin: 12px 0; border: 1px solid var(--border); }
@@ -223,7 +223,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .question { font-size: 1.35rem; font-weight: 600; margin: 12px 0 16px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .choice { min-height: 62px; border-radius: 14px; border: 1px solid var(--border); background: var(--card2); font-size: 1.4rem; font-weight: 600; cursor: pointer; transition: transform .1s ease; }
-.choice:hover:not(:disabled) { transform: scale(1.03); border-color: var(--primary); }
+@media (hover: hover) { .choice:hover:not(:disabled) { transform: scale(1.03); border-color: var(--primary); } }
 .choice:disabled { cursor: default; }
 .choice.used { opacity: .3; }
 .choices.wide { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -389,6 +389,95 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
   .message .ico-circle .ico { width: 20px; height: 20px; }
   .message small { display: none; }
 }
+
+/* ================= Téléphones et tablettes ================= */
+.lbl-short { display: none; }
+.brand { min-height: 44px; }
+button, input[type="range"] { touch-action: manipulation; }   /* pas de délai de double-tap */
+
+/* Tablettes et petits ordinateurs : libellés courts, onglets centrés sur une ligne */
+@media (max-width: 1100px) {
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .tabs { justify-content: center; flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .tab { padding: 8px 12px; }
+  /* en-tête sur une seule ligne : boutons en icônes seules, sans sous-titre */
+  .tool-btn span { display: none; }
+  .tool-btn { padding: 0 10px; min-width: 44px; justify-content: center; }
+  .brand small { display: none; }
+}
+
+/* Tablette en portrait : 2 colonnes pour les mondes et les choix plus larges */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .map { grid-template-columns: repeat(2, 1fr); }
+  .map .activity:last-child { grid-column: 1 / -1; }
+  .question { font-size: 1.45rem; }
+  .choice { min-height: 68px; }
+}
+
+/* Téléphone : barre de navigation en bas de l'écran, comme une application */
+@media (max-width: 640px) {
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    max-width: none; margin: 0;
+    padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 16px rgba(80, 80, 130, .08);
+  }
+  .tab {
+    flex-direction: column; justify-content: center; gap: 2px;
+    min-width: 0; min-height: 54px; padding: 4px 2px;
+    border: 0; border-radius: 12px; background: transparent;
+    font-size: 11px; line-height: 1.1;
+  }
+  .tab span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tab .ico { width: 24px; height: 24px; }
+  .tab.active { background: var(--soft-primary); color: var(--text); }
+  #messages { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+  main { padding-top: 12px; }
+  .page-title { margin-top: 4px; }
+  .page-title h2 { font-size: 1.3rem; }
+  .guide-row .guide { width: 52px; height: 52px; }
+  .bubble { font-size: .95rem; padding: 8px 12px; }
+  .choices { grid-template-columns: repeat(2, 1fr); }
+  .choices.wide { grid-template-columns: 1fr; }
+  .btn-row .btn { flex: 1 1 auto; }
+  .scoreboard { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .score-item { padding: 6px 4px; }
+  .score-item .value { font-size: 1.15rem; }
+  .race-top .value { font-size: 1.7rem; }
+  .welcome .guide.big { width: 96px; height: 96px; }
+  /* numéros d'étape : une seule ligne qui défile */
+  .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+  .steps::-webkit-scrollbar { display: none; }
+  .step-dot { flex: none; scroll-snap-align: center; }
+  .welcome h1 { font-size: 1.5rem; }
+  .eq { font-size: 1.25rem; }
+  .big-sign { font-size: 1.9rem; }
+}
+
+/* Très petits téléphones (320 px) */
+@media (max-width: 360px) {
+  html { font-size: 16px; }
+  .tab { font-size: 10px; }
+  .answer-input { width: 5.5ch; }
+}
+
+/* Téléphone couché : l'en-tête ne reste plus collé en haut pour garder de la place */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar { position: static; }
+}
+
+/* Écrans tactiles : curseurs plus faciles à attraper */
+@media (pointer: coarse) {
+  input[type="range"] { height: 44px; }
+  input[type="range"]::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12.5px; }
+  input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; }
+}
 </style>
 </head>
 <body>
@@ -459,12 +548,12 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
 </header>
 
 <nav class="tabs">
-  <button class="tab" data-go="home"><svg class="ico"><use href="#i-house"/></svg>Accueil</button>
-  <button class="tab" data-go="learn"><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</button>
-  <button class="tab" data-go="practice"><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</button>
-  <button class="tab" data-go="challenge"><svg class="ico"><use href="#i-flag"/></svg>Le défi</button>
-  <button class="tab" data-go="race"><svg class="ico"><use href="#i-timer"/></svg>La course</button>
-  <button class="tab" data-go="rewards"><svg class="ico"><use href="#i-award"/></svg>Mes trésors</button>
+  <button class="tab" data-go="home"><svg class="ico"><use href="#i-house"/></svg><span>Accueil</span></button>
+  <button class="tab" data-go="learn"><svg class="ico"><use href="#i-book-open"/></svg><span class="lbl-long">J'apprends</span><span class="lbl-short">Leçon</span></button>
+  <button class="tab" data-go="practice"><svg class="ico"><use href="#i-pencil"/></svg><span class="lbl-long">Je m'entraîne</span><span class="lbl-short">Exercices</span></button>
+  <button class="tab" data-go="challenge"><svg class="ico"><use href="#i-flag"/></svg><span class="lbl-long">Le défi</span><span class="lbl-short">Défi</span></button>
+  <button class="tab" data-go="race"><svg class="ico"><use href="#i-timer"/></svg><span class="lbl-long">La course</span><span class="lbl-short">Course</span></button>
+  <button class="tab" data-go="rewards"><svg class="ico"><use href="#i-award"/></svg><span class="lbl-long">Mes trésors</span><span class="lbl-short">Trésors</span></button>
 </nav>
 
 <main>
@@ -1831,6 +1920,9 @@ function showStep() {
   $('#stepDots').innerHTML = STEPS.map((s, i) =>
     `<button class="step-dot ${i === stepIndex ? 'current' : ''} ${save.stepsSeen.includes(i) ? 'seen' : ''}" data-step="${i}" title="${s.title}">${i + 1}</button>`).join('');
   $$('#stepDots .step-dot').forEach(d => d.onclick = () => { stepIndex = +d.dataset.step; showStep(); });
+  // garde l'étape en cours visible quand la ligne défile (téléphone)
+  const cur = $('#stepDots .current'), row = $('#stepDots');
+  if (cur && row.scrollWidth > row.clientWidth) row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
   $('#stepTitle').textContent = `Étape ${stepIndex + 1} sur ${STEPS.length} : ${step.title}`;
   guide('learn', 'happy', STEP_TIPS[stepIndex]);
   step.show($('#stepBody'), token);
