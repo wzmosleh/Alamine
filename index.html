@@ -329,7 +329,14 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .order-line.good { border-style: solid; border-color: var(--good); background: var(--soft-good); }
 .order-line.bad { border-style: solid; border-color: var(--bad); background: var(--soft-bad); }
 .order-line .chip { padding: 4px 12px; border-radius: 6px; background: var(--card); border: 2px solid var(--ink); }
-.order-line .sep { color: var(--muted); }
+.order-line .sep { color: var(--text); font-size: 1.5rem; }
+.order-line .slot { display: inline-block; width: 2.6em; height: 1.6em; border: 2px dashed var(--muted); border-radius: 6px; }
+.sym-row { grid-template-columns: repeat(2, minmax(0, 160px)); }
+.choice.sym { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 2rem; line-height: 1; padding: 8px; }
+.choice.sym small { font-size: .8rem; font-weight: 500; margin-top: 4px; }
+.sym-msg { min-height: 1.2em; }
+.good-txt { color: var(--good); }
+.bad-txt { color: var(--bad); }
 /* Étapes de calcul (parenthèses, crochets) */
 .examples { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .calc-steps { display: flex; flex-direction: column; gap: 10px; }
@@ -460,6 +467,17 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 @keyframes flip { 0% { transform: rotateX(90deg); } 60% { transform: rotateX(-15deg); } 100% { transform: none; } }
 /* signe devant les parenthèses : entouré au stylo rouge */
 .lead { display: inline-block; min-width: 1.35em; text-align: center; border: 2px solid var(--red); border-radius: 52% 46% 55% 44%; line-height: 1.15; color: var(--red); transform: rotate(-6deg); }
+.barre { position: relative; display: inline-block; padding: 0 .14em; margin: 0 .04em; color: var(--muted); }
+.barre::after {
+  content: ""; position: absolute; left: 50%; top: 52%; width: .95em; height: 2.5px; border-radius: 2px;
+  background: var(--red); transform: translate(-50%, -50%) rotate(-62deg); animation: strike .45s ease both; max-width: 1.1em;
+}
+@keyframes strike { from { width: 0; } }
+.barre.cache { font-size: .7em; vertical-align: .35em; opacity: .75; }
+.ecrit { color: var(--green); font-weight: 700; }
+.work { font-size: 1.15rem; letter-spacing: .02em; }
+.calc-line .expr.work { font-size: 1.25rem; color: var(--muted); }
+.expr-small { font-size: 1.05rem; margin: 2px 0; }
 .swaps { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .swap { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 10px; font-weight: 600; white-space: nowrap; }
 .swap .old { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; color: var(--muted); }
@@ -835,7 +853,7 @@ const STEP_TIPS = [
   'Soustraire, c\'est ajouter l\'opposé. Facile !',
   'Regarde le signe <b>devant</b> les parenthèses. Il décide de tout !',
   'Pour la distance, on fait : grand moins petit.',
-  'Même signe : +. Signes différents : −.',
+  'Même signe : résultat positif. Signes différents : résultat négatif.',
   'Pour diviser, c\'est la même règle des signes.',
   'Voici tout ce qu\'il faut retenir. Prêt pour le jeu ?'
 ];
@@ -930,7 +948,7 @@ const BADGES = [
   { id: 'lesson',    icon: 'book-open',  color: 'var(--fluo-b)', name: 'Curieux',          desc: 'Finir « J\'apprends ».',                       test: s => s.lessonDone },
   { id: 'practice',  icon: 'pencil',     color: 'var(--fluo-g)', name: 'Bon élève',        desc: 'Finir « Je m\'entraîne ».',                    test: s => s.practiceDone >= 1 },
   { id: 'nohelp',    icon: 'brain',      color: '#e5d4ff', name: 'Sans aide',        desc: 'Finir l\'entraînement sans le bouton Aide.',   test: s => s.practiceNoHelp },
-  { id: 'precise',   icon: 'target',     color: 'var(--fluo-o)', name: 'Précision',        desc: 'Avoir 9 bonnes réponses sur 10 ou mieux.',     test: s => s.precise },
+  { id: 'precise',   icon: 'target',     color: 'var(--fluo-o)', name: 'Précision',        desc: 'Avoir au moins 90 % de bonnes réponses à l\'entraînement ou au défi.',     test: s => s.precise },
   { id: 'challenge', icon: 'flag',       color: 'var(--fluo-p)', name: 'Défi réussi',      desc: 'Gagner le défi.',                              test: s => s.challengesWon >= 1 },
   { id: 'perfect',   icon: 'gem',        color: 'var(--fluo-g)', name: 'Sans faute',       desc: 'Gagner le défi sans perdre de cœur.',          test: s => s.challengePerfect },
   { id: 'fast',      icon: 'timer',      color: 'var(--fluo-y)', name: 'Rapide',           desc: 'Gagner le défi avec le chrono.',               test: s => s.challengeTimerWon },
@@ -1058,7 +1076,7 @@ function sound(kind) {
 /* ---------- Droite graduée (dessin SVG) ----------
    points : [{ v, color, label }]   arrows : [{ from, to, color, label }] */
 let svgCount = 0;
-function numberLine({ min, max, points = [], arrows = [], every = 1, parts = null }) {
+function numberLine({ min, max, points = [], arrows = [], every = 1, parts = null, extra = null }) {
   const W = 720, H = parts ? 185 : 150, pad = 30, y = 100;
   const X = v => pad + (v - min) * (W - 2 * pad) / (max - min);
   const id = ++svgCount;
@@ -1095,6 +1113,7 @@ function numberLine({ min, max, points = [], arrows = [], every = 1, parts = nul
       <text x="${X(0) - 8}" y="${yb + 16}" text-anchor="end" font-size="18" font-weight="700" font-family="Kalam, cursive" ${fill('var(--c-cyan)')}>Origine O</text></g>`;
     s += `<g ${glow('sens')}><text x="${X(max) + 10}" y="${y - 28}" text-anchor="end" font-size="${parts === 'sens' ? 21 : 18}" font-weight="700" font-family="Kalam, cursive" ${fill('var(--pos)')}>sens positif →</text></g>`;
   }
+  if (extra) s += extra(X, y);   // dessin en plus (animations de la leçon)
   points.forEach(p => {
     if (p.v < min || p.v > max) return;
     s += `<circle cx="${X(p.v)}" cy="${y}" r="${p.big ? 10 : 7}" ${fill(p.color)} stroke="#fff" stroke-width="1.5"/>`;
@@ -1143,7 +1162,7 @@ function explainCompare(a, b) {
   const sign = a < b ? '<' : a > b ? '>' : '=';
   let why;
   if (a === b) why = 'Les deux nombres sont égaux.';
-  else if (a === 0 || b === 0) why = '0 est plus grand que les nombres négatifs et plus petit que les nombres positifs.';
+  else if (a === 0 || b === 0) why = '0 est plus grand que les nombres négatifs (−1, −5…) et plus petit que les nombres positifs (+1, +5…).';
   else if (Math.sign(a) !== Math.sign(b)) why = 'Un nombre <b>négatif</b> est toujours plus petit qu\'un nombre <b>positif</b>.';
   else if (a < 0) why = `Les deux nombres sont <b>négatifs</b>. Le plus petit est celui qui est le plus <b>loin</b> de 0. Exemple : −8 °C, c'est plus froid que −3 °C.`;
   else why = 'Les deux nombres sont <b>positifs</b>. On compare comme d\'habitude.';
@@ -1154,16 +1173,16 @@ function explainCompare(a, b) {
 function explainMulDiv(a, b, op) {
   const res = op === '×' ? a * b : a / b;
   const da = Math.abs(a), db = Math.abs(b);
-  if (a === 0) return `<p>0 ${op} un nombre, ça fait toujours 0 : <b>0 ${op} ${P(b)} = 0</b>.</p>`;
+  if (a === 0) return `<p>0 ${op} un nombre${op === "÷" ? " (différent de 0)" : ""}, ça fait toujours 0 : <b>0 ${op} ${P(b)} = 0</b>.</p>`;
   if (b === 0) return `<p>Un nombre × 0, ça fait toujours 0 : <b>${P(a)} × 0 = 0</b>.</p>`;
   const same = Math.sign(a) === Math.sign(b);
   return `<p><b>Étape 1. Le signe.</b> ${same
       ? 'Les deux nombres ont le <b>même signe</b> : le résultat est <b class="pos">positif</b>.'
       : 'Les deux nombres ont des <b>signes différents</b> : le résultat est <b class="neg">négatif</b>.'}</p>
-    <p><b>Étape 2. Le nombre.</b> Je ${op === '×' ? 'multiplie' : 'divise'} sans les signes : ${da} ${op} ${db} = ${Math.abs(res)}.</p>
+    <p><b>Étape 2. Le nombre.</b> Je ${op === '×' ? 'multiplie' : 'divise'} les distances à zéro : ${da} ${op} ${db} = ${Math.abs(res)}.</p>
     <p><b>Résultat :</b> <b>${P(a)} ${op} ${P(b)} = ${S(res)}</b></p>`;
 }
-const helpMulDiv = 'Commence par le signe : <b>même signe → +</b>, <b>signes différents → −</b>. Ensuite, calcule sans les signes.';
+const helpMulDiv = 'Commence par le signe du résultat : <b>même signe → positif</b>, <b>signes différents → négatif</b>. Ensuite, calcule avec les distances à zéro.';
 
 // Distance entre deux points A et B
 function explainDistance(a, b) {
@@ -1172,7 +1191,7 @@ function explainDistance(a, b) {
   const [P1, P2] = b > a ? ['B', 'A'] : ['A', 'B'];
   return `<p>Ici, ${XA('A')} = ${C(a)} et ${XA('B')} = ${C(b)}. La plus grande abscisse est ${XA(P1)}.</p>
     <p>AB = ${XA(P1)} − ${XA(P2)} = ${CP(big)} − ${CP(small)} = ${CP(big)} + ${CP(-small)} = <b>${d}</b></p>
-    <p>On peut vérifier en comptant les pas entre A et B sur la droite : il y en a ${d}.</p>`;
+    <p>On peut vérifier sur la droite : entre A et B, il y a ${d} unité${d > 1 ? 's' : ''}.</p>`;
 }
 
 /* ---------- Suppression des parenthèses et des crochets ---------- */
@@ -1184,6 +1203,22 @@ const termsHL = (arr, changed) => arr.map((n, i) => {
   const t = i === 0 ? plain(n) : `${n < 0 ? '−' : '+'} ${Math.abs(n)}`;
   return changed[i] ? `<span class="chg">${t}</span>` : t;
 }).join(' ');
+// Barre oblique sur ce qu'on enlève (signe devant, parenthèses) ou sur un signe qu'on change
+const barre = (x, cache) => `<span class="barre${cache ? ' cache' : ''}">${x}</span>`;
+/* Écrit la suppression des parenthèses (ou des crochets) avec des barres obliques :
+   on barre le signe devant et les parenthèses ;
+   si le signe devant est −, on barre chaque signe et on écrit le signe contraire juste après.
+   Un nombre positif écrit sans signe a un signe + « caché » : on l'écrit en petit. */
+function slashWork(before, lead, open, close, inner, after = '') {
+  const change = lead === '−';
+  const body = inner.map((n, i) => {
+    const sign = n < 0 ? '−' : '+', hidden = i === 0 && n > 0;
+    if (change) return `${barre(sign, hidden)}<span class="chg">${n < 0 ? '+' : '−'}</span>${Math.abs(n)}`;
+    if (hidden) return `<span class="ecrit">+</span>${Math.abs(n)}`;
+    return `${sign}${Math.abs(n)}`;
+  }).join(' ');
+  return `${before} ${barre(lead)} ${barre(open)}${body}${barre(close)}${after ? ' ' + after : ''}`;
+}
 // Liste « ancien signe → nouveau signe »
 const swapsHTML = pairs => `<div class="swaps">${pairs.map(([o, n]) =>
   `<span class="swap"><span class="old">${S(o)}</span> → <span class="chg">${S(n)}</span></span>`).join('')}</div>`;
@@ -1199,11 +1234,11 @@ function chain(arr) {
   return parts.join(' ; ');
 }
 const ruleParen = s => s > 0
-  ? 'Devant les parenthèses, il y a <b>+</b>. Je les enlève. Les signes <b>ne changent pas</b>.'
-  : 'Devant les parenthèses, il y a <b>−</b>. Je les enlève. Je <b>change tous les signes</b>.';
+  ? 'Devant les parenthèses, il y a <b>+</b>. Je barre le + et les parenthèses. Les signes <b>ne changent pas</b>.'
+  : 'Devant les parenthèses, il y a <b>−</b>. Je barre le − et les parenthèses. Je barre chaque signe et j\'écris le <b>signe contraire</b>.';
 const ruleBracket = s => s > 0
-  ? 'Devant les crochets, il y a <b>+</b>. Je les enlève. Les signes <b>ne changent pas</b>.'
-  : 'Devant les crochets, il y a <b>−</b>. Je les enlève. Je <b>change tous les signes</b>.';
+  ? 'Devant les crochets, il y a <b>+</b>. Je barre le + et les crochets. Les signes <b>ne changent pas</b>.'
+  : 'Devant les crochets, il y a <b>−</b>. Je barre le − et les crochets. Je barre chaque signe et j\'écris le <b>signe contraire</b>.';
 
 /* ---------- Fabrique de questions ----------
    type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
@@ -1222,7 +1257,7 @@ const MAKE = {
       type: buttons ? 'choice' : 'type',
       text: `Quel est l'opposé de <b>${C(a)}</b> ?`,
       answer: buttons ? S(-a) : -a,
-      help: 'Pour trouver l\'opposé, on garde le même nombre et on <b>change le signe</b>.',
+      help: 'L\'opposé d\'un nombre a la <b>même distance à zéro</b>, mais le <b>signe contraire</b>.',
       explain: `<p>${C(a)} et ${C(-a)} sont à la même distance de 0 (${Math.abs(a)}), chacun d'un côté.</p><p>L'opposé de ${S(a)} est <b>${S(-a)}</b>.</p>`
     };
     if (buttons) q.choices = fourChoices(-a, [a, Math.abs(a) + 1, -a + (a > 0 ? -1 : 1)]);
@@ -1234,8 +1269,8 @@ const MAKE = {
       type: 'type',
       text: `Quelle est la distance à zéro de <b>${C(a)}</b> ?`,
       answer: Math.abs(a),
-      help: 'Compte le nombre de pas entre 0 et ce nombre. Une distance n\'a pas de signe −.',
-      explain: `<p>Entre 0 et ${C(a)}, il y a ${Math.abs(a)} pas.</p><p>La distance à zéro de ${S(a)} est <b>${Math.abs(a)}</b>.</p>`
+      help: 'Compte le nombre d\'unités entre 0 et ce nombre sur la droite graduée. Une distance est toujours positive.',
+      explain: `<p>Sur la droite graduée, entre 0 et ${C(a)}, il y a ${Math.abs(a)} unité${Math.abs(a) > 1 ? 's' : ''}.</p><p>La distance à zéro de ${S(a)} est <b>${Math.abs(a)}</b>.</p>`
     };
   },
   compare({ r = 10, negOnly = false } = {}) {
@@ -1247,7 +1282,7 @@ const MAKE = {
     else help = 'Deux nombres positifs : compare-les comme d\'habitude.';
     return {
       type: 'choice',
-      text: `Quel signe faut-il mettre ? &nbsp; <b>${C(a)}</b> &nbsp;…&nbsp; <b>${C(b)}</b>`,
+      text: `Quel symbole faut-il écrire : &lt;, &gt; ou = ? <br><b>${C(a)}</b> &nbsp;…&nbsp; <b>${C(b)}</b>`,
       answer: a < b ? '<' : '>', choices: ['<', '>', '='],
       help, explain: explainCompare(a, b)
     };
@@ -1292,8 +1327,8 @@ const MAKE = {
       type: 'blank',
       text: `Trouve le nombre qui manque : <b>${CP(a)} + </b>__<b> = ${CP(c)}</b>`,
       answer: x,
-      help: `Sur la droite graduée, pour aller de ${S(a)} à ${S(c)} : combien de pas ? Vers la droite (+) ou vers la gauche (−) ?`,
-      explain: `<p>Pour aller de ${C(a)} à ${C(c)}, je fais ${Math.abs(x)} pas vers la ${x > 0 ? 'droite' : 'gauche'}.</p>
+      help: `Sur la droite graduée, pour aller de ${S(a)} à ${S(c)} : de combien d'unités faut-il avancer ? Vers la droite (+) ou vers la gauche (−) ?`,
+      explain: `<p>Pour aller de ${C(a)} à ${C(c)}, j'avance de ${Math.abs(x)} unité${Math.abs(x) > 1 ? 's' : ''} vers la ${x > 0 ? 'droite' : 'gauche'}.</p>
                 <p>Le nombre qui manque est <b>${S(x)}</b>.</p><p>Je vérifie : ${P(a)} + ${P(x)} = ${S(c)}. C'est bon !</p>`
     };
   },
@@ -1346,7 +1381,7 @@ const MAKE = {
         text: `Quelle est l'écriture <b>sans parenthèses</b> de :<br><b>${expr}</b>`,
         answer: terms(flat), choices: shuffle([terms(flat), ...[...new Set(wrong)].slice(0, 3)]), small: true,
         help: s > 0 ? 'Regarde le signe devant les parenthèses : c\'est un <b>+</b>.' : 'Regarde le signe devant les parenthèses : c\'est un <b>−</b>.',
-        explain: `<p>${ruleParen(s)}</p><p>${expr} = <b>${shownFlat}</b></p>${swaps}`
+        explain: `<p>${ruleParen(s)}</p><p class="work">${slashWork(plain(a), s > 0 ? '+' : '−', '(', ')', inner)}</p><p>= <b>${shownFlat}</b></p>${swaps}`
       };
     }
     return {
@@ -1354,7 +1389,7 @@ const MAKE = {
       text: `Supprime les parenthèses, puis calcule :<br><b>${expr}</b>`,
       answer: ans,
       help: s > 0 ? 'Les parenthèses sont précédées de + : enlève-les sans changer les signes.' : 'Les parenthèses sont précédées de − : enlève-les et change tous les signes à l\'intérieur.',
-      explain: `<p><b>Étape 1.</b> ${ruleParen(s)}</p><p>${expr} = <b>${shownFlat}</b></p>${swaps}
+      explain: `<p><b>Étape 1.</b> ${ruleParen(s)}</p><p class="work">${slashWork(plain(a), s > 0 ? '+' : '−', '(', ')', inner)}</p><p>= <b>${shownFlat}</b></p>${swaps}
         <p><b>Étape 2.</b> Je calcule de gauche à droite : ${chain(flat)}.</p><p>Résultat : <b>${plain(ans)}</b></p>`
     };
   },
@@ -1373,8 +1408,10 @@ const MAKE = {
       text: `Supprime les parenthèses et les crochets, puis calcule :<br><b>${expr}</b>`,
       answer: ans,
       help: 'Commence par les <b>parenthèses</b> (à l\'intérieur), puis enlève les <b>crochets</b>. Regarde bien le signe devant chacun.',
-      explain: `<p><b>Étape 1. Les parenthèses.</b> ${ruleParen(si)}</p><p>${expr} = <b>${midHL}</b></p>${swaps1}
-        <p><b>Étape 2. Les crochets.</b> ${ruleBracket(so)}</p><p>${mid} = <b>${flatHL}</b></p>${swaps2}
+      explain: `<p><b>Étape 1. Les parenthèses.</b> ${ruleParen(si)}</p>
+        <p class="work">${slashWork(`${plain(a)} ${so > 0 ? '+' : '−'} [${plain(b)}`, si > 0 ? '+' : '−', '(', ')', [c, d], ']')}</p><p>= <b>${midHL}</b></p>${swaps1}
+        <p><b>Étape 2. Les crochets.</b> ${ruleBracket(so)}</p>
+        <p class="work">${slashWork(plain(a), so > 0 ? '+' : '−', '[', ']', step1)}</p><p>= <b>${flatHL}</b></p>${swaps2}
         <p><b>Étape 3.</b> Je calcule de gauche à droite : ${chain(flat)}.</p><p>Résultat : <b>${plain(ans)}</b></p>`
     };
   },
@@ -1384,14 +1421,16 @@ const MAKE = {
     const nums = [...set], asc = [...nums].sort((x, y) => x - y), sorted = down ? [...asc].reverse() : asc;
     return {
       type: 'order',
-      text: `Range ces nombres dans l'ordre <b>${down ? 'décroissant' : 'croissant'}</b><br><small class="muted">(du plus ${down ? 'grand au plus petit' : 'petit au plus grand'})</small>`,
+      text: `Range ces nombres dans l'ordre <b>${down ? 'décroissant' : 'croissant'}</b>.`,
+      down,
       items: shuffle(nums).map(S), answer: sorted.map(S), sep: down ? '>' : '<',
       help: down
-        ? 'Commence par le plus grand : un nombre positif, le plus loin de 0. Termine par le négatif le plus loin de 0.'
-        : 'Commence par le plus petit : c\'est le nombre négatif le plus loin de 0. Termine par le plus grand positif.',
+        ? 'Commence par le plus grand : c\'est celui qui est le plus à droite sur la droite graduée. Parmi les nombres négatifs, le plus petit est le plus loin de 0.'
+        : 'Commence par le plus petit : c\'est celui qui est le plus à gauche sur la droite graduée. Parmi les nombres négatifs, le plus petit est le plus loin de 0.',
       explain: `<p>Sur la droite graduée, de gauche à droite : ${asc.map(C).join(' &lt; ')}.</p>
         <p>Les négatifs sont plus petits que 0, et parmi eux, le plus petit est le plus loin de 0.</p>
-        <p>Ordre ${down ? 'décroissant' : 'croissant'} : <b>${sorted.map(C).join(down ? ' &gt; ' : ' &lt; ')}</b></p>`
+        <p>Ordre ${down ? 'décroissant' : 'croissant'} = du plus ${down ? 'grand au plus petit' : 'petit au plus grand'}, avec le symbole <b>${down ? '&gt;' : '&lt;'}</b> :</p>
+        <p><b>${sorted.map(C).join(down ? ' &gt; ' : ' &lt; ')}</b></p>`
     };
   },
   productSign() {
@@ -1421,7 +1460,7 @@ const MAKE = {
     const e = rnd(-4, 3), d = rndNZ(6), e2 = e + d;
     return {
       type: 'type',
-      text: `Un ascenseur est à l'étage <b>${S(e)}</b> (les étages négatifs sont sous le sol). Il ${d > 0 ? 'monte' : 'descend'} de <b>${Math.abs(d)} étages</b>. À quel étage arrive-t-il ?`,
+      text: `Un ascenseur est à l'étage <b>${S(e)}</b> (l'étage 0 est le rez-de-chaussée, les étages négatifs sont sous le sol). Il ${d > 0 ? 'monte' : 'descend'} de <b>${Math.abs(d)} étages</b>. À quel étage arrive-t-il ?`,
       answer: e2,
       help: d > 0 ? 'Monter, c\'est ajouter un nombre positif.' : 'Descendre, c\'est ajouter un nombre négatif.',
       explain: `<p>Je calcule : ${P(e)} + ${P(d)}.</p>${explainAdd(e, d)}<p>L'ascenseur arrive à l'étage <b>${S(e2)}</b>.</p>`
@@ -1449,9 +1488,49 @@ function showQuestion(zone, q, done, opts = {}) {
   text.className = 'question';
   zone.append(text);
 
-  // Rangement : l'élève clique les nombres dans l'ordre
+  // Rangement en 2 étapes : 1) choisir le symbole (< ou >), 2) cliquer les nombres dans l'ordre
   if (q.type === 'order') {
     text.innerHTML = q.text;
+    const word = q.down ? 'décroissant' : 'croissant';
+    // Étape 1 : le symbole
+    const ask = document.createElement('div');
+    ask.className = 'sym-ask';
+    ask.innerHTML = `<p><b>Étape 1.</b> Quel symbole vas-tu écrire entre les nombres ?</p>`;
+    const symRow = document.createElement('div');
+    symRow.className = 'choices sym-row';
+    const symMsg = document.createElement('p');
+    symMsg.className = 'sym-msg';
+    const SYMS = [['<', 'est inférieur à'], ['>', 'est supérieur à']];
+    const symBtns = SYMS.map(([sym, read]) => {
+      const b = document.createElement('button');
+      b.className = 'choice sym';
+      b.innerHTML = `${sym === '<' ? '&lt;' : '&gt;'}<small>${read}</small>`;
+      b.onclick = () => {
+        if (symbol) return;
+        const right = sym === q.sep;
+        symBtns.forEach(x => { x.disabled = true; });
+        b.classList.add(right ? 'good' : 'bad');
+        symBtns[q.sep === '<' ? 0 : 1].classList.add('good');
+        const rule = q.down
+          ? 'Décroissant veut dire : du plus <b>grand</b> au plus <b>petit</b>. On écrit donc le symbole <b>&gt;</b> (« est supérieur à »).'
+          : 'Croissant veut dire : du plus <b>petit</b> au plus <b>grand</b>. On écrit donc le symbole <b>&lt;</b> (« est inférieur à »).';
+        symMsg.innerHTML = (right ? '<b class="good-txt">Oui !</b> ' : '<b class="bad-txt">Pas tout à fait.</b> ') + rule;
+        sound(right ? 'good' : 'tap');
+        symbol = q.sep;
+        step2.classList.remove('hidden');
+        items.forEach(x => { x.disabled = false; });
+        draw();
+      };
+      symRow.append(b);
+      return b;
+    });
+    ask.append(symRow, symMsg);
+    let symbol = null;
+
+    // Étape 2 : ranger les nombres
+    const step2 = document.createElement('div');
+    step2.className = 'hidden';
+    step2.innerHTML = `<p><b>Étape 2.</b> Clique sur les nombres dans l'ordre ${word}.</p>`;
     const line = document.createElement('div');
     line.className = 'order-line';
     const pool = document.createElement('div');
@@ -1467,14 +1546,17 @@ function showQuestion(zone, q, done, opts = {}) {
       const b = document.createElement('button');
       b.className = 'choice';
       b.textContent = v;
-      b.onclick = () => { if (finished || b.disabled) return; picked.push(b); b.disabled = true; b.classList.add('used'); draw(); };
+      b.disabled = true;           // on choisit d'abord le symbole
+      b.onclick = () => { if (finished || b.disabled || !symbol) return; picked.push(b); b.disabled = true; b.classList.add('used'); draw(); };
       pool.append(b);
       return b;
     });
+    // les cases à remplir, déjà séparées par le symbole choisi
     const draw = () => {
-      line.innerHTML = picked.length
-        ? picked.map(b => `<span class="chip">${b.textContent}</span>`).join(`<span class="sep">${q.sep}</span>`)
-        : '<span class="muted" style="font-size:1rem;font-weight:400">Clique sur les nombres, dans le bon ordre.</span>';
+      const sym = symbol === '<' ? '&lt;' : '&gt;';
+      line.innerHTML = items.map((_, i) => picked[i]
+        ? `<span class="chip">${picked[i].textContent}</span>`
+        : '<span class="slot"></span>').join(`<span class="sep">${sym}</span>`);
       ok.disabled = picked.length !== items.length;
       undo.disabled = !picked.length;
     };
@@ -1498,12 +1580,12 @@ function showQuestion(zone, q, done, opts = {}) {
       lock();
       done(good, got);
     };
-    function lock() { finished = true; items.forEach(b => { b.disabled = true; }); undo.disabled = ok.disabled = true; }
+    function lock() { finished = true; symbol = symbol || q.sep; symBtns.forEach(b => { b.disabled = true; }); items.forEach(b => { b.disabled = true; }); undo.disabled = ok.disabled = true; }
     const row = document.createElement('div');
     row.className = 'btn-row';
     row.append(undo, ok);
-    zone.append(line, pool, row);
-    draw();
+    step2.append(line, pool, row);
+    zone.append(ask, step2);
     return { lock };
   }
 
@@ -1691,8 +1773,9 @@ const STEPS = [
             <p id="tText"></p>
           </div>
         </div>
-        ${remember(`<p>Un nombre <span class="pos">positif</span> est plus grand que 0 : +3, +12…</p>
-          <p>Un nombre <span class="neg">négatif</span> est plus petit que 0 : −3, −12…</p>
+        ${remember(`<p>Un nombre <span class="pos">positif</span> s'écrit avec le signe + ou sans signe : +3 ou 3, +12 ou 12…</p>
+          <p>Un nombre <span class="neg">négatif</span> s'écrit toujours avec le signe − : −3, −12…</p>
+          <p>Le nombre <b>0</b> est à la fois positif et négatif.</p>
           <p>Ensemble, on les appelle les <b>nombres relatifs</b>.</p>`)}`;
       const r = $('#temp', body);
       const update = () => {
@@ -1735,18 +1818,54 @@ const STEPS = [
         ${remember(`<p>Une droite graduée a : une <b>origine</b> O, une <b>unité de longueur</b> et un <b>sens</b>.</p>
           <p>Le nombre qui donne la place d'un point s'appelle son <b>abscisse</b>.</p>
           <p>On l'écrit de <b>deux façons</b> : <b>A(−4)</b> ou <b>${XA('A')} = −4</b>.</p>
-          <p>${XA('A')} se lit « x indice A ».</p>`)}`;
-      // Les 3 éléments de la droite
+          <p>${XA('A')} se lit « <b>abscisse de A</b> ».</p>`)}`;
+      // Les 3 éléments de la droite : chaque bouton lance une petite animation
       const PARTS = {
-        origin: '<b>L\'origine</b>, c\'est le point <b>O</b>. Son abscisse est <b>0</b>. C\'est le point de départ.',
-        unit: '<b>L\'unité de longueur</b>, c\'est l\'écart entre deux graduations voisines. Ici, de 0 à 1. Toutes les graduations sont à la même distance.',
-        sens: '<b>Le sens</b> est donné par la flèche. Vers la droite, les nombres grandissent. Vers la gauche, ils diminuent.'
+        origin: '<b>L\'origine</b> est le point <b>O</b>. Son abscisse est <b>0</b>. C\'est le point de départ : on repère tous les points à partir de lui.',
+        unit: '<b>L\'unité de longueur</b> est la longueur entre l\'origine O et le point d\'abscisse 1. Regarde : on reporte <b>la même longueur</b> tout le long de la droite. C\'est pour cela que les graduations sont régulières.',
+        sens: '<b>Le sens</b> est indiqué par la flèche. Quand on avance dans ce sens (vers la droite), les nombres <b>augmentent</b> : −5 &lt; −2 &lt; 0 &lt; 3 &lt; 7.'
+      };
+      let partTok = 0;
+      const drawParts = (k, extra) => {
+        const el = $('#lineParts', body);
+        if (el) el.innerHTML = numberLine({ min: -10, max: 10, parts: k || true, points: [{ v: 0, color: 'var(--c-yellow)' }], extra });
+      };
+      const alive = my => my === partTok && token === stepToken;
+      // un drapeau planté sur O
+      const flag = (X, y, h) => `<line x1="${X(0)}" y1="${y - 12}" x2="${X(0)}" y2="${y - 12 - 44 * h}" style="stroke:var(--text)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M${X(0)},${y - 12 - 44 * h} l26,7 l-26,7 z" style="fill:var(--c-cyan);opacity:${h}"/>
+        <text x="${X(0) + 8}" y="${y - 12 - 44 * h + 11}" font-size="11" font-weight="700" fill="#fff" style="opacity:${h}">O</text>`;
+      // le segment unité, reporté entre u et u + 1
+      const unitMark = (X, y, u, now) => `<path d="M${X(u)},${y - 14} V${y - 22} H${X(u + 1)} V${y - 14}" fill="none" style="stroke:var(--c-yellow);opacity:${now ? 1 : .55}" stroke-width="${now ? 3.5 : 2}"/>` +
+        (now ? `<text x="${(X(u) + X(u + 1)) / 2}" y="${y - 30}" text-anchor="middle" font-size="20" font-weight="700" font-family="Kalam, cursive" style="fill:var(--c-yellow)">1</text>` : '');
+      const ANIM = {
+        origin: my => slide(0, 3, 2700, t => {
+          if (!alive(my)) return;
+          drawParts('origin', (X, y) => {
+            let w = '';
+            [0, .5].forEach(off => { const f = (t + off) % 1; w += `<circle cx="${X(0)}" cy="${y}" r="${10 + 48 * f}" fill="none" style="stroke:var(--c-cyan);opacity:${1 - f}" stroke-width="2"/>`; });
+            return w + flag(X, y, Math.min(1, t));
+          });
+        }, () => { if (alive(my)) drawParts('origin', (X, y) => flag(X, y, 1)); }),
+        unit: my => slide(-10, 10, 5600, t => {
+          if (!alive(my)) return;
+          const a = Math.min(9, Math.floor(t));
+          drawParts('unit', (X, y) => { let w = ''; for (let u = -10; u <= a; u++) w += unitMark(X, y, u, u === a); return w; });
+        }, () => { if (alive(my)) drawParts('unit', (X, y) => { let w = ''; for (let u = -10; u < 10; u++) w += unitMark(X, y, u, u === 0); return w; }); }),
+        sens: my => slide(-10, 10, 4200, t => {
+          if (!alive(my)) return;
+          drawParts('sens', (X, y) => `<line x1="${X(-10)}" y1="${y}" x2="${X(t)}" y2="${y}" style="stroke:var(--c-orange);opacity:.45" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="${X(t)}" cy="${y}" r="10" style="fill:var(--c-orange)" stroke="#fff" stroke-width="2"/>
+            <text x="${X(t)}" y="${y - 22}" text-anchor="middle" font-size="22" font-weight="700" font-family="Kalam, cursive" style="fill:var(--c-orange)">${S(Math.round(t))}</text>`);
+        }, () => { if (alive(my)) drawParts('sens', (X, y) => `<text x="${X(0)}" y="${y - 30}" text-anchor="middle" font-size="19" font-weight="700" font-family="Kalam, cursive" style="fill:var(--c-orange)">les nombres augmentent →</text>`); })
       };
       const showPart = k => {
-        $('#lineParts', body).innerHTML = numberLine({ min: -10, max: 10, parts: k || true, points: [{ v: 0, color: 'var(--c-yellow)' }] });
+        const my = ++partTok;
         $$('#partBtns .btn', body).forEach(b => b.classList.toggle('on', b.dataset.part === k));
         $('#partText', body).innerHTML = k ? PARTS[k] : 'Clique sur un bouton : 1, 2 ou 3.';
-        if (k) sound('tap');
+        if (!k) { drawParts(null); return; }
+        sound('tap');
+        ANIM[k](my);
       };
       $$('#partBtns .btn', body).forEach(b => b.onclick = () => showPart(b.dataset.part));
       showPart(null);
@@ -1759,7 +1878,7 @@ const STEPS = [
         $('#lineA', body).innerHTML = numberLine({ min: -10, max: 10, points: [{ v: 0, color: 'var(--c-yellow)', label: 'O' }, { v, color: 'var(--c-cyan)', label: 'A', big: true }] });
         $('#posAOut', body).innerHTML = 'A(' + C(v) + ')';
         $('#aText', body).innerHTML = v === 0 ? 'A est sur O. Son abscisse est 0.'
-          : `L'abscisse de A est <b>${C(v)}</b>. On écrit <b>A(${C(v)})</b> ou <b>${XA('A')} = ${C(v)}</b>.<br>A est à ${Math.abs(v)} pas ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
+          : `L'abscisse de A est <b>${C(v)}</b>. On écrit <b>A(${C(v)})</b> ou <b>${XA('A')} = ${C(v)}</b>.<br>A est à ${Math.abs(v)} unité${Math.abs(v) > 1 ? 's' : ''} ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
         if (v === target) {
           $('#aGame', body).innerHTML = `Bravo ! A est bien sur ${C(target)}. On recommence…`;
           guide('learn', 'cheer', 'Trouvé ! Tu places les points comme un champion.');
@@ -1809,10 +1928,11 @@ const STEPS = [
           <div class="big-sign" id="cSign"></div>
           <div id="cWhy"></div>
         </div>
-        ${remember(`<p>Un nombre négatif est plus petit qu'un nombre positif : −5 &lt; +1.</p>
+        ${remember(`<p>Pour comparer, on utilise des <b>symboles</b> : <b>&lt;</b> se lit « est inférieur à » et <b>&gt;</b> se lit « est supérieur à ».</p>
+          <p>Un nombre négatif est plus petit qu'un nombre positif : −5 &lt; +1.</p>
           <p>Entre deux négatifs, le plus petit est le plus loin de 0 : −7 &lt; −2.</p>
-          <p><b>Ranger</b> des nombres dans l'ordre <b>croissant</b>, c'est les écrire du plus petit au plus grand : −7 &lt; −2 &lt; 0 &lt; +3.</p>
-          <p>Dans l'ordre <b>décroissant</b>, du plus grand au plus petit : +3 &gt; 0 &gt; −2 &gt; −7.</p>`)}`;
+          <p><b>Ranger</b> des nombres dans l'ordre <b>croissant</b>, c'est les écrire du plus petit au plus grand, avec le symbole <b>&lt;</b> : −7 &lt; −2 &lt; 0 &lt; +3.</p>
+          <p>Dans l'ordre <b>décroissant</b>, du plus grand au plus petit, avec le symbole <b>&gt;</b> : +3 &gt; 0 &gt; −2 &gt; −7.</p>`)}`;
       const ra = $('#nA', body), rb = $('#nB', body);
       const update = () => {
         const a = +ra.value, b = +rb.value;
@@ -1831,41 +1951,49 @@ const STEPS = [
     show(body) {
       // L = signe placé devant (entouré) ; G = signe qui a changé (surligné)
       const L = s => `<span class="lead">${s}</span>`, G = s => `<span class="chg">${s}</span>`;
-      const same = 'Aucun signe ne change.';
-      // Exemples résolus : chaque étape = [expression, explication, signes changés]
+      const keep = 'Devant, il y a <b>+</b>. Je barre le + et les parenthèses. Les signes à l\'intérieur <b>ne changent pas</b>.';
+      const flip = what => `Devant, il y a <b>−</b>. Je barre le − et les ${what}. Je barre <b>chaque signe</b> à l'intérieur et j'écris le <b>signe contraire</b>.`;
+      // Exemples résolus : chaque étape = [ce qu'on barre, résultat, explication, signes changés]
       const EXAMPLES = [
         { name: 'A', start: `7 ${L('+')} (−2 + 5 − 1)`, steps: [
-          ['7 − 2 + 5 − 1', `Devant les parenthèses, il y a <b>+</b>. Je les enlève. ${same}`],
-          ['9', 'Je calcule de gauche à droite : 7 − 2 = 5 ; 5 + 5 = 10 ; 10 − 1 = 9.']] },
+          [slashWork('7', '+', '(', ')', [-2, 5, -1]), '7 − 2 + 5 − 1', keep],
+          [null, '9', 'Je calcule de gauche à droite : 7 − 2 = 5 ; 5 + 5 = 10 ; 10 − 1 = 9.']] },
         { name: 'B', start: `4 ${L('−')} (3 − 8 + 2)`, steps: [
-          [`4 ${G('− 3')} ${G('+ 8')} ${G('− 2')}`, 'Devant, il y a <b>−</b>. J\'enlève les parenthèses. Je change <b>tous</b> les signes.', [[3, -3], [-8, 8], [2, -2]]],
-          ['7', 'Je calcule : 4 − 3 = 1 ; 1 + 8 = 9 ; 9 − 2 = 7.']] },
+          [slashWork('4', '−', '(', ')', [3, -8, 2]), `4 ${G('− 3')} ${G('+ 8')} ${G('− 2')}`,
+            flip('parenthèses') + ' Le nombre 3 n\'a pas de signe écrit : son signe + est caché.', [[3, -3], [-8, 8], [2, -2]]],
+          [null, '7', 'Je calcule de gauche à droite : 4 − 3 = 1 ; 1 + 8 = 9 ; 9 − 2 = 7.']] },
         { name: 'C', start: `10 − [6 ${L('−')} (2 − 5)]`, steps: [
-          [`10 ${L('−')} [6 ${G('− 2')} ${G('+ 5')}]`, 'D\'abord les <b>parenthèses</b>. Devant, il y a <b>−</b> : je change les signes.', [[2, -2], [-5, 5]]],
-          [`10 ${G('− 6')} ${G('+ 2')} ${G('− 5')}`, 'Puis les <b>crochets</b>. Devant, il y a <b>−</b> : je change tous les signes.', [[6, -6], [-2, 2], [5, -5]]],
-          ['1', 'Je calcule : 10 − 6 = 4 ; 4 + 2 = 6 ; 6 − 5 = 1.']] },
+          [slashWork('10 − [6', '−', '(', ')', [2, -5], ']'), `10 ${L('−')} [6 ${G('− 2')} ${G('+ 5')}]`,
+            'D\'abord les <b>parenthèses</b>. ' + flip('parenthèses'), [[2, -2], [-5, 5]]],
+          [slashWork('10', '−', '[', ']', [6, -2, 5]), `10 ${G('− 6')} ${G('+ 2')} ${G('− 5')}`,
+            'Ensuite les <b>crochets</b>. ' + flip('crochets'), [[6, -6], [-2, 2], [5, -5]]],
+          [null, '1', 'Je calcule de gauche à droite : 10 − 6 = 4 ; 4 + 2 = 6 ; 6 − 5 = 1.']] },
         { name: 'D', start: `−3 + [5 ${L('−')} (4 + 7)] + 2`, steps: [
-          [`−3 ${L('+')} [5 ${G('− 4')} ${G('− 7')}] + 2`, 'D\'abord les <b>parenthèses</b>. Devant, il y a <b>−</b> : je change les signes.', [[4, -4], [7, -7]]],
-          ['−3 + 5 − 4 − 7 + 2', `Puis les <b>crochets</b>. Devant, il y a <b>+</b>. ${same}`],
-          ['−7', 'Je calcule : −3 + 5 = 2 ; 2 − 4 = −2 ; −2 − 7 = −9 ; −9 + 2 = −7.']] }
+          [slashWork('−3 + [5', '−', '(', ')', [4, 7], '] + 2'), `−3 ${L('+')} [5 ${G('− 4')} ${G('− 7')}] + 2`,
+            'D\'abord les <b>parenthèses</b>. ' + flip('parenthèses'), [[4, -4], [7, -7]]],
+          [slashWork('−3', '+', '[', ']', [5, -4, -7], '+ 2'), '−3 + 5 − 4 − 7 + 2',
+            'Ensuite les <b>crochets</b>. Devant, il y a <b>+</b>. Je barre le + et les crochets. Les signes <b>ne changent pas</b>.'],
+          [null, '−7', 'Je calcule de gauche à droite : −3 + 5 = 2 ; 2 − 4 = −2 ; −2 − 7 = −9 ; −9 + 2 = −7.']] }
       ];
       body.innerHTML = `
         <p>On peut <b>enlever les parenthèses</b>. Le calcul devient plus simple.</p>
         <p>Regarde bien le <b>signe devant</b> les parenthèses. Tout dépend de lui !</p>
         <div class="rules2">
-          <div><h4>Devant, il y a +</h4><p>J'enlève les parenthèses.<br><b>Les signes ne changent pas.</b></p><p>5 ${L('+')} (3 − 7) = 5 + 3 − 7</p></div>
-          <div><h4>Devant, il y a −</h4><p>J'enlève les parenthèses.<br><b>Je change tous les signes.</b></p><p>5 ${L('−')} (3 − 7) = 5 ${G('− 3')} ${G('+ 7')}</p></div>
-          <div><h4>Avec des crochets [ ]</h4><p>D'abord les <b>parenthèses</b>.<br>Ensuite les <b>crochets</b>.<br>Même règle.</p></div>
+          <div><h4>Devant, il y a +</h4><p>Je barre le + et les parenthèses.<br><b>Les signes ne changent pas.</b></p>
+            <p class="expr-small">${slashWork('5', '+', '(', ')', [3, -7])}</p><p class="expr-small">= 5 + 3 − 7</p></div>
+          <div><h4>Devant, il y a −</h4><p>Je barre le − et les parenthèses.<br><b>Je barre chaque signe et j'écris le signe contraire.</b></p>
+            <p class="expr-small">${slashWork('5', '−', '(', ')', [3, -7])}</p><p class="expr-small">= 5 ${G('− 3')} ${G('+ 7')}</p></div>
+          <div><h4>Avec des crochets [ ]</h4><p>D'abord les <b>parenthèses</b> (à l'intérieur).<br>Ensuite les <b>crochets</b>.<br>Même règle.</p></div>
         </div>
-        <p class="muted">Le signe ${L('−')} entouré est le signe devant. Les signes ${G('surlignés')} sont ceux qui changent.</p>
+        <p class="muted">Le signe ${L('−')} entouré est le signe devant. Une barre oblique ( ${barre('−')} ) montre ce qu'on enlève ou le signe qu'on change. Les signes ${G('surlignés')} sont les nouveaux signes.</p>
         <div class="box">
           <p><b>Choisis un exemple :</b></p>
           <div class="examples" id="exList"></div>
           <div class="calc-steps" id="exSteps"></div>
           <div class="btn-row"><button class="btn btn-main" id="exNext">${icon('arrow-right')}Étape suivante</button></div>
         </div>
-        ${remember(`<p><b>+( )</b> : j'enlève les parenthèses, je garde les signes.</p>
-          <p><b>−( )</b> : j'enlève les parenthèses, je change tous les signes.</p>
+        ${remember(`<p><b>+( )</b> : je barre le + et les parenthèses. Les signes ne changent pas.</p>
+          <p><b>−( )</b> : je barre le − et les parenthèses. Je change <b>tous</b> les signes à l'intérieur.</p>
           <p><b>[ ( ) ]</b> : d'abord les parenthèses, ensuite les crochets.</p>`)}`;
       let ex = 0, shown = 0;
       const draw = () => {
@@ -1874,8 +2002,10 @@ const STEPS = [
           `<button class="btn ${i === ex ? 'btn-main' : ''}" data-ex="${i}">${x.name} = ${x.start}</button>`).join('');
         $$('#exList button', body).forEach(b => b.onclick = () => { ex = +b.dataset.ex; shown = 0; draw(); });
         $('#exSteps', body).innerHTML = `<div class="calc-line"><div class="expr">${e.name} = ${e.start}</div></div>` +
-          e.steps.slice(0, shown).map(([expr, why, swaps]) =>
-            `<div class="calc-line"><div class="expr">${e.name} = ${expr}</div><div class="why">${why}</div>${swaps ? swapsHTML(swaps) : ''}</div>`).join('');
+          e.steps.slice(0, shown).map(([work, expr, why, swaps]) =>
+            `<div class="calc-line"><div class="why">${why}</div>
+              ${work ? `<div class="expr work">${e.name} = ${work}</div>` : ''}
+              <div class="expr">${e.name} = ${expr}</div>${swaps ? swapsHTML(swaps) : ''}</div>`).join('');
         const end = shown >= e.steps.length;
         $('#exNext', body).innerHTML = end ? `${icon('rotate-ccw')}Recommencer` : `${icon('arrow-right')}Étape suivante`;
         return end;
@@ -1926,7 +2056,7 @@ const STEPS = [
     show(body) {
       body.innerHTML = `
         <p>Pour multiplier deux nombres relatifs, on fait <b>deux choses</b> :</p>
-        <p>1. On trouve le <b>signe</b> du résultat avec la règle des signes.<br>2. On multiplie les nombres <b>sans leur signe</b>.</p>
+        <p>1. On trouve le <b>signe</b> du résultat avec la règle des signes.<br>2. On multiplie les <b>distances à zéro</b>.</p>
         <div class="box">
           ${slider('x1', 'Premier nombre :', -10, 10, -4)}
           ${slider('x2', 'Deuxième nombre :', -10, 10, 3)}
@@ -1941,7 +2071,7 @@ const STEPS = [
         </div>
         ${remember(`<p><b>Même signe → résultat positif.</b> (−4) × (−3) = +12</p>
           <p><b>Signes différents → résultat négatif.</b> (−4) × (+3) = −12</p>
-          <p>Avec plusieurs nombres, je compte les nombres négatifs : <b>pair → +</b>, <b>impair → −</b>.</p>`)}`;
+          <p>Avec plusieurs nombres (aucun n'est égal à 0), je compte les nombres négatifs : nombre <b>pair → +</b>, nombre <b>impair → −</b>.</p>`)}`;
       const r1 = $('#x1', body), r2 = $('#x2', body);
       const update = () => {
         const a = +r1.value, b = +r2.value;
@@ -1999,17 +2129,17 @@ const STEPS = [
     show(body) {
       body.innerHTML = `
         <div class="summary">
-          <div><h4>Nombre relatif</h4><p>Un signe + ou − et une distance à zéro.</p></div>
+          <div><h4>Nombre relatif</h4><p>Un signe + ou − et une distance à zéro. 0 est à la fois positif et négatif.</p></div>
           <div style="border-color:var(--violet)"><h4>Opposés</h4><p>Même distance à zéro, signes différents : +4 et −4.</p></div>
-          <div style="border-color:var(--cyan)"><h4>Comparer</h4><p>Le plus petit est à gauche. Entre deux négatifs, le plus près de 0 est le plus grand.</p></div>
+          <div style="border-color:var(--cyan)"><h4>Comparer</h4><p>Symboles : &lt; « est inférieur à », &gt; « est supérieur à ». Sur la droite, le plus petit est à gauche. Entre deux négatifs, le plus près de 0 est le plus grand.</p></div>
           <div style="border-color:var(--good)"><h4>Addition, même signe</h4><p>J'ajoute les distances et je garde le signe : (−3) + (−5) = −8.</p></div>
           <div style="border-color:var(--orange)"><h4>Addition, signes différents</h4><p>Grande distance moins petite, signe du plus loin de 0 : (−7) + (+2) = −5.</p></div>
           <div style="border-color:var(--pos)"><h4>Soustraction</h4><p>J'ajoute l'opposé : (+3) − (−4) = (+3) + (+4) = +7.</p></div>
-          <div style="border-color:var(--cyan)"><h4>Ranger</h4><p>Croissant : du plus petit au plus grand. Décroissant : du plus grand au plus petit.</p></div>
-          <div style="border-color:var(--good)"><h4>Parenthèses et crochets</h4><p>+( ) : je garde les signes. −( ) : je change tous les signes. D'abord ( ), ensuite [ ].</p></div>
+          <div style="border-color:var(--cyan)"><h4>Ranger</h4><p>Croissant : du plus petit au plus grand, avec &lt;. Décroissant : du plus grand au plus petit, avec &gt;.</p></div>
+          <div style="border-color:var(--good)"><h4>Parenthèses et crochets</h4><p>+( ) : je barre le + et les parenthèses, je garde les signes. −( ) : je barre le − et les parenthèses, je change tous les signes. D'abord ( ), ensuite [ ].</p></div>
           <div style="border-color:var(--violet)"><h4>Abscisse et distance AB</h4><p>A(−3) s'écrit aussi ${XA('A')} = −3. AB = la plus grande abscisse moins la plus petite.</p></div>
-          <div style="border-color:var(--accent)"><h4>Multiplier et diviser</h4><p>Même signe → +, signes différents → −. (−4) × (−3) = +12 ; (+12) ÷ (−3) = −4.</p></div>
-          <div style="border-color:var(--neg)"><h4>Plusieurs facteurs</h4><p>Je compte les négatifs : pair → +, impair → −. On ne divise jamais par 0.</p></div>
+          <div style="border-color:var(--accent)"><h4>Multiplier et diviser</h4><p>Même signe : résultat positif. Signes différents : résultat négatif. (−4) × (−3) = +12 ; (+12) ÷ (−3) = −4.</p></div>
+          <div style="border-color:var(--neg)"><h4>Plusieurs facteurs</h4><p>Si aucun facteur n'est 0, je compte les facteurs négatifs : nombre pair → +, nombre impair → −. On ne divise jamais par 0.</p></div>
         </div>
         <div class="btn-row center"><button class="btn btn-main" data-go="practice">${icon('pencil')}Je m'entraîne</button></div>`;
     }
@@ -2021,7 +2151,7 @@ function moveDemo(body, token, minus) {
   body.innerHTML = `
     <p>${minus
       ? 'Pour <b>soustraire</b> un nombre, on <b>ajoute son opposé</b>. Ensuite, on fait comme pour une addition.'
-      : 'Le point part de 0 et va au premier nombre. Ensuite, il avance du second nombre : vers la <b class="pos">droite</b> si le nombre est positif, vers la <b class="neg">gauche</b> s\'il est négatif.'}</p>
+      : 'Le point part de 0 et va au premier nombre. Ensuite, il se déplace de la <b>distance à zéro</b> du second nombre : vers la <b class="pos">droite</b> si ce nombre est positif, vers la <b class="neg">gauche</b> s\'il est négatif.'}</p>
     <div class="box">
       <div class="linebox" id="lineM"></div>
       ${slider('m1', 'Premier nombre :', -8, 8, minus ? 3 : 5)}
@@ -2032,7 +2162,7 @@ function moveDemo(body, token, minus) {
     </div>
     ${remember(minus
       ? '<p><b>a − b = a + (l\'opposé de b)</b></p><p>Exemple : (+3) − (−4) = (+3) + (+4) = +7.</p>'
-      : '<p><b>Même signe :</b> j\'ajoute les distances à zéro et je garde le signe.</p><p><b>Signes différents :</b> grande distance moins petite, et je garde le signe du nombre le plus loin de 0.</p>')}`;
+      : '<p><b>Même signe :</b> j\'ajoute les distances à zéro et je garde le signe.</p><p><b>Signes différents :</b> grande distance moins petite, et je garde le signe du nombre le plus loin de 0.</p><p><b>Deux nombres opposés :</b> leur somme est 0. Exemple : (−5) + (+5) = 0.</p>')}`;
   const r1 = $('#m1', body), r2 = $('#m2', body);
   let moving = false;
   const draw = (pos, arrows, end) => {
@@ -2072,6 +2202,7 @@ function moveDemo(body, token, minus) {
 
 function showStep() {
   stepToken++;
+  cancelAnimationFrame(frame);
   const token = stepToken, step = STEPS[stepIndex];
   $('#stepDots').innerHTML = STEPS.map((s, i) =>
     `<button class="step-dot ${i === stepIndex ? 'current' : ''} ${save.stepsSeen.includes(i) ? 'seen' : ''}" data-step="${i}" title="${s.title}">${i + 1}</button>`).join('');
