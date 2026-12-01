@@ -195,7 +195,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 8px max(16px, env(safe-area-i
 }
 .page-title p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
 #stepTitle { font: 700 1.35rem/1.25 var(--f-hand); text-decoration: underline; text-decoration-color: var(--green); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-footer { text-align: center; color: var(--muted); font: .95rem var(--f-hand); padding: 0 16px 24px; }
+footer { text-align: center; color: var(--muted); font: .85rem/1.6 var(--f-body); padding: 0 16px 24px; }
+footer .nowrap { white-space: nowrap; }
 
 /* ---------- Boutons : étiquettes à bord net ---------- */
 .btn {
@@ -831,7 +832,7 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
   </section>
 </main>
 
-<footer>Signo · Mathématiques, 1APIC<br>Idée et conception : R-MOSLEH · Direction Laâyoune</footer>
+<footer>Signo · Mathématiques, <b>1APIC</b><br>Idée et conception : <b>R-MOSLEH</b> · <span class="nowrap">Direction Laâyoune</span></footer>
 
 <div id="messages" aria-live="polite"></div>
 
