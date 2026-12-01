@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mission Relatifs</title>
-<meta name="description" content="Apprendre les nombres relatifs en jouant – 1ère année collège">
+<title>Relatix</title>
+<meta name="description" content="Relatix : maîtriser les nombres relatifs au collège">
 <!--
-  Mission Relatifs
+  Relatix – maîtriser les nombres relatifs
   Les nombres relatifs pour la 1ère année du collège (11-12 ans).
 
   Le fichier contient tout : le style (CSS), la page (HTML) et le programme (JS).
   Il suffit de l'ouvrir dans un navigateur, même sans internet.
 
-  Icônes : Lucide (https://lucide.dev), licence ISC – voir la notice plus bas.
+  Licence des icônes : voir la notice plus bas.
 -->
 <style>
 /* ---------- Couleurs ---------- */
@@ -99,7 +99,9 @@ button { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--border);
 }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.1rem; cursor: pointer; background: none; border: 0; padding: 0; }
-.brand .ico { color: var(--primary); width: 1.5em; height: 1.5em; }
+.logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #8fb0ee, #b8a4e3); color: #fff; font-size: 1.3rem; font-weight: 700; line-height: 1; flex: none; }
+.brand small { display: block; font-size: .7rem; font-weight: 400; color: var(--muted); }
+.brand .name { text-align: left; line-height: 1.1; }
 .levelbox { flex: 1; min-width: 170px; max-width: 340px; margin-left: auto; }
 .levelbox .row { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
 .bar { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; border: 1px solid var(--border); }
@@ -153,7 +155,7 @@ footer a { color: inherit; }
 .welcome { display: flex; align-items: center; gap: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, var(--card)), color-mix(in srgb, var(--violet) 14%, var(--card))); }
 .welcome h1 { font-size: 1.9rem; margin-bottom: 4px; }
 .welcome .big-ico { width: 72px; height: 72px; border-radius: 22px; background: var(--card); display: grid; place-items: center; color: var(--primary); flex: none; }
-.welcome .big-ico .ico { width: 40px; height: 40px; }
+.welcome .big-ico .logo { width: 72px; height: 72px; border-radius: 22px; font-size: 2.6rem; }
 @media (max-width: 560px) { .welcome { flex-direction: column; text-align: center; } }
 .activities { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .activity {
@@ -223,6 +225,24 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .choice { min-height: 62px; border-radius: 14px; border: 1px solid var(--border); background: var(--card2); font-size: 1.4rem; font-weight: 600; cursor: pointer; transition: transform .1s ease; }
 .choice:hover:not(:disabled) { transform: scale(1.03); border-color: var(--primary); }
 .choice:disabled { cursor: default; }
+.choice.used { opacity: .3; }
+.choices.wide { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.choices.wide .choice { font-size: 1.15rem; }
+/* Rangement de nombres */
+.order-line { min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; margin-bottom: 12px; border: 1.5px dashed var(--muted); border-radius: 14px; font-size: 1.35rem; font-weight: 600; }
+.order-line.good { border-style: solid; border-color: var(--good); background: var(--soft-good); }
+.order-line.bad { border-style: solid; border-color: var(--bad); background: var(--soft-bad); }
+.order-line .chip { padding: 4px 12px; border-radius: 10px; background: var(--card2); border: 1px solid var(--border); }
+.order-line .sep { color: var(--muted); }
+/* Étapes de calcul (parenthèses, crochets) */
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.calc-steps { display: flex; flex-direction: column; gap: 10px; }
+.calc-line { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; animation: appear .3s ease; }
+.calc-line .expr { font-size: 1.4rem; font-weight: 600; }
+.calc-line .why { color: var(--muted); font-size: .95rem; }
+.rules2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+.rules2 div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.rules2 h4 { margin-bottom: 4px; }
 .choice.good, .answer-input.good { background: var(--soft-good); border-color: var(--good); }
 .choice.bad,  .answer-input.bad  { background: var(--soft-bad); border-color: var(--bad); }
 .answer-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -301,6 +321,11 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   .card { padding: 16px; }
   .levelbox { order: 3; max-width: none; flex-basis: 100%; }
   .tool-btn span { display: none; }
+  #messages { left: 16px; right: 16px; bottom: 12px; }
+  .message { max-width: none; padding: 8px 12px; gap: 10px; }
+  .message .ico-circle { width: 36px; height: 36px; }
+  .message .ico-circle .ico { width: 20px; height: 20px; }
+  .message small { display: none; }
 }
 </style>
 </head>
@@ -357,7 +382,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 </svg>
 
 <header class="topbar">
-  <button class="brand" data-go="home"><svg class="ico"><use href="#i-rocket"/></svg>Mission Relatifs</button>
+  <button class="brand" data-go="home"><span class="logo" aria-hidden="true">±</span><span class="name">Relatix<small>Les nombres relatifs</small></span></button>
   <div class="levelbox">
     <div class="row"><span id="hdrLevel">Niveau 1</span><span id="hdrStars">0 / 120 étoiles</span></div>
     <div class="bar"><span id="hdrBar"></span></div>
@@ -379,16 +404,16 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   <!-- Accueil -->
   <section class="view" id="view-home">
     <div class="card welcome">
-      <div class="big-ico"><svg class="ico"><use href="#i-rocket"/></svg></div>
+      <div class="big-ico"><span class="logo" aria-hidden="true">±</span></div>
       <div>
-        <h1>Bonjour !</h1>
+        <h1>Bienvenue sur Relatix</h1>
         <p>Ici, tu vas apprendre les <b>nombres relatifs</b> : les nombres avec un signe <span class="pos">+</span> ou <span class="neg">−</span>.</p>
         <p class="muted">Conseil : fais les activités dans l'ordre, de 1 à 5.</p>
       </div>
     </div>
     <div class="activities">
       <button class="activity a1" data-go="learn"><span class="num">Activité 1</span><h3><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</h3><p>Je découvre la leçon avec des exemples à manipuler.</p><span class="status" id="stLearn"></span></button>
-      <button class="activity a2" data-go="practice"><span class="num">Activité 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p>15 questions. Je peux demander de l'aide.</p><span class="status" id="stPractice"></span></button>
+      <button class="activity a2" data-go="practice"><span class="num">Activité 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p><span id="practiceSize">18</span> questions. Je peux demander de l'aide.</p><span class="status" id="stPractice"></span></button>
       <button class="activity a3" data-go="challenge"><span class="num">Activité 3</span><h3><svg class="ico"><use href="#i-flag"/></svg>Le défi</h3><p>10 questions et 3 cœurs. Attention aux erreurs !</p><span class="status" id="stChallenge"></span></button>
       <button class="activity a4" data-go="race"><span class="num">Activité 4</span><h3><svg class="ico"><use href="#i-timer"/></svg>La course</h3><p>1 minute pour répondre au plus de questions possible.</p><span class="status" id="stRace"></span></button>
       <button class="activity a5" data-go="rewards"><span class="num">Activité 5</span><h3><svg class="ico"><use href="#i-award"/></svg>Mes récompenses</h3><p>Mon niveau, mes étoiles et mes badges.</p><span class="status" id="stRewards"></span></button>
@@ -499,7 +524,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   </section>
 </main>
 
-<footer>Mission Relatifs · Mathématiques 1ère année collège · Icônes <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a></footer>
+<footer>Relatix · Mathématiques, 1ère année collège</footer>
 
 <div id="messages" aria-live="polite"></div>
 
@@ -535,6 +560,8 @@ const S  = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '0';
 const P  = n => n === 0 ? '0' : '(' + S(n) + ')';
 const C  = n => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${S(n)}</span>`;
 const CP = n => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${P(n)}</span>`;
+// Abscisse d'un point : XA('A') → x avec A en indice
+const XA = name => `<i>x</i><sub>${name}</sub>`;
 
 // Lit ce que l'élève tape : « -4 », « − 4 », « (+7) » ou « 7 »
 function readNumber(text) {
@@ -637,6 +664,8 @@ function message(ico, title, text) {
   m.className = 'message';
   m.innerHTML = `<div class="ico-circle" style="background:var(--soft-primary)">${icon(ico)}</div><div><b>${title}</b><br><small>${text}</small></div>`;
   $('#messages').append(m);
+  // au plus 2 messages à l'écran, pour ne pas cacher la question
+  while ($('#messages').children.length > 2) $('#messages').firstElementChild.remove();
   setTimeout(() => m.remove(), 4200);
 }
 function showStars(n) {
@@ -760,11 +789,34 @@ const helpMulDiv = 'Commence par le signe : <b>même signe → +</b>, <b>signes 
 // Distance entre deux points A et B
 function explainDistance(a, b) {
   const big = Math.max(a, b), small = Math.min(a, b), d = big - small;
-  if (a === b) return '<p>A et B sont au même endroit : AB = 0.</p>';
-  return `<p>Je fais : la plus grande abscisse moins la plus petite.</p>
-    <p>AB = ${CP(big)} − ${CP(small)} = ${CP(big)} + ${CP(-small)} = <b>${d}</b></p>
-    <p>Sur la droite, on peut vérifier en comptant les pas entre A et B : il y en a ${d}.</p>`;
+  if (a === b) return `<p>${XA('A')} = ${XA('B')} : A et B sont au même endroit, donc AB = 0.</p>`;
+  const [P1, P2] = b > a ? ['B', 'A'] : ['A', 'B'];
+  return `<p>Ici, ${XA('A')} = ${C(a)} et ${XA('B')} = ${C(b)}. La plus grande abscisse est ${XA(P1)}.</p>
+    <p>AB = ${XA(P1)} − ${XA(P2)} = ${CP(big)} − ${CP(small)} = ${CP(big)} + ${CP(-small)} = <b>${d}</b></p>
+    <p>On peut vérifier en comptant les pas entre A et B sur la droite : il y en a ${d}.</p>`;
 }
+
+/* ---------- Suppression des parenthèses et des crochets ---------- */
+// Écrit une suite de termes sans parenthèses : [7, -2, 5] → « 7 − 2 + 5 »
+const plain = n => n < 0 ? '−' + (-n) : String(n);
+const terms = arr => arr.map((n, i) => i === 0 ? plain(n) : (n < 0 ? ' − ' : ' + ') + Math.abs(n)).join('');
+// Calcul de gauche à droite, étape par étape
+function chain(arr) {
+  let acc = arr[0];
+  const parts = [];
+  for (let i = 1; i < arr.length; i++) {
+    const next = acc + arr[i];
+    parts.push(`${plain(acc)} ${arr[i] < 0 ? '−' : '+'} ${Math.abs(arr[i])} = ${plain(next)}`);
+    acc = next;
+  }
+  return parts.join(' ; ');
+}
+const ruleParen = s => s > 0
+  ? 'Les parenthèses sont précédées de <b>+</b> : je les enlève <b>sans changer les signes</b>.'
+  : 'Les parenthèses sont précédées de <b>−</b> : je les enlève et je <b>change tous les signes</b> à l\'intérieur.';
+const ruleBracket = s => s > 0
+  ? 'Les crochets sont précédés de <b>+</b> : je les enlève <b>sans changer les signes</b>.'
+  : 'Les crochets sont précédés de <b>−</b> : je les enlève et je <b>change tous les signes</b> à l\'intérieur.';
 
 /* ---------- Fabrique de questions ----------
    type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
@@ -864,7 +916,10 @@ const MAKE = {
     const d = Math.abs(b - a);
     const q = {
       type: buttons ? 'choice' : 'type',
-      text: `Sur une droite graduée, A a pour abscisse <b>${C(a)}</b> et B a pour abscisse <b>${C(b)}</b>. Quelle est la distance <b>AB</b> ?`,
+      // les deux écritures de l'abscisse, au hasard
+      text: Math.random() < .5
+        ? `Sur une droite graduée, on a <b>A(${C(a)})</b> et <b>B(${C(b)})</b>. Quelle est la distance <b>AB</b> ?`
+        : `Sur une droite graduée, on a <b>${XA('A')} = ${C(a)}</b> et <b>${XA('B')} = ${C(b)}</b>. Quelle est la distance <b>AB</b> ?`,
       answer: buttons ? String(d) : d,
       help: 'Fais <b>la plus grande abscisse moins la plus petite</b>. Une distance est toujours positive.',
       explain: explainDistance(a, b)
@@ -888,6 +943,62 @@ const MAKE = {
     const q = { type: buttons ? 'choice' : 'type', text: `Calcule : <b>${CP(a)} ÷ ${CP(b)}</b>`, answer: buttons ? S(res) : res, help: helpMulDiv, explain: explainMulDiv(a, b, '÷') + `<p>Je vérifie : ${P(b)} × ${P(res)} = ${S(a)}. C'est bon !</p>` };
     if (buttons) q.choices = fourChoices(res, [-res, res + 1, -res - 1]);
     return q;
+  },
+  paren({ buttons = false } = {}) {
+    const a = rndNZ(9), s = pick([1, -1]), inner = [rndNZ(9), rndNZ(9), rndNZ(9)];
+    const expr = `${plain(a)} ${s > 0 ? '+' : '−'} (${terms(inner)})`;
+    const flat = [a, ...inner.map(x => x * s)], ans = flat.reduce((x, y) => x + y, 0);
+    if (buttons) {
+      const wrong = [[a, ...inner], [a, ...inner.map(x => -x)], [a, -flat[1], ...flat.slice(2)], [-a, ...flat.slice(1)]]
+        .map(terms).filter(t => t !== terms(flat));
+      return {
+        type: 'choice',
+        text: `Quelle est l'écriture <b>sans parenthèses</b> de :<br><b>${expr}</b>`,
+        answer: terms(flat), choices: shuffle([terms(flat), ...[...new Set(wrong)].slice(0, 3)]), small: true,
+        help: s > 0 ? 'Regarde le signe devant les parenthèses : c\'est un <b>+</b>.' : 'Regarde le signe devant les parenthèses : c\'est un <b>−</b>.',
+        explain: `<p>${ruleParen(s)}</p><p>${expr} = <b>${terms(flat)}</b></p>`
+      };
+    }
+    return {
+      type: 'type',
+      text: `Supprime les parenthèses, puis calcule :<br><b>${expr}</b>`,
+      answer: ans,
+      help: s > 0 ? 'Les parenthèses sont précédées de + : enlève-les sans changer les signes.' : 'Les parenthèses sont précédées de − : enlève-les et change tous les signes à l\'intérieur.',
+      explain: `<p><b>Étape 1.</b> ${ruleParen(s)}<br>${expr} = <b>${terms(flat)}</b></p>
+        <p><b>Étape 2.</b> Je calcule de gauche à droite : ${chain(flat)}.</p><p>Résultat : <b>${plain(ans)}</b></p>`
+    };
+  },
+  bracket() {
+    const a = rndNZ(9), so = pick([1, -1]), b = rndNZ(9), si = pick([1, -1]), c = rndNZ(9), d = rndNZ(9);
+    const expr = `${plain(a)} ${so > 0 ? '+' : '−'} [${terms([b])} ${si > 0 ? '+' : '−'} (${terms([c, d])})]`;
+    const step1 = [b, c * si, d * si];
+    const mid = `${plain(a)} ${so > 0 ? '+' : '−'} [${terms(step1)}]`;
+    const flat = [a, ...step1.map(x => x * so)], ans = flat.reduce((x, y) => x + y, 0);
+    return {
+      type: 'type',
+      text: `Supprime les parenthèses et les crochets, puis calcule :<br><b>${expr}</b>`,
+      answer: ans,
+      help: 'Commence par les <b>parenthèses</b> (à l\'intérieur), puis enlève les <b>crochets</b>. Regarde bien le signe devant chacun.',
+      explain: `<p><b>Étape 1. Les parenthèses.</b> ${ruleParen(si)}<br>${expr} = <b>${mid}</b></p>
+        <p><b>Étape 2. Les crochets.</b> ${ruleBracket(so)}<br>${mid} = <b>${terms(flat)}</b></p>
+        <p><b>Étape 3.</b> Je calcule de gauche à droite : ${chain(flat)}.</p><p>Résultat : <b>${plain(ans)}</b></p>`
+    };
+  },
+  order({ count = 5, r = 10, down = false } = {}) {
+    const set = new Set();
+    while (set.size < count) set.add(rnd(-r, r));
+    const nums = [...set], asc = [...nums].sort((x, y) => x - y), sorted = down ? [...asc].reverse() : asc;
+    return {
+      type: 'order',
+      text: `Range ces nombres dans l'ordre <b>${down ? 'décroissant' : 'croissant'}</b><br><small class="muted">(du plus ${down ? 'grand au plus petit' : 'petit au plus grand'})</small>`,
+      items: shuffle(nums).map(S), answer: sorted.map(S), sep: down ? '>' : '<',
+      help: down
+        ? 'Commence par le plus grand : un nombre positif, le plus loin de 0. Termine par le négatif le plus loin de 0.'
+        : 'Commence par le plus petit : c\'est le nombre négatif le plus loin de 0. Termine par le plus grand positif.',
+      explain: `<p>Sur la droite graduée, de gauche à droite : ${asc.map(C).join(' &lt; ')}.</p>
+        <p>Les négatifs sont plus petits que 0, et parmi eux, le plus petit est le plus loin de 0.</p>
+        <p>Ordre ${down ? 'décroissant' : 'croissant'} : <b>${sorted.map(C).join(down ? ' &gt; ' : ' &lt; ')}</b></p>`
+    };
   },
   productSign() {
     const n = rnd(3, 5), nums = Array.from({ length: n }, () => rndNZ(9));
@@ -933,10 +1044,57 @@ function showQuestion(zone, q, done) {
   text.className = 'question';
   zone.append(text);
 
+  // Rangement : l'élève clique les nombres dans l'ordre
+  if (q.type === 'order') {
+    text.innerHTML = q.text;
+    const line = document.createElement('div');
+    line.className = 'order-line';
+    const pool = document.createElement('div');
+    pool.className = 'choices';
+    const picked = [];
+    const undo = document.createElement('button');
+    undo.className = 'btn';
+    undo.innerHTML = icon('rotate-ccw') + 'Enlever le dernier';
+    const ok = document.createElement('button');
+    ok.className = 'btn btn-ok';
+    ok.innerHTML = icon('check') + 'Valider';
+    const items = q.items.map(v => {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.textContent = v;
+      b.onclick = () => { if (finished || b.disabled) return; picked.push(b); b.disabled = true; b.classList.add('used'); draw(); };
+      pool.append(b);
+      return b;
+    });
+    const draw = () => {
+      line.innerHTML = picked.length
+        ? picked.map(b => `<span class="chip">${b.textContent}</span>`).join(`<span class="sep">${q.sep}</span>`)
+        : '<span class="muted" style="font-size:1rem;font-weight:400">Clique sur les nombres, dans le bon ordre.</span>';
+      ok.disabled = picked.length !== items.length;
+      undo.disabled = !picked.length;
+    };
+    undo.onclick = () => { const b = picked.pop(); if (b) { b.disabled = false; b.classList.remove('used'); } draw(); };
+    ok.onclick = () => {
+      if (finished) return;
+      const got = picked.map(b => b.textContent);
+      const good = got.join('|') === q.answer.join('|');
+      line.classList.add(good ? 'good' : 'bad');
+      lock();
+      done(good, got);
+    };
+    function lock() { finished = true; items.forEach(b => { b.disabled = true; }); undo.disabled = ok.disabled = true; }
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    row.append(undo, ok);
+    zone.append(line, pool, row);
+    draw();
+    return { lock };
+  }
+
   if (q.type === 'choice') {
     text.innerHTML = q.text;
     const grid = document.createElement('div');
-    grid.className = 'choices';
+    grid.className = q.small ? 'choices wide' : 'choices';
     const buttons = q.choices.map(c => {
       const b = document.createElement('button');
       b.className = 'choice';
@@ -1017,7 +1175,8 @@ function showQuestion(zone, q, done) {
 }
 
 function resultHTML(good, q, extra = '') {
-  const shown = typeof q.answer === 'number' ? S(q.answer) : q.answer;
+  const shown = Array.isArray(q.answer) ? q.answer.join(` ${q.sep === '<' ? '&lt;' : '&gt;'} `)
+    : typeof q.answer === 'number' ? S(q.answer) : q.answer;
   return `<div class="result ${good ? 'good' : 'bad'}">
     <div class="head">${icon(good ? 'circle-check' : 'circle-x')}${good ? pick(SETTINGS.goodWords) : pick(SETTINGS.badWords)}</div>
     ${good ? '' : `<p>La bonne réponse est <b>${shown}</b>.</p>`}
@@ -1051,6 +1210,7 @@ function stopEverything() {
 }
 
 function showHome() {
+  $('#practiceSize').textContent = PRACTICE.length;
   $('#stLearn').textContent = save.lessonDone ? 'Terminé' : `${save.stepsSeen.length} / ${STEPS.length} étapes`;
   $('#stPractice').textContent = save.practiceDone ? `Meilleur : ${save.practiceBest} / ${PRACTICE.length}` : 'Pas encore fait';
   $('#stChallenge').textContent = save.challengesWon ? `Gagné ${save.challengesWon} fois` : 'Pas encore gagné';
@@ -1118,7 +1278,9 @@ const STEPS = [
           <p id="aText"></p>
           <div class="note" id="aGame"></div>
         </div>
-        ${remember('<p>Le nombre qui donne la place d\'un point s\'appelle son <b>abscisse</b>. On écrit par exemple A(−4).</p>')}`;
+        ${remember(`<p>Le nombre qui donne la place d'un point s'appelle son <b>abscisse</b>.</p>
+          <p>On peut l'écrire de <b>deux façons</b> : <b>A(−4)</b> ou <b>${XA('A')} = −4</b>.</p>
+          <p>${XA('A')} se lit « x indice A » : c'est l'abscisse du point A.</p>`)}`;
       const r = $('#posA', body);
       let target = -7;
       const newTarget = () => { let t; do { t = rndNZ(9); } while (t === +r.value); target = t; };
@@ -1128,7 +1290,7 @@ const STEPS = [
         $('#lineA', body).innerHTML = numberLine({ min: -10, max: 10, points: [{ v: 0, color: '#e2b154', label: 'O' }, { v, color: '#5fbccb', label: 'A', big: true }] });
         $('#posAOut', body).innerHTML = 'A(' + C(v) + ')';
         $('#aText', body).innerHTML = v === 0 ? 'A est sur O. Son abscisse est 0.'
-          : `L'abscisse de A est <b>${C(v)}</b>. A est à ${Math.abs(v)} pas ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
+          : `L'abscisse de A est <b>${C(v)}</b>. On écrit <b>A(${C(v)})</b> ou <b>${XA('A')} = ${C(v)}</b>.<br>A est à ${Math.abs(v)} pas ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
         if (v === target) {
           $('#aGame', body).innerHTML = `Bravo ! A est bien sur ${C(target)}. On recommence…`;
           setTimeout(() => { if (token !== stepToken) return; newTarget(); ask(); }, 1500);
@@ -1177,7 +1339,9 @@ const STEPS = [
           <div id="cWhy"></div>
         </div>
         ${remember(`<p>Un nombre négatif est plus petit qu'un nombre positif : −5 &lt; +1.</p>
-          <p>Entre deux négatifs, le plus petit est le plus loin de 0 : −7 &lt; −2.</p>`)}`;
+          <p>Entre deux négatifs, le plus petit est le plus loin de 0 : −7 &lt; −2.</p>
+          <p><b>Ranger</b> des nombres dans l'ordre <b>croissant</b>, c'est les écrire du plus petit au plus grand : −7 &lt; −2 &lt; 0 &lt; +3.</p>
+          <p>Dans l'ordre <b>décroissant</b>, du plus grand au plus petit : +3 &gt; 0 &gt; −2 &gt; −7.</p>`)}`;
       const ra = $('#nA', body), rb = $('#nB', body);
       const update = () => {
         const a = +ra.value, b = +rb.value;
@@ -1192,6 +1356,58 @@ const STEPS = [
   { title: 'Additionner', show(body, token) { moveDemo(body, token, false); } },
   { title: 'Soustraire',  show(body, token) { moveDemo(body, token, true); } },
   {
+    title: 'Supprimer les parenthèses et les crochets',
+    show(body) {
+      // Exemples résolus : chaque étape = [expression, explication]
+      const EXAMPLES = [
+        { name: 'A', start: '7 + (−2 + 5 − 1)', steps: [
+          ['7 − 2 + 5 − 1', 'Les parenthèses sont précédées de <b>+</b> : je les enlève, les signes ne changent pas.'],
+          ['9', 'Je calcule de gauche à droite : 7 − 2 = 5 ; 5 + 5 = 10 ; 10 − 1 = 9.']] },
+        { name: 'B', start: '4 − (3 − 8 + 2)', steps: [
+          ['4 − 3 + 8 − 2', 'Les parenthèses sont précédées de <b>−</b> : je les enlève et je change tous les signes. 3 devient −3, −8 devient +8, +2 devient −2.'],
+          ['7', 'Je calcule : 4 − 3 = 1 ; 1 + 8 = 9 ; 9 − 2 = 7.']] },
+        { name: 'C', start: '10 − [6 − (2 − 5)]', steps: [
+          ['10 − [6 − 2 + 5]', 'Je commence par les <b>parenthèses</b>, à l\'intérieur. Elles sont précédées de <b>−</b> : je change les signes.'],
+          ['10 − 6 + 2 − 5', 'Puis les <b>crochets</b>. Ils sont précédés de <b>−</b> : je change tous les signes.'],
+          ['1', 'Je calcule : 10 − 6 = 4 ; 4 + 2 = 6 ; 6 − 5 = 1.']] },
+        { name: 'D', start: '−3 + [5 − (4 + 7)] + 2', steps: [
+          ['−3 + [5 − 4 − 7] + 2', 'Les <b>parenthèses</b> sont précédées de <b>−</b> : je change les signes.'],
+          ['−3 + 5 − 4 − 7 + 2', 'Les <b>crochets</b> sont précédés de <b>+</b> : je les enlève sans changer les signes.'],
+          ['−7', 'Je calcule : −3 + 5 = 2 ; 2 − 4 = −2 ; −2 − 7 = −9 ; −9 + 2 = −7.']] }
+      ];
+      body.innerHTML = `
+        <p>Dans un calcul, on peut <b>enlever les parenthèses</b> pour calculer plus facilement. Tout dépend du <b>signe placé devant</b>.</p>
+        <div class="rules2">
+          <div><h4>Devant, il y a +</h4><p>J'enlève les parenthèses. <b>Les signes ne changent pas.</b></p><p>5 + (3 − 7) = 5 + 3 − 7</p></div>
+          <div><h4>Devant, il y a −</h4><p>J'enlève les parenthèses. <b>Je change tous les signes</b> à l'intérieur.</p><p>5 − (3 − 7) = 5 − 3 + 7</p></div>
+          <div><h4>Avec des crochets [ ]</h4><p>J'enlève d'abord les <b>parenthèses</b> (à l'intérieur), puis les <b>crochets</b>, avec la même règle.</p></div>
+        </div>
+        <div class="box">
+          <p><b>Choisis un exemple :</b></p>
+          <div class="examples" id="exList"></div>
+          <div class="calc-steps" id="exSteps"></div>
+          <div class="btn-row"><button class="btn btn-main" id="exNext">${icon('arrow-right')}Étape suivante</button></div>
+        </div>
+        ${remember(`<p><b>+( )</b> : j'enlève les parenthèses, je garde les signes.</p>
+          <p><b>−( )</b> : j'enlève les parenthèses, je change tous les signes.</p>
+          <p><b>[ ( ) ]</b> : d'abord les parenthèses, ensuite les crochets.</p>`)}`;
+      let ex = 0, shown = 0;
+      const draw = () => {
+        const e = EXAMPLES[ex];
+        $('#exList', body).innerHTML = EXAMPLES.map((x, i) =>
+          `<button class="btn ${i === ex ? 'btn-main' : ''}" data-ex="${i}">${x.name} = ${x.start}</button>`).join('');
+        $$('#exList button', body).forEach(b => b.onclick = () => { ex = +b.dataset.ex; shown = 0; draw(); });
+        $('#exSteps', body).innerHTML = `<div class="calc-line"><div class="expr">${e.name} = ${e.start}</div></div>` +
+          e.steps.slice(0, shown).map(([expr, why]) =>
+            `<div class="calc-line"><div class="expr">${e.name} = ${expr}</div><div class="why">${why}</div></div>`).join('');
+        const end = shown >= e.steps.length;
+        $('#exNext', body).innerHTML = end ? `${icon('rotate-ccw')}Recommencer` : `${icon('arrow-right')}Étape suivante`;
+      };
+      $('#exNext', body).onclick = () => { shown = shown >= EXAMPLES[ex].steps.length ? 0 : shown + 1; draw(); };
+      draw();
+    }
+  },
+  {
     title: 'La distance entre deux points',
     show(body) {
       body.innerHTML = `
@@ -1204,12 +1420,14 @@ const STEPS = [
           <div id="dWhy"></div>
         </div>
         ${remember(`<p><b>AB = la plus grande abscisse − la plus petite abscisse</b></p>
-          <p>Exemple : A(−3) et B(+5). AB = (+5) − (−3) = (+5) + (+3) = 8.</p>
+          <p>Exemple : A(−3) et B(+5), c'est-à-dire ${XA('A')} = −3 et ${XA('B')} = +5.</p>
+          <p>La plus grande abscisse est ${XA('B')}, donc AB = ${XA('B')} − ${XA('A')} = (+5) − (−3) = (+5) + (+3) = 8.</p>
           <p>Une distance est <b>toujours positive</b>.</p>`)}`;
       const ra = $('#dA', body), rb = $('#dB', body);
       const update = () => {
         const a = +ra.value, b = +rb.value;
-        $('#dAOut', body).innerHTML = 'A(' + C(a) + ')'; $('#dBOut', body).innerHTML = 'B(' + C(b) + ')';
+        $('#dAOut', body).innerHTML = `A(${C(a)}) · ${XA('A')} = ${C(a)}`;
+        $('#dBOut', body).innerHTML = `B(${C(b)}) · ${XA('B')} = ${C(b)}`;
         $('#lineD', body).innerHTML = numberLine({
           min: -10, max: 10,
           points: [{ v: a, color: '#5fbccb', label: a === b ? 'A = B' : 'A' }, { v: b, color: '#ef9f72', label: a === b ? '' : 'B' }],
@@ -1305,7 +1523,9 @@ const STEPS = [
           <div style="border-color:var(--good)"><h4>Addition, même signe</h4><p>J'ajoute les distances et je garde le signe : (−3) + (−5) = −8.</p></div>
           <div style="border-color:var(--orange)"><h4>Addition, signes différents</h4><p>Grande distance moins petite, signe du plus loin de 0 : (−7) + (+2) = −5.</p></div>
           <div style="border-color:var(--pos)"><h4>Soustraction</h4><p>J'ajoute l'opposé : (+3) − (−4) = (+3) + (+4) = +7.</p></div>
-          <div style="border-color:var(--violet)"><h4>Distance AB</h4><p>La plus grande abscisse moins la plus petite : A(−3), B(+5), AB = 8.</p></div>
+          <div style="border-color:var(--cyan)"><h4>Ranger</h4><p>Croissant : du plus petit au plus grand. Décroissant : du plus grand au plus petit.</p></div>
+          <div style="border-color:var(--good)"><h4>Parenthèses et crochets</h4><p>+( ) : je garde les signes. −( ) : je change tous les signes. D'abord ( ), ensuite [ ].</p></div>
+          <div style="border-color:var(--violet)"><h4>Abscisse et distance AB</h4><p>A(−3) s'écrit aussi ${XA('A')} = −3. AB = la plus grande abscisse moins la plus petite.</p></div>
           <div style="border-color:var(--accent)"><h4>Multiplier et diviser</h4><p>Même signe → +, signes différents → −. (−4) × (−3) = +12 ; (+12) ÷ (−3) = −4.</p></div>
           <div style="border-color:var(--neg)"><h4>Plusieurs facteurs</h4><p>Je compte les négatifs : pair → +, impair → −. On ne divise jamais par 0.</p></div>
         </div>
@@ -1404,13 +1624,16 @@ const PRACTICE = [
   ['distance', { r: 9 }, 1],
   ['compare',  { r: 10 }, 1],
   ['compare',  { r: 10, negOnly: true }, 2],
-  ['smallest', { r: 10 }, 2],
+  ['order',    { count: 4, r: 9 }, 2],
+  ['order',    { count: 5, r: 12, down: true }, 2],
   ['add',      { r: 9, mode: 'same' }, 2],
   ['add',      { r: 9, mode: 'diff' }, 2],
   ['sub',      { r: 9 }, 3],
+  ['paren',    { buttons: true }, 2],
+  ['paren',    {}, 3],
+  ['bracket',  {}, 3],
   ['between',  { r: 9 }, 2],
-  ['mul',      { r: 6 }, 2],
-  ['mul',      { r: 10 }, 3],
+  ['mul',      { r: 8 }, 2],
   ['div',      { r: 8 }, 3],
   ['productSign', {}, 3],
   ['missing',  { r: 9 }, 3],
@@ -1508,7 +1731,12 @@ const CHALLENGE = [
   () => MAKE.mul({ r: 10, buttons: true }),
   () => MAKE.mul({ r: 10 }),
   () => MAKE.div({ r: 9 }),
-  () => MAKE.productSign()
+  () => MAKE.productSign(),
+  () => MAKE.order({ count: 5, r: 12 }),
+  () => MAKE.order({ count: 5, r: 12, down: true }),
+  () => MAKE.paren({ buttons: true }),
+  () => MAKE.paren(),
+  () => MAKE.bracket()
 ];
 const challenge = { i: 0, hearts: 3, score: 0, right: 0, withTimer: false, left: 0, timer: null, list: [], current: null };
 
@@ -1618,7 +1846,8 @@ const RACE = [
   () => MAKE.mul({ r: 6, buttons: true }),
   () => MAKE.div({ r: 6, buttons: true }),
   () => MAKE.between({ r: 8, buttons: true }),
-  () => MAKE.productSign()
+  () => MAKE.productSign(),
+  () => MAKE.paren({ buttons: true })
 ];
 function raceScreen(which) {
   if (which !== 'play') race.running = false;
