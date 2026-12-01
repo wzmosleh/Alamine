@@ -488,6 +488,13 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
     <div class="card center">
       <p class="muted">Tes résultats sont gardés sur cet ordinateur ou cette tablette.</p>
       <button class="btn btn-danger" id="btnReset"><svg class="ico"><use href="#i-trash-2"/></svg>Tout recommencer à zéro</button>
+      <div id="resetAsk" class="hidden">
+        <p><b>Tu es sûr ?</b> Tes étoiles et tes badges vont disparaître.</p>
+        <div class="btn-row center">
+          <button class="btn btn-danger" id="resetYes"><svg class="ico"><use href="#i-trash-2"/></svg>Oui, tout effacer</button>
+          <button class="btn" id="resetNo"><svg class="ico"><use href="#i-x"/></svg>Non, je garde tout</button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -1721,8 +1728,12 @@ function showRewards() {
       ${got ? `<p class="date">Gagné le ${new Date(got).toLocaleDateString('fr-FR')}</p>` : ''}</div>`;
   }).join('');
 }
-$('#btnReset').onclick = () => {
-  if (!confirm('Tu veux vraiment tout effacer ? Tes étoiles et tes badges vont disparaître.')) return;
+// Confirmation affichée dans la page (les fenêtres confirm() ne marchent pas partout)
+const askReset = show => { $('#resetAsk').classList.toggle('hidden', !show); $('#btnReset').classList.toggle('hidden', show); };
+$('#btnReset').onclick = () => askReset(true);
+$('#resetNo').onclick = () => askReset(false);
+$('#resetYes').onclick = () => {
+  askReset(false);
   const prefs = save.prefs;
   save = emptySave();
   save.prefs = prefs;
