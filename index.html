@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relatix</title>
-<meta name="description" content="Relatix : maîtriser les nombres relatifs au collège">
+<title>Signoland</title>
+<meta name="description" content="Signoland : le jeu pour apprendre les nombres relatifs au collège">
 <!--
-  Relatix – maîtriser les nombres relatifs
+  Signoland – le jeu des nombres relatifs
   Les nombres relatifs pour la 1ère année du collège (11-12 ans).
 
   Le fichier contient tout : le style (CSS), la page (HTML) et le programme (JS).
@@ -312,6 +312,63 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 99; pointer-events: none; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(600deg); } }
 
+/* ---------- Signo, la mascotte ---------- */
+.guide { flex: none; width: 64px; height: 64px; }
+.guide.big { width: 120px; height: 120px; }
+.mascot, .mascot svg { width: 100%; height: 100%; display: block; }
+.mascot svg { overflow: visible; }
+.mascot .eyes { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.mascot.idle svg { animation: float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-4px); } }
+.mascot.jump svg { animation: jump .7s ease; }
+@keyframes jump { 30% { transform: translateY(-18px) rotate(-6deg); } 60% { transform: translateY(0) scale(1.06, .94); } }
+.mascot.wobble svg { animation: wobble .6s ease; }
+@keyframes wobble { 20% { transform: rotate(-10deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+.guide-row { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.bubble {
+  position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 10px 14px; box-shadow: var(--shadow); font-size: 1rem; flex: 1; min-width: 0;
+}
+.bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: inherit; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: rotate(45deg); }
+.bubble.pop { animation: bubblePop .35s ease; }
+@keyframes bubblePop { from { transform: scale(.92); opacity: .3; } }
+.welcome .bubble { margin: 6px 0 8px; }
+.welcome .bubble::before { top: 24px; }
+@media (max-width: 560px) { .welcome .bubble::before { display: none; } }
+
+/* Carte des mondes */
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.map .activity { position: relative; }
+.world-stars { display: flex; gap: 2px; color: #e2a94a; }
+.world-stars .ico { width: 1.3em; height: 1.3em; }
+.world-stars .off { color: rgba(59,64,96,.2); }
+
+/* Signes qui changent (parenthèses, crochets) */
+.chg { display: inline-block; padding: 0 6px; border-radius: 8px; background: #fde2b8; color: #7a4a00; animation: flip .6s ease both; }
+:root[data-theme="dark"] .chg { background: #6b5124; color: #ffe7bd; }
+@keyframes flip { 0% { transform: rotateX(90deg); } 60% { transform: rotateX(-15deg); } 100% { transform: none; } }
+.lead { display: inline-block; min-width: 1.3em; text-align: center; border: 2px solid var(--orange); border-radius: 50%; line-height: 1.15; }
+.swaps { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.swap { background: var(--card2); border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; font-weight: 600; white-space: nowrap; }
+.swap .old { text-decoration: line-through; color: var(--muted); }
+
+/* Explications qui arrivent ligne par ligne */
+.result .explain > p, .result .explain > div { animation: lineIn .45s ease both; }
+.result .explain > :nth-child(2) { animation-delay: .25s; }
+.result .explain > :nth-child(3) { animation-delay: .5s; }
+.result .explain > :nth-child(4) { animation-delay: .75s; }
+.result .explain > :nth-child(5) { animation-delay: 1s; }
+.result .explain > :nth-child(n+6) { animation-delay: 1.2s; }
+@keyframes lineIn { from { opacity: 0; transform: translateX(-10px); } }
+.choice.good { animation: pop .4s ease; }
+
+/* Éléments de la droite graduée */
+.parts-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.parts-buttons .btn.on { background: var(--soft-primary); border-color: var(--primary); }
+svg .glow { animation: glow 1s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .3; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
@@ -321,6 +378,9 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   .card { padding: 16px; }
   .levelbox { order: 3; max-width: none; flex-basis: 100%; }
   .tool-btn span { display: none; }
+  .topbar { gap: 8px; }
+  .tool-btn { padding: 0 10px; min-width: 42px; justify-content: center; }
+  .brand small { display: none; }
   #messages { left: 16px; right: 16px; bottom: 12px; }
   .message { max-width: none; padding: 8px 12px; gap: 10px; }
   .message .ico-circle { width: 36px; height: 36px; }
@@ -379,14 +439,19 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 <symbol id="i-circle-x" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /> </symbol>
 <symbol id="i-chart-column" viewBox="0 0 24 24"> <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /> </symbol>
 <symbol id="i-play" viewBox="0 0 24 24"> <polygon points="6 3 20 12 6 21 6 3" /> </symbol>
+<symbol id="i-volume-2" viewBox="0 0 24 24"> <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /> </symbol>
+<symbol id="i-volume-x" viewBox="0 0 24 24"> <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <line x1="22" x2="16" y1="9" y2="15" /> <line x1="16" x2="22" y1="9" y2="15" /> </symbol>
+<symbol id="i-map" viewBox="0 0 24 24"> <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /> </symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"> <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /> </symbol>
 </svg>
 
 <header class="topbar">
-  <button class="brand" data-go="home"><span class="logo" aria-hidden="true">±</span><span class="name">Relatix<small>Les nombres relatifs</small></span></button>
+  <button class="brand" data-go="home"><span class="logo" aria-hidden="true">±</span><span class="name">Signoland<small>Le jeu des nombres relatifs</small></span></button>
   <div class="levelbox">
     <div class="row"><span id="hdrLevel">Niveau 1</span><span id="hdrStars">0 / 120 étoiles</span></div>
     <div class="bar"><span id="hdrBar"></span></div>
   </div>
+  <button class="tool-btn" id="btnSound" title="Activer ou couper le son"></button>
   <button class="tool-btn" id="btnBig" title="Agrandir le texte"><svg class="ico"><use href="#i-zoom-in"/></svg><span>Agrandir</span></button>
   <button class="tool-btn" id="btnTheme" title="Changer les couleurs"><svg class="ico"><use href="#i-moon"/></svg><span>Mode nuit</span></button>
 </header>
@@ -397,26 +462,26 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   <button class="tab" data-go="practice"><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</button>
   <button class="tab" data-go="challenge"><svg class="ico"><use href="#i-flag"/></svg>Le défi</button>
   <button class="tab" data-go="race"><svg class="ico"><use href="#i-timer"/></svg>La course</button>
-  <button class="tab" data-go="rewards"><svg class="ico"><use href="#i-award"/></svg>Mes récompenses</button>
+  <button class="tab" data-go="rewards"><svg class="ico"><use href="#i-award"/></svg>Mes trésors</button>
 </nav>
 
 <main>
   <!-- Accueil -->
   <section class="view" id="view-home">
     <div class="card welcome">
-      <div class="big-ico"><span class="logo" aria-hidden="true">±</span></div>
+      <div class="guide big"><div class="mascot" id="homeMascot"></div></div>
       <div>
-        <h1>Bienvenue sur Relatix</h1>
-        <p>Ici, tu vas apprendre les <b>nombres relatifs</b> : les nombres avec un signe <span class="pos">+</span> ou <span class="neg">−</span>.</p>
-        <p class="muted">Conseil : fais les activités dans l'ordre, de 1 à 5.</p>
+        <h1>Bienvenue à Signoland !</h1>
+        <div class="bubble" id="homeBubble">Salut ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Viens jouer avec moi !</div>
+        <p class="muted">Traverse les 5 mondes et gagne <b>3 étoiles</b> dans chacun.</p>
       </div>
     </div>
-    <div class="activities">
-      <button class="activity a1" data-go="learn"><span class="num">Activité 1</span><h3><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</h3><p>Je découvre la leçon avec des exemples à manipuler.</p><span class="status" id="stLearn"></span></button>
-      <button class="activity a2" data-go="practice"><span class="num">Activité 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p><span id="practiceSize">18</span> questions. Je peux demander de l'aide.</p><span class="status" id="stPractice"></span></button>
-      <button class="activity a3" data-go="challenge"><span class="num">Activité 3</span><h3><svg class="ico"><use href="#i-flag"/></svg>Le défi</h3><p>10 questions et 3 cœurs. Attention aux erreurs !</p><span class="status" id="stChallenge"></span></button>
-      <button class="activity a4" data-go="race"><span class="num">Activité 4</span><h3><svg class="ico"><use href="#i-timer"/></svg>La course</h3><p>1 minute pour répondre au plus de questions possible.</p><span class="status" id="stRace"></span></button>
-      <button class="activity a5" data-go="rewards"><span class="num">Activité 5</span><h3><svg class="ico"><use href="#i-award"/></svg>Mes récompenses</h3><p>Mon niveau, mes étoiles et mes badges.</p><span class="status" id="stRewards"></span></button>
+    <div class="map">
+      <button class="activity a1" data-go="learn"><span class="num">Monde 1</span><h3><svg class="ico"><use href="#i-book-open"/></svg>J'apprends</h3><p>Je découvre la leçon en jouant avec les curseurs.</p><span class="world-stars" id="wsLearn"></span><span class="status" id="stLearn"></span></button>
+      <button class="activity a2" data-go="practice"><span class="num">Monde 2</span><h3><svg class="ico"><use href="#i-pencil"/></svg>Je m'entraîne</h3><p><span id="practiceSize">18</span> questions. Signo m'aide si je bloque.</p><span class="world-stars" id="wsPractice"></span><span class="status" id="stPractice"></span></button>
+      <button class="activity a3" data-go="challenge"><span class="num">Monde 3</span><h3><svg class="ico"><use href="#i-flag"/></svg>Le défi</h3><p>10 questions et 3 cœurs. Ne les perds pas !</p><span class="world-stars" id="wsChallenge"></span><span class="status" id="stChallenge"></span></button>
+      <button class="activity a4" data-go="race"><span class="num">Monde 4</span><h3><svg class="ico"><use href="#i-timer"/></svg>La course</h3><p>1 minute. Réponds vite, enchaîne les séries !</p><span class="world-stars" id="wsRace"></span><span class="status" id="stRace"></span></button>
+      <button class="activity a5" data-go="rewards"><span class="num">Monde 5</span><h3><svg class="ico"><use href="#i-award"/></svg>Mes trésors</h3><p>Mon niveau, mes étoiles et mes badges.</p><span class="world-stars" id="wsRewards"></span><span class="status" id="stRewards"></span></button>
     </div>
   </section>
 
@@ -424,6 +489,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   <section class="view" id="view-learn">
     <div class="page-title"><div class="ico-circle a1"><svg class="ico"><use href="#i-book-open"/></svg></div><div><h2>J'apprends</h2><p>Lis, puis bouge les curseurs pour essayer.</p></div></div>
     <div class="steps" id="stepDots"></div>
+    <div class="guide-row"><div class="guide"><div class="mascot" id="learnMascot"></div></div><div class="bubble" id="learnBubble"></div></div>
     <div class="card">
       <h3 id="stepTitle"></h3>
       <div id="stepBody"></div>
@@ -438,6 +504,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   <section class="view" id="view-practice">
     <div class="page-title"><div class="ico-circle a2"><svg class="ico"><use href="#i-pencil"/></svg></div><div><h2>Je m'entraîne</h2><p>Prends ton temps. Le bouton « Aide » te donne une piste.</p></div></div>
     <div class="card" id="practicePlay">
+      <div class="guide-row"><div class="guide"><div class="mascot" id="practiceMascot"></div></div><div class="bubble" id="practiceBubble"></div></div>
       <div class="q-top">
         <span class="tag" id="practiceCount">Question 1 sur 12</span>
         <span class="tag" id="practiceLevel">Facile</span>
@@ -472,6 +539,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
         <div class="score-item"><div class="label">Question</div><div class="value" id="cCount">1 / 10</div></div>
       </div>
       <div class="card">
+        <div class="guide-row"><div class="guide"><div class="mascot" id="challengeMascot"></div></div><div class="bubble" id="challengeBubble"></div></div>
         <div class="bar timer-bar hidden" id="cTimerBar" style="margin-bottom:10px"><span id="cTimer"></span></div>
         <div id="challengeQ"></div>
         <div id="challengeResult" aria-live="polite"></div>
@@ -506,7 +574,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 
   <!-- 5. Mes récompenses -->
   <section class="view" id="view-rewards">
-    <div class="page-title"><div class="ico-circle a5"><svg class="ico"><use href="#i-award"/></svg></div><div><h2>Mes récompenses</h2><p>Gagne des étoiles pour monter de niveau.</p></div></div>
+    <div class="page-title"><div class="ico-circle a5"><svg class="ico"><use href="#i-award"/></svg></div><div><h2>Mes trésors</h2><p>Gagne des étoiles pour monter de niveau.</p></div></div>
     <div class="card level-card" id="levelCard"></div>
     <div class="card"><h3>Mes résultats</h3><div class="stats" id="statsGrid"></div></div>
     <div class="card"><h3>Mes badges</h3><div class="badges" id="badgeGrid"></div></div>
@@ -524,7 +592,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
   </section>
 </main>
 
-<footer>Relatix · Mathématiques, 1ère année collège</footer>
+<footer>Signoland · Mathématiques, 1ère année collège</footer>
 
 <div id="messages" aria-live="polite"></div>
 
@@ -544,6 +612,27 @@ const SETTINGS = {
   secondsPerQuestion: 25,
   raceSeconds: 60
 };
+
+/* ---------- Ce que dit Signo ---------- */
+const SAYS = {
+  ask: ['À toi de jouer !', 'Lis bien la question.', 'Tu peux le faire !', 'Prends ton temps.', 'Regarde bien les signes.', 'Allez, je te regarde !'],
+  good: ['Bravo ! C\'est juste !', 'Super ! Tu as tout compris.', 'Génial ! Encore une étoile.', 'Exact ! Tu progresses vite.', 'Yes ! Bien joué !'],
+  bad: ['Oups ! Pas grave. Lis l\'explication avec moi.', 'Presque ! Regarde la correction.', 'Ce n\'est pas ça. On apprend en se trompant !', 'Hop, on essaie de comprendre ensemble.']
+};
+// Le conseil de Signo pour chaque étape de la leçon
+const STEP_TIPS = [
+  'Sous zéro, le nombre a un signe <b class="neg">−</b>. Bouge le thermomètre !',
+  'Une droite graduée, c\'est 3 choses : une origine, une unité, un sens.',
+  'L\'opposé, c\'est comme un miroir posé sur 0.',
+  'Sur la droite, le plus petit est toujours à gauche.',
+  'Lance le point et regarde-le avancer !',
+  'Soustraire, c\'est ajouter l\'opposé. Facile !',
+  'Regarde le signe <b>devant</b> les parenthèses. Il décide de tout !',
+  'Pour la distance, on fait : grand moins petit.',
+  'Même signe : +. Signes différents : −.',
+  'Pour diviser, c\'est la même règle des signes.',
+  'Voici tout ce qu\'il faut retenir. Prêt pour le jeu ?'
+];
 
 /* ---------- Petits outils ---------- */
 const $  = (sel, el = document) => el.querySelector(sel);
@@ -578,7 +667,7 @@ const emptySave = () => ({
   precise: false,
   racesPlayed: 0, raceBest: 0, raceBestStreak: 0,
   badges: {},
-  prefs: { theme: 'light', big: false }
+  prefs: { theme: 'light', big: false, sound: true }
 });
 let save = loadSave();
 
@@ -664,6 +753,7 @@ function message(ico, title, text) {
   m.className = 'message';
   m.innerHTML = `<div class="ico-circle" style="background:var(--soft-primary)">${icon(ico)}</div><div><b>${title}</b><br><small>${text}</small></div>`;
   $('#messages').append(m);
+  sound('win');
   // au plus 2 messages à l'écran, pour ne pas cacher la question
   while ($('#messages').children.length > 2) $('#messages').firstElementChild.remove();
   setTimeout(() => m.remove(), 4200);
@@ -690,11 +780,74 @@ function confetti() {
   }
 }
 
+/* ---------- Signo, la mascotte ----------
+   humeurs : 'happy' (sourit), 'cheer' (fait la fête), 'oops' (surpris), 'think' (réfléchit) */
+let mascotCount = 0;
+function mascotSVG(mood = 'happy') {
+  const g = 'mg' + (++mascotCount);
+  const ink = '#2f3554';
+  const mouths = {
+    happy: `<path d="M41 66 Q50 75 59 66" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    cheer: `<path d="M39 63 Q50 82 61 63 Z" fill="${ink}"/><path d="M44 72 Q50 77 56 72" fill="#f28b9b"/>`,
+    oops:  `<ellipse cx="50" cy="69" rx="4.5" ry="5.5" fill="${ink}"/>`,
+    think: `<path d="M43 69 Q50 66 57 69" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  };
+  const arms = mood === 'cheer'
+    ? `<path d="M16 54 Q8 40 12 28" stroke="#8fa9e6" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M84 54 Q92 40 88 28" stroke="#8fa9e6" stroke-width="7" fill="none" stroke-linecap="round"/>`
+    : mood === 'think'
+      ? `<path d="M16 62 Q8 70 14 78" stroke="#8fa9e6" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M84 64 Q80 58 66 66" stroke="#8fa9e6" stroke-width="7" fill="none" stroke-linecap="round"/>`
+      : `<path d="M16 60 Q8 68 12 78" stroke="#8fa9e6" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M84 60 Q92 68 88 78" stroke="#8fa9e6" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  const look = mood === 'think' ? -3 : 1;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c1f5"/><stop offset="1" stop-color="#c9b6f0"/></linearGradient></defs>
+    <line x1="50" y1="24" x2="50" y2="11" stroke="#9aa6d8" stroke-width="3"/>
+    <circle cx="50" cy="9" r="6" fill="#f4c97a"/><text x="50" y="12.5" text-anchor="middle" font-size="9" font-weight="700" fill="#6a4a10">±</text>
+    ${arms}
+    <ellipse cx="38" cy="93" rx="9" ry="5" fill="#8fa9e6"/><ellipse cx="62" cy="93" rx="9" ry="5" fill="#8fa9e6"/>
+    <ellipse cx="50" cy="58" rx="36" ry="34" fill="url(#${g})"/>
+    <circle cx="31" cy="64" r="5" fill="#f5a6b4" opacity=".55"/><circle cx="69" cy="64" r="5" fill="#f5a6b4" opacity=".55"/>
+    <g class="eyes"><circle cx="38" cy="50" r="9" fill="#fff"/><circle cx="62" cy="50" r="9" fill="#fff"/>
+      <circle cx="${39 + (mood === 'oops' ? 0 : 1)}" cy="${51 + look}" r="4.6" fill="${ink}"/><circle cx="${63 + (mood === 'oops' ? 0 : 1)}" cy="${51 + look}" r="4.6" fill="${ink}"/>
+      <circle cx="41" cy="48" r="1.5" fill="#fff"/><circle cx="65" cy="48" r="1.5" fill="#fff"/></g>
+    ${mood === 'oops' ? `<path d="M30 37 L44 40 M70 37 L56 40" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+    ${mouths[mood] || mouths.happy}
+  </svg>`;
+}
+// Change l'humeur de Signo et ce qu'il dit, avec une petite animation
+function guide(name, mood, text) {
+  const m = $('#' + name + 'Mascot'), b = $('#' + name + 'Bubble');
+  if (m) {
+    m.innerHTML = mascotSVG(mood);
+    m.className = 'mascot ' + (mood === 'cheer' ? 'jump' : mood === 'oops' ? 'wobble' : 'idle');
+  }
+  if (b && text !== undefined) { b.innerHTML = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+
+/* ---------- Petits sons (créés par le navigateur, sans fichier) ---------- */
+let audio = null;
+function sound(kind) {
+  if (save.prefs.sound === false) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { good: [660, 880], bad: [330, 247], win: [523, 659, 784, 1047], tap: [520] }[kind] || [];
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .11;
+      o.type = kind === 'bad' ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.12, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + .22);
+    });
+  } catch (e) { /* pas de son possible : tant pis */ }
+}
+
 /* ---------- Droite graduée (dessin SVG) ----------
    points : [{ v, color, label }]   arrows : [{ from, to, color, label }] */
 let svgCount = 0;
-function numberLine({ min, max, points = [], arrows = [], every = 1 }) {
-  const W = 720, H = 150, pad = 30, y = 100;
+function numberLine({ min, max, points = [], arrows = [], every = 1, parts = null }) {
+  const W = 720, H = parts ? 185 : 150, pad = 30, y = 100;
   const X = v => pad + (v - min) * (W - 2 * pad) / (max - min);
   const id = ++svgCount;
   let s = `<svg class="nl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Droite graduée"><defs>`;
@@ -716,6 +869,16 @@ function numberLine({ min, max, points = [], arrows = [], every = 1 }) {
     s += `<path d="M${x1},${y - 8} Q${mx},${y - 8 - 2 * h} ${x2},${y - 8}" fill="none" stroke="${a.color}" stroke-width="2.2" marker-end="url(#m${id}_${i})"/>`;
     if (a.label) s += `<text x="${mx}" y="${y - 12 - h}" text-anchor="middle" font-size="17" font-weight="600" fill="${a.color}">${a.label}</text>`;
   });
+  // Les 3 éléments d'une droite graduée : origine, unité de longueur, sens
+  if (parts) {
+    const glow = k => parts === k ? 'class="glow"' : '';
+    const u1 = X(0), u2 = X(1), yb = y + 44;
+    s += `<g ${glow('unit')}><path d="M${u1},${yb - 6} V${yb} H${u2} V${yb - 6}" fill="none" stroke="#e2a94a" stroke-width="${parts === 'unit' ? 3.5 : 2}"/>
+      <text x="${u2 + 6}" y="${yb + 16}" text-anchor="start" font-size="15" font-weight="700" fill="#d29a3a">1 unité de longueur</text></g>`;
+    s += `<g ${glow('origin')}><circle cx="${X(0)}" cy="${y}" r="${parts === 'origin' ? 11 : 8}" fill="none" stroke="#5fbccb" stroke-width="3"/>
+      <text x="${X(0) - 8}" y="${yb + 16}" text-anchor="end" font-size="15" font-weight="700" fill="#4aa7b6">Origine O</text></g>`;
+    s += `<g ${glow('sens')}><text x="${X(max) + 10}" y="${y - 18}" text-anchor="end" font-size="${parts === 'sens' ? 17 : 15}" font-weight="700" fill="#d77777">sens positif →</text></g>`;
+  }
   points.forEach(p => {
     if (p.v < min || p.v > max) return;
     s += `<circle cx="${X(p.v)}" cy="${y}" r="${p.big ? 10 : 7}" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>`;
@@ -800,6 +963,14 @@ function explainDistance(a, b) {
 // Écrit une suite de termes sans parenthèses : [7, -2, 5] → « 7 − 2 + 5 »
 const plain = n => n < 0 ? '−' + (-n) : String(n);
 const terms = arr => arr.map((n, i) => i === 0 ? plain(n) : (n < 0 ? ' − ' : ' + ') + Math.abs(n)).join('');
+// Même écriture, mais les termes dont le signe a changé sont surlignés
+const termsHL = (arr, changed) => arr.map((n, i) => {
+  const t = i === 0 ? plain(n) : `${n < 0 ? '−' : '+'} ${Math.abs(n)}`;
+  return changed[i] ? `<span class="chg">${t}</span>` : t;
+}).join(' ');
+// Liste « ancien signe → nouveau signe »
+const swapsHTML = pairs => `<div class="swaps">${pairs.map(([o, n]) =>
+  `<span class="swap"><span class="old">${S(o)}</span> → <span class="chg">${S(n)}</span></span>`).join('')}</div>`;
 // Calcul de gauche à droite, étape par étape
 function chain(arr) {
   let acc = arr[0];
@@ -812,11 +983,11 @@ function chain(arr) {
   return parts.join(' ; ');
 }
 const ruleParen = s => s > 0
-  ? 'Les parenthèses sont précédées de <b>+</b> : je les enlève <b>sans changer les signes</b>.'
-  : 'Les parenthèses sont précédées de <b>−</b> : je les enlève et je <b>change tous les signes</b> à l\'intérieur.';
+  ? 'Devant les parenthèses, il y a <b>+</b>. Je les enlève. Les signes <b>ne changent pas</b>.'
+  : 'Devant les parenthèses, il y a <b>−</b>. Je les enlève. Je <b>change tous les signes</b>.';
 const ruleBracket = s => s > 0
-  ? 'Les crochets sont précédés de <b>+</b> : je les enlève <b>sans changer les signes</b>.'
-  : 'Les crochets sont précédés de <b>−</b> : je les enlève et je <b>change tous les signes</b> à l\'intérieur.';
+  ? 'Devant les crochets, il y a <b>+</b>. Je les enlève. Les signes <b>ne changent pas</b>.'
+  : 'Devant les crochets, il y a <b>−</b>. Je les enlève. Je <b>change tous les signes</b>.';
 
 /* ---------- Fabrique de questions ----------
    type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
@@ -948,6 +1119,9 @@ const MAKE = {
     const a = rndNZ(9), s = pick([1, -1]), inner = [rndNZ(9), rndNZ(9), rndNZ(9)];
     const expr = `${plain(a)} ${s > 0 ? '+' : '−'} (${terms(inner)})`;
     const flat = [a, ...inner.map(x => x * s)], ans = flat.reduce((x, y) => x + y, 0);
+    // ce qui change : tous les termes des parenthèses si le signe devant est −
+    const shownFlat = termsHL(flat, [false, s < 0, s < 0, s < 0]);
+    const swaps = s < 0 ? swapsHTML(inner.map(x => [x, -x])) : '<p>Aucun signe ne change.</p>';
     if (buttons) {
       const wrong = [[a, ...inner], [a, ...inner.map(x => -x)], [a, -flat[1], ...flat.slice(2)], [-a, ...flat.slice(1)]]
         .map(terms).filter(t => t !== terms(flat));
@@ -956,7 +1130,7 @@ const MAKE = {
         text: `Quelle est l'écriture <b>sans parenthèses</b> de :<br><b>${expr}</b>`,
         answer: terms(flat), choices: shuffle([terms(flat), ...[...new Set(wrong)].slice(0, 3)]), small: true,
         help: s > 0 ? 'Regarde le signe devant les parenthèses : c\'est un <b>+</b>.' : 'Regarde le signe devant les parenthèses : c\'est un <b>−</b>.',
-        explain: `<p>${ruleParen(s)}</p><p>${expr} = <b>${terms(flat)}</b></p>`
+        explain: `<p>${ruleParen(s)}</p><p>${expr} = <b>${shownFlat}</b></p>${swaps}`
       };
     }
     return {
@@ -964,7 +1138,7 @@ const MAKE = {
       text: `Supprime les parenthèses, puis calcule :<br><b>${expr}</b>`,
       answer: ans,
       help: s > 0 ? 'Les parenthèses sont précédées de + : enlève-les sans changer les signes.' : 'Les parenthèses sont précédées de − : enlève-les et change tous les signes à l\'intérieur.',
-      explain: `<p><b>Étape 1.</b> ${ruleParen(s)}<br>${expr} = <b>${terms(flat)}</b></p>
+      explain: `<p><b>Étape 1.</b> ${ruleParen(s)}</p><p>${expr} = <b>${shownFlat}</b></p>${swaps}
         <p><b>Étape 2.</b> Je calcule de gauche à droite : ${chain(flat)}.</p><p>Résultat : <b>${plain(ans)}</b></p>`
     };
   },
@@ -973,14 +1147,18 @@ const MAKE = {
     const expr = `${plain(a)} ${so > 0 ? '+' : '−'} [${terms([b])} ${si > 0 ? '+' : '−'} (${terms([c, d])})]`;
     const step1 = [b, c * si, d * si];
     const mid = `${plain(a)} ${so > 0 ? '+' : '−'} [${terms(step1)}]`;
+    const midHL = `${plain(a)} ${so > 0 ? '+' : '−'} [${termsHL(step1, [false, si < 0, si < 0])}]`;
     const flat = [a, ...step1.map(x => x * so)], ans = flat.reduce((x, y) => x + y, 0);
+    const flatHL = termsHL(flat, [false, so < 0, so < 0, so < 0]);
+    const swaps1 = si < 0 ? swapsHTML([[c, -c], [d, -d]]) : '<p>Aucun signe ne change.</p>';
+    const swaps2 = so < 0 ? swapsHTML(step1.map(x => [x, -x])) : '<p>Aucun signe ne change.</p>';
     return {
       type: 'type',
       text: `Supprime les parenthèses et les crochets, puis calcule :<br><b>${expr}</b>`,
       answer: ans,
       help: 'Commence par les <b>parenthèses</b> (à l\'intérieur), puis enlève les <b>crochets</b>. Regarde bien le signe devant chacun.',
-      explain: `<p><b>Étape 1. Les parenthèses.</b> ${ruleParen(si)}<br>${expr} = <b>${mid}</b></p>
-        <p><b>Étape 2. Les crochets.</b> ${ruleBracket(so)}<br>${mid} = <b>${terms(flat)}</b></p>
+      explain: `<p><b>Étape 1. Les parenthèses.</b> ${ruleParen(si)}</p><p>${expr} = <b>${midHL}</b></p>${swaps1}
+        <p><b>Étape 2. Les crochets.</b> ${ruleBracket(so)}</p><p>${mid} = <b>${flatHL}</b></p>${swaps2}
         <p><b>Étape 3.</b> Je calcule de gauche à droite : ${chain(flat)}.</p><p>Résultat : <b>${plain(ans)}</b></p>`
     };
   },
@@ -1038,6 +1216,8 @@ const MAKE = {
 /* ---------- Affichage d'une question ----------
    showQuestion(zone, question, quandFini(juste, réponse)) renvoie { lock } */
 function showQuestion(zone, q, done) {
+  const finish = done;
+  done = (good, value) => { sound(good ? 'good' : 'bad'); finish(good, value); };
   zone.innerHTML = '';
   let finished = false;
   const text = document.createElement('div');
@@ -1216,6 +1396,23 @@ function showHome() {
   $('#stChallenge').textContent = save.challengesWon ? `Gagné ${save.challengesWon} fois` : 'Pas encore gagné';
   $('#stRace').textContent = save.raceBest ? `Record : ${save.raceBest} points` : 'Pas encore de record';
   $('#stRewards').textContent = `${Object.keys(save.badges).length} / ${BADGES.length} badges`;
+  // 0 à 3 étoiles par monde
+  const nb = Object.keys(save.badges).length, pr = save.practiceDone ? save.practiceBest / PRACTICE.length : 0;
+  const worlds = {
+    wsLearn: save.stepsSeen.length >= STEPS.length ? 3 : save.stepsSeen.length >= STEPS.length * 2 / 3 ? 2 : save.stepsSeen.length >= STEPS.length / 3 ? 1 : 0,
+    wsPractice: pr >= .9 ? 3 : pr >= .75 ? 2 : pr >= .5 ? 1 : 0,
+    wsChallenge: save.challengePerfect ? 3 : save.challengeBest >= 700 ? 2 : save.challengeBest >= 300 ? 1 : 0,
+    wsRace: save.raceBest >= 20 ? 3 : save.raceBest >= 12 ? 2 : save.raceBest >= 5 ? 1 : 0,
+    wsRewards: nb >= BADGES.length ? 3 : nb >= 7 ? 2 : nb >= 3 ? 1 : 0
+  };
+  Object.entries(worlds).forEach(([id, n]) => {
+    $('#' + id).innerHTML = [0, 1, 2].map(k => icon('star', k < n ? 'fill' : 'fill off')).join('');
+    $('#' + id).setAttribute('aria-label', `${n} étoile${n > 1 ? 's' : ''} sur 3`);
+  });
+  const total = Object.values(worlds).reduce((a, b) => a + b, 0);
+  guide('home', total >= 10 ? 'cheer' : 'happy', total === 0
+    ? 'Salut ! Moi, c\'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Commence par le <b>monde 1</b> !'
+    : `Bon retour ! Tu as déjà <b>${total} étoile${total > 1 ? 's' : ''} sur 15</b>. On continue l'aventure ?`);
 }
 
 /* ---------- 1. J'apprends ---------- */
@@ -1270,17 +1467,42 @@ const STEPS = [
     title: 'La droite graduée',
     show(body, token) {
       body.innerHTML = `
-        <p>On peut placer les nombres relatifs sur une <b>droite graduée</b>.</p>
-        <p>Le point <b>O</b> est à 0. Les positifs sont à <b class="pos">droite</b>, les négatifs à <b class="neg">gauche</b>.</p>
+        <p>On range les nombres sur une <b>droite graduée</b>.</p>
+        <p>Elle a <b>3 éléments</b>. Clique sur chacun pour le voir.</p>
+        <div class="box">
+          <div class="parts-buttons" id="partBtns">
+            <button class="btn" data-part="origin">1. L'origine</button>
+            <button class="btn" data-part="unit">2. L'unité de longueur</button>
+            <button class="btn" data-part="sens">3. Le sens</button>
+          </div>
+          <div class="linebox" id="lineParts"></div>
+          <div class="note" id="partText"></div>
+        </div>
+        <p>Maintenant, place un point. Les positifs sont à <b class="pos">droite</b> de O. Les négatifs sont à <b class="neg">gauche</b>.</p>
         <div class="box">
           <div class="linebox" id="lineA"></div>
           ${slider('posA', 'Déplace le point A :', -10, 10, 3)}
           <p id="aText"></p>
           <div class="note" id="aGame"></div>
         </div>
-        ${remember(`<p>Le nombre qui donne la place d'un point s'appelle son <b>abscisse</b>.</p>
-          <p>On peut l'écrire de <b>deux façons</b> : <b>A(−4)</b> ou <b>${XA('A')} = −4</b>.</p>
-          <p>${XA('A')} se lit « x indice A » : c'est l'abscisse du point A.</p>`)}`;
+        ${remember(`<p>Une droite graduée a : une <b>origine</b> O, une <b>unité de longueur</b> et un <b>sens</b>.</p>
+          <p>Le nombre qui donne la place d'un point s'appelle son <b>abscisse</b>.</p>
+          <p>On l'écrit de <b>deux façons</b> : <b>A(−4)</b> ou <b>${XA('A')} = −4</b>.</p>
+          <p>${XA('A')} se lit « x indice A ».</p>`)}`;
+      // Les 3 éléments de la droite
+      const PARTS = {
+        origin: '<b>L\'origine</b>, c\'est le point <b>O</b>. Son abscisse est <b>0</b>. C\'est le point de départ.',
+        unit: '<b>L\'unité de longueur</b>, c\'est l\'écart entre deux graduations voisines. Ici, de 0 à 1. Toutes les graduations sont à la même distance.',
+        sens: '<b>Le sens</b> est donné par la flèche. Vers la droite, les nombres grandissent. Vers la gauche, ils diminuent.'
+      };
+      const showPart = k => {
+        $('#lineParts', body).innerHTML = numberLine({ min: -10, max: 10, parts: k || true, points: [{ v: 0, color: '#e2b154' }] });
+        $$('#partBtns .btn', body).forEach(b => b.classList.toggle('on', b.dataset.part === k));
+        $('#partText', body).innerHTML = k ? PARTS[k] : 'Clique sur un bouton : 1, 2 ou 3.';
+        if (k) sound('tap');
+      };
+      $$('#partBtns .btn', body).forEach(b => b.onclick = () => showPart(b.dataset.part));
+      showPart(null);
       const r = $('#posA', body);
       let target = -7;
       const newTarget = () => { let t; do { t = rndNZ(9); } while (t === +r.value); target = t; };
@@ -1293,6 +1515,8 @@ const STEPS = [
           : `L'abscisse de A est <b>${C(v)}</b>. On écrit <b>A(${C(v)})</b> ou <b>${XA('A')} = ${C(v)}</b>.<br>A est à ${Math.abs(v)} pas ${v > 0 ? 'à droite' : 'à gauche'} de O.`;
         if (v === target) {
           $('#aGame', body).innerHTML = `Bravo ! A est bien sur ${C(target)}. On recommence…`;
+          guide('learn', 'cheer', 'Trouvé ! Tu places les points comme un champion.');
+          sound('good');
           setTimeout(() => { if (token !== stepToken) return; newTarget(); ask(); }, 1500);
         }
       };
@@ -1358,30 +1582,35 @@ const STEPS = [
   {
     title: 'Supprimer les parenthèses et les crochets',
     show(body) {
-      // Exemples résolus : chaque étape = [expression, explication]
+      // L = signe placé devant (entouré) ; G = signe qui a changé (surligné)
+      const L = s => `<span class="lead">${s}</span>`, G = s => `<span class="chg">${s}</span>`;
+      const same = 'Aucun signe ne change.';
+      // Exemples résolus : chaque étape = [expression, explication, signes changés]
       const EXAMPLES = [
-        { name: 'A', start: '7 + (−2 + 5 − 1)', steps: [
-          ['7 − 2 + 5 − 1', 'Les parenthèses sont précédées de <b>+</b> : je les enlève, les signes ne changent pas.'],
+        { name: 'A', start: `7 ${L('+')} (−2 + 5 − 1)`, steps: [
+          ['7 − 2 + 5 − 1', `Devant les parenthèses, il y a <b>+</b>. Je les enlève. ${same}`],
           ['9', 'Je calcule de gauche à droite : 7 − 2 = 5 ; 5 + 5 = 10 ; 10 − 1 = 9.']] },
-        { name: 'B', start: '4 − (3 − 8 + 2)', steps: [
-          ['4 − 3 + 8 − 2', 'Les parenthèses sont précédées de <b>−</b> : je les enlève et je change tous les signes. 3 devient −3, −8 devient +8, +2 devient −2.'],
+        { name: 'B', start: `4 ${L('−')} (3 − 8 + 2)`, steps: [
+          [`4 ${G('− 3')} ${G('+ 8')} ${G('− 2')}`, 'Devant, il y a <b>−</b>. J\'enlève les parenthèses. Je change <b>tous</b> les signes.', [[3, -3], [-8, 8], [2, -2]]],
           ['7', 'Je calcule : 4 − 3 = 1 ; 1 + 8 = 9 ; 9 − 2 = 7.']] },
-        { name: 'C', start: '10 − [6 − (2 − 5)]', steps: [
-          ['10 − [6 − 2 + 5]', 'Je commence par les <b>parenthèses</b>, à l\'intérieur. Elles sont précédées de <b>−</b> : je change les signes.'],
-          ['10 − 6 + 2 − 5', 'Puis les <b>crochets</b>. Ils sont précédés de <b>−</b> : je change tous les signes.'],
+        { name: 'C', start: `10 − [6 ${L('−')} (2 − 5)]`, steps: [
+          [`10 ${L('−')} [6 ${G('− 2')} ${G('+ 5')}]`, 'D\'abord les <b>parenthèses</b>. Devant, il y a <b>−</b> : je change les signes.', [[2, -2], [-5, 5]]],
+          [`10 ${G('− 6')} ${G('+ 2')} ${G('− 5')}`, 'Puis les <b>crochets</b>. Devant, il y a <b>−</b> : je change tous les signes.', [[6, -6], [-2, 2], [5, -5]]],
           ['1', 'Je calcule : 10 − 6 = 4 ; 4 + 2 = 6 ; 6 − 5 = 1.']] },
-        { name: 'D', start: '−3 + [5 − (4 + 7)] + 2', steps: [
-          ['−3 + [5 − 4 − 7] + 2', 'Les <b>parenthèses</b> sont précédées de <b>−</b> : je change les signes.'],
-          ['−3 + 5 − 4 − 7 + 2', 'Les <b>crochets</b> sont précédés de <b>+</b> : je les enlève sans changer les signes.'],
+        { name: 'D', start: `−3 + [5 ${L('−')} (4 + 7)] + 2`, steps: [
+          [`−3 ${L('+')} [5 ${G('− 4')} ${G('− 7')}] + 2`, 'D\'abord les <b>parenthèses</b>. Devant, il y a <b>−</b> : je change les signes.', [[4, -4], [7, -7]]],
+          ['−3 + 5 − 4 − 7 + 2', `Puis les <b>crochets</b>. Devant, il y a <b>+</b>. ${same}`],
           ['−7', 'Je calcule : −3 + 5 = 2 ; 2 − 4 = −2 ; −2 − 7 = −9 ; −9 + 2 = −7.']] }
       ];
       body.innerHTML = `
-        <p>Dans un calcul, on peut <b>enlever les parenthèses</b> pour calculer plus facilement. Tout dépend du <b>signe placé devant</b>.</p>
+        <p>On peut <b>enlever les parenthèses</b>. Le calcul devient plus simple.</p>
+        <p>Regarde bien le <b>signe devant</b> les parenthèses. Tout dépend de lui !</p>
         <div class="rules2">
-          <div><h4>Devant, il y a +</h4><p>J'enlève les parenthèses. <b>Les signes ne changent pas.</b></p><p>5 + (3 − 7) = 5 + 3 − 7</p></div>
-          <div><h4>Devant, il y a −</h4><p>J'enlève les parenthèses. <b>Je change tous les signes</b> à l'intérieur.</p><p>5 − (3 − 7) = 5 − 3 + 7</p></div>
-          <div><h4>Avec des crochets [ ]</h4><p>J'enlève d'abord les <b>parenthèses</b> (à l'intérieur), puis les <b>crochets</b>, avec la même règle.</p></div>
+          <div><h4>Devant, il y a +</h4><p>J'enlève les parenthèses.<br><b>Les signes ne changent pas.</b></p><p>5 ${L('+')} (3 − 7) = 5 + 3 − 7</p></div>
+          <div><h4>Devant, il y a −</h4><p>J'enlève les parenthèses.<br><b>Je change tous les signes.</b></p><p>5 ${L('−')} (3 − 7) = 5 ${G('− 3')} ${G('+ 7')}</p></div>
+          <div><h4>Avec des crochets [ ]</h4><p>D'abord les <b>parenthèses</b>.<br>Ensuite les <b>crochets</b>.<br>Même règle.</p></div>
         </div>
+        <p class="muted">Le signe ${L('−')} entouré est le signe devant. Les signes ${G('surlignés')} sont ceux qui changent.</p>
         <div class="box">
           <p><b>Choisis un exemple :</b></p>
           <div class="examples" id="exList"></div>
@@ -1398,12 +1627,18 @@ const STEPS = [
           `<button class="btn ${i === ex ? 'btn-main' : ''}" data-ex="${i}">${x.name} = ${x.start}</button>`).join('');
         $$('#exList button', body).forEach(b => b.onclick = () => { ex = +b.dataset.ex; shown = 0; draw(); });
         $('#exSteps', body).innerHTML = `<div class="calc-line"><div class="expr">${e.name} = ${e.start}</div></div>` +
-          e.steps.slice(0, shown).map(([expr, why]) =>
-            `<div class="calc-line"><div class="expr">${e.name} = ${expr}</div><div class="why">${why}</div></div>`).join('');
+          e.steps.slice(0, shown).map(([expr, why, swaps]) =>
+            `<div class="calc-line"><div class="expr">${e.name} = ${expr}</div><div class="why">${why}</div>${swaps ? swapsHTML(swaps) : ''}</div>`).join('');
         const end = shown >= e.steps.length;
         $('#exNext', body).innerHTML = end ? `${icon('rotate-ccw')}Recommencer` : `${icon('arrow-right')}Étape suivante`;
+        return end;
       };
-      $('#exNext', body).onclick = () => { shown = shown >= EXAMPLES[ex].steps.length ? 0 : shown + 1; draw(); };
+      $('#exNext', body).onclick = () => {
+        shown = shown >= EXAMPLES[ex].steps.length ? 0 : shown + 1;
+        const end = draw();
+        if (end) { sound('good'); guide('learn', 'cheer', `Bravo ! ${EXAMPLES[ex].name} est calculé. Essaie un autre exemple !`); }
+        else if (shown) sound('tap');
+      };
       draw();
     }
   },
@@ -1595,6 +1830,7 @@ function showStep() {
     `<button class="step-dot ${i === stepIndex ? 'current' : ''} ${save.stepsSeen.includes(i) ? 'seen' : ''}" data-step="${i}" title="${s.title}">${i + 1}</button>`).join('');
   $$('#stepDots .step-dot').forEach(d => d.onclick = () => { stepIndex = +d.dataset.step; showStep(); });
   $('#stepTitle').textContent = `Étape ${stepIndex + 1} sur ${STEPS.length} : ${step.title}`;
+  guide('learn', 'happy', STEP_TIPS[stepIndex]);
   step.show($('#stepBody'), token);
   // sur téléphone, on centre la droite graduée sur 0
   $$('#stepBody .linebox').forEach(b => { b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; });
@@ -1640,10 +1876,10 @@ const PRACTICE = [
   ['problem',  {}, 3]
 ];
 const LEVEL_TAGS = { 1: ['Facile', 'easy'], 2: ['Moyen', 'medium'], 3: ['Difficile', 'hard'] };
-const practice = { i: 0, score: 0, helped: false, helps: 0, q: null };
+const practice = { i: 0, score: 0, helped: false, helps: 0, q: null, streak: 0 };
 
 function startPractice() {
-  Object.assign(practice, { i: 0, score: 0, helped: false, helps: 0, q: null });
+  Object.assign(practice, { i: 0, score: 0, helped: false, helps: 0, q: null, streak: 0 });
   $('#practicePlay').classList.remove('hidden');
   $('#practiceEnd').classList.add('hidden');
   nextPractice();
@@ -1662,10 +1898,19 @@ function nextPractice() {
   $('#practiceNext').classList.add('hidden');
   $('#practiceHint').classList.remove('hidden');
   $('#practiceHint').disabled = false;
+  guide('practice', 'happy', pick(SAYS.ask));
   showQuestion($('#practiceQ'), q, good => {
     countAnswer(good);
-    if (good) { practice.score++; giveStars(practice.helped ? SETTINGS.stars.practiceWithHelp : SETTINGS.stars.practice); }
-    else checkBadges();
+    if (good) {
+      practice.score++;
+      practice.streak++;
+      giveStars(practice.helped ? SETTINGS.stars.practiceWithHelp : SETTINGS.stars.practice);
+      guide('practice', 'cheer', practice.streak >= 3 ? `${practice.streak} bonnes réponses de suite ! Tu es en feu !` : pick(SAYS.good));
+    } else {
+      practice.streak = 0;
+      guide('practice', 'oops', pick(SAYS.bad));
+      checkBadges();
+    }
     $('#practiceResult').innerHTML = resultHTML(good, q);
     $('#practiceHint').classList.add('hidden');
     $('#practiceNext').classList.remove('hidden');
@@ -1680,6 +1925,7 @@ $('#practiceHint').onclick = () => {
   $('#practiceHintBox').innerHTML = `${icon('lightbulb')} <b>Aide :</b> ${practice.q.help}`;
   $('#practiceHintBox').classList.remove('hidden');
   $('#practiceHint').disabled = true;
+  guide('practice', 'think', 'Hmm… Voici une piste. Lis-la bien !');
 };
 $('#practiceNext').onclick = () => {
   practice.i++;
@@ -1699,7 +1945,7 @@ function endPractice() {
   $('#practicePlay').classList.add('hidden');
   $('#practiceEnd').classList.remove('hidden');
   $('#practiceEnd').innerHTML = `
-    <div class="ico-circle a2" style="margin:0 auto 8px">${icon(sc >= n * .75 ? 'trophy' : 'pencil')}</div>
+    <div class="guide big" style="margin:0 auto"><div class="mascot jump">${mascotSVG(sc >= n * .75 ? "cheer" : "happy")}</div></div>
     <h3>Ton résultat</h3>
     <p class="eq">${sc} / ${n}</p>
     <p>${text}</p>
@@ -1763,6 +2009,7 @@ function nextChallenge() {
   $('#challengeResult').innerHTML = '';
   $('#challengeNext').classList.add('hidden');
   refreshScore();
+  guide('challenge', 'happy', challenge.i === 0 ? 'C\'est parti ! Je crois en toi.' : pick(SAYS.ask));
   challenge.current = showQuestion($('#challengeQ'), q, good => answerChallenge(good, q));
   if (challenge.withTimer) {
     challenge.left = SETTINGS.secondsPerQuestion;
@@ -1789,8 +2036,11 @@ function answerChallenge(good, q, timeUp = false) {
     challenge.right++;
     if (bonus) extra = `<p>Bonus de vitesse : <b>+${bonus} points</b></p>`;
     giveStars(SETTINGS.stars.challenge);
+    guide('challenge', 'cheer', pick(SAYS.good));
   } else {
     challenge.hearts--;
+    if (timeUp) sound('bad');
+    guide('challenge', 'oops', challenge.hearts > 0 ? 'Oh ! Un cœur en moins. On continue ensemble !' : 'Oh non, plus de cœurs… On réessaie ?');
     if (timeUp) extra = '<p>Le temps est fini. Ce n\'est pas grave !</p>';
     if (challenge.hearts > 0) extra += `<p>Il te reste ${challenge.hearts} cœur${challenge.hearts > 1 ? 's' : ''}. Continue !</p>`;
     checkBadges();
@@ -1822,11 +2072,11 @@ function endChallenge() {
   store(); checkBadges();
   challengeScreen('end');
   $('#challengeEnd').innerHTML = (won
-    ? `<div class="ico-circle a3" style="margin:0 auto 8px">${icon('trophy')}</div><h3>Défi réussi !</h3>
+    ? `<div class="guide big" style="margin:0 auto"><div class="mascot jump">${mascotSVG("cheer")}</div></div><h3>Défi réussi !</h3>
        <p class="eq">${challenge.score} points</p>
        <p>${challenge.right} bonnes réponses sur ${n}.</p>
        <p>${challenge.hearts === SETTINGS.hearts ? 'Et sans perdre un seul cœur. Bravo !' : 'Bravo, tu as réussi !'}</p>`
-    : `<div class="ico-circle a3" style="margin:0 auto 8px">${icon('heart')}</div><h3>Plus de cœurs…</h3>
+    : `<div class="guide big" style="margin:0 auto"><div class="mascot wobble">${mascotSVG("oops")}</div></div><h3>Plus de cœurs…</h3>
        <p class="eq">${challenge.score} points</p>
        <p>Tu as eu ${challenge.right} bonnes réponses. Relis les explications et réessaie : tu vas progresser !</p>`)
     + `<p class="muted">Ton meilleur score : ${save.challengeBest} points</p>
@@ -1914,7 +2164,7 @@ function endRace() {
   checkBadges();
   raceScreen('end');
   $('#raceEnd').innerHTML = `
-    <div class="ico-circle a4" style="margin:0 auto 8px">${icon(record ? 'trophy' : 'timer')}</div>
+    <div class="guide big" style="margin:0 auto"><div class="mascot jump">${mascotSVG(record ? "cheer" : "happy")}</div></div>
     <h3>${record ? 'Nouveau record !' : 'Course terminée !'}</h3>
     <p class="eq">${race.score} points</p>
     <div class="stats">
@@ -1922,7 +2172,7 @@ function endRace() {
       <div class="stat"><div class="value">${race.bestStreak}</div><div class="label">Meilleure série</div></div>
     </div>
     <p>${record ? 'Tu as battu ton record. Bravo !' : race.score > 0 ? 'Bonne course ! Rejoue pour aller encore plus vite.' : 'Rejoue, tu vas y arriver !'}</p>
-    <div class="btn-row center"><button class="btn btn-main" id="raceAgain">${icon('rotate-ccw')}Rejouer</button><button class="btn" data-go="rewards">${icon('award')}Mes récompenses</button></div>`;
+    <div class="btn-row center"><button class="btn btn-main" id="raceAgain">${icon('rotate-ccw')}Rejouer</button><button class="btn" data-go="rewards">${icon('award')}Mes trésors</button></div>`;
   $('#raceAgain').onclick = () => $('#raceStart').click();
   if (record && race.score > 0) confetti();
 }
@@ -1980,7 +2230,10 @@ function applyPrefs() {
   document.documentElement.classList.toggle('big', save.prefs.big);
   $('#btnTheme').innerHTML = icon(dark ? 'sun' : 'moon') + `<span>${dark ? 'Mode jour' : 'Mode nuit'}</span>`;
   $('#btnBig').innerHTML = icon(save.prefs.big ? 'zoom-out' : 'zoom-in') + `<span>${save.prefs.big ? 'Réduire' : 'Agrandir'}</span>`;
+  const on = save.prefs.sound !== false;
+  $('#btnSound').innerHTML = icon(on ? 'volume-2' : 'volume-x') + `<span>${on ? 'Son' : 'Muet'}</span>`;
 }
+$('#btnSound').onclick = () => { save.prefs.sound = save.prefs.sound === false; applyPrefs(); store(); sound('tap'); };
 $('#btnTheme').onclick = () => { save.prefs.theme = save.prefs.theme === 'dark' ? 'light' : 'dark'; applyPrefs(); store(); };
 $('#btnBig').onclick = () => { save.prefs.big = !save.prefs.big; applyPrefs(); store(); };
 
