@@ -510,6 +510,10 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
 .work .barre { animation: oldPulse .5s ease both; animation-delay: calc(var(--base, 0s) + var(--d, 0s)); }
 .work .barre::after { animation: strike .4s ease both; animation-delay: calc(var(--base, 0s) + var(--d, 0s)); }
 @keyframes oldPulse { 45% { color: var(--red); transform: scale(1.3); } }
+/* l'action en cours est entourée, comme avec le doigt du professeur */
+.work .now { outline: 2px dashed var(--orange); outline-offset: 3px; border-radius: 6px; }
+.say { margin: 6px 0 4px; padding: 6px 12px; border-left: 4px solid var(--orange); background: var(--card2); border-radius: 4px; font: 1.1rem/1.4 var(--f-hand); min-height: 2.2em; }
+.say.pop { animation: bubblePop .3s ease; }
 /* le nouveau signe tombe d'en haut et se pose au-dessus de l'ancien */
 .work .stack .up, .work .ecrit { animation: drop .55s ease both; animation-delay: calc(var(--base, 0s) + var(--d, 0s)); }
 @keyframes drop { 0% { opacity: 0; transform: translateY(-18px) scale(1.6); } 70% { opacity: 1; transform: translateY(2px) scale(1); } 100% { transform: none; } }
@@ -1222,27 +1226,36 @@ const termsHL = (arr, changed) => arr.map((n, i) => {
 }).join(' ');
 // Barre oblique sur ce qu'on enlève (signe devant, parenthèses) ou sur un signe qu'on change
 const barre = (x, cache, at = '') => `<span class="barre${cache ? ' cache' : ''}"${at}>${x}</span>`;
+const CLOSE = { '(': ')', '[': ']' };
 /* Écrit la suppression des parenthèses (ou des crochets) avec des barres obliques :
-   on barre le signe devant et les parenthèses ;
+   la barre oblique montre ce qui va être supprimé (signe devant, parenthèses) ou changé (signes) ;
    si le signe devant est −, chaque signe reste visible, barré légèrement, et le signe contraire est écrit au-dessus.
    Un nombre positif écrit sans signe a un signe + « caché » : on l'écrit en petit. */
 function slashWork(before, lead, open, close, inner, after = '') {
   const change = lead === '−';
   // l'ordre de l'animation : chaque action arrive 0,45 s après la précédente
-  let k = 0;
-  const at = () => ` style="--d:${(k++ * .45).toFixed(2)}s"`;
-  const leadHTML = barre(lead, false, at()), openHTML = barre(open, false, at());
+  // chaque action : son moment (--d), la phrase qui l'explique (data-say) et le temps pour la lire (gap)
+  let time = 0;
+  const at = (say, gap) => { const a = ` style="--d:${time.toFixed(2)}s"${say ? ` data-say="${say}"` : ''}`; time += gap; return a; };
+  const what = open === '(' ? 'les parenthèses' : 'les crochets';
+  const leadHTML = barre(lead, false, at(`Le signe devant ${what} est ${lead} : il va être supprimé.`, 2));
+  const openHTML = barre(open, false, at(change
+    ? `Je supprime ${open === '(' ? 'la parenthèse' : 'le crochet'} « ${open} ». Comme le signe devant est −, je change chaque signe à l'intérieur.`
+    : `Je supprime ${open === '(' ? 'la parenthèse' : 'le crochet'} « ${open} ». Comme le signe devant est +, les signes à l'intérieur ne changent pas.`, 2.6));
   const body = inner.map((n, i) => {
     const sign = n < 0 ? '−' : '+', hidden = i === 0 && n > 0;
     // l'ancien signe est barré, puis le nouveau signe tombe au-dessus
     if (change) {
-      const old = `<span class="down barre${hidden ? ' cache' : ''}"${at()}>${sign}</span>`;
-      return `<span class="stack"><span class="up chg"${at()}>${n < 0 ? '+' : '−'}</span>${old}</span>${Math.abs(n)}`;
+      const nw = n < 0 ? '+' : '−', v = Math.abs(n);
+      // d'abord l'ancien signe est marqué, puis le nouveau signe tombe au-dessus (une seule phrase)
+      const old = `<span class="down barre${hidden ? ' cache' : ''}"${at(null, .7)}>${sign}</span>`;
+      const say = hidden ? `${v} s'écrit sans signe : c'est +${v}. Il devient ${nw}${v}.` : `${sign}${v} devient ${nw}${v}.`;
+      return `<span class="stack"><span class="up chg"${at(say, 2)}>${nw}</span>${old}</span>${v}`;
     }
-    if (hidden) return `<span class="ecrit"${at()}>+</span>${Math.abs(n)}`;
+    if (hidden) return `<span class="ecrit"${at(`${Math.abs(n)} s'écrit sans signe : j'écris son signe + devant.`, 2)}>+</span>${Math.abs(n)}`;
     return `${sign}${Math.abs(n)}`;
   }).join(' ');
-  return `${before} ${leadHTML} ${openHTML}${body}${barre(close, false, at())}${after ? ' ' + after : ''}`;
+  return `${before} ${leadHTML} ${openHTML}${body}${barre(close, false, at(`Je supprime ${close === ')' ? 'la parenthèse' : 'le crochet'} « ${close} ».`, 1.6))}${after ? ' ' + after : ''}`;
 }
 /* Joue les étapes d'une correction l'une après l'autre :
    chaque ligne attend la précédente, et une ligne « barrée » attend la fin de son animation. */
@@ -1250,19 +1263,41 @@ function playWork(root, t = .2) {
   if (!root) return;
   const calmMode = calm();
   [...root.children].forEach(el => {
-    if (el.tagName === 'B' || el.tagName === 'BR') return;
+    if (el.tagName === 'B' || el.tagName === 'BR' || el.classList.contains('say')) return;
     el.style.animationDelay = (calmMode ? 0 : t) + 's';
     if (el.classList.contains('work')) {
       el.style.setProperty('--base', (calmMode ? 0 : t + .35) + 's');
       const steps = [...el.querySelectorAll('[style*="--d"]')];
       const last = Math.max(0, ...steps.map(x => parseFloat(x.style.getPropertyValue('--d')) || 0));
+      // la phrase qui raconte chaque action, juste sous la ligne
+      let say = el.nextElementSibling;
+      if (!say || !say.classList.contains('say')) { say = document.createElement('div'); say.className = 'say'; el.after(say); }
+      const token = (el._tok = (el._tok || 0) + 1);
+      const sorted = steps.filter(x => x.dataset.say).sort((a, b) => parseFloat(a.style.getPropertyValue('--d')) - parseFloat(b.style.getPropertyValue('--d')));
+      const show = (i) => {
+        if (el._tok !== token || !say.isConnected) return;
+        el.querySelectorAll('.now').forEach(x => x.classList.remove('now'));
+        if (i < sorted.length) {
+          sorted[i].classList.add('now');
+          const pair = sorted[i].closest('.stack');
+          if (pair) pair.classList.add('now'), sorted[i].classList.remove('now');
+          say.innerHTML = `<b>Pas ${i + 1} sur ${sorted.length}.</b> ${sorted[i].dataset.say}`;
+        } else say.innerHTML = '<b>Terminé !</b> Voici le calcul sans parenthèses.';
+        say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
+      };
+      if (calmMode) show(sorted.length);
+      else {
+        sorted.forEach((x, i) => setTimeout(() => show(i), (t + .35 + (parseFloat(x.style.getPropertyValue('--d')) || 0)) * 1000));
+        setTimeout(() => show(sorted.length), (t + .35 + last + .9) * 1000);
+      }
+      say.style.animationDelay = (calmMode ? 0 : t) + 's';
       // un petit son à chaque signe qui change
       if (!calmMode) el.querySelectorAll('.stack .up').forEach(u => {
         const d = (t + .35 + (parseFloat(u.style.getPropertyValue('--d')) || 0)) * 1000;
         setTimeout(() => { if (u.isConnected) sound('tap'); }, d);
       });
-      t += .35 + last + .7;
-    } else t += .3;
+      t += .35 + last + 1.2;
+    } else if (!el.classList.contains('say')) t += .3;
   });
 }
 // Revoir l'animation d'une ligne de calcul
@@ -1288,11 +1323,11 @@ function chain(arr) {
   return parts.join(' ; ');
 }
 const ruleParen = s => s > 0
-  ? 'Devant les parenthèses, il y a <b>+</b>. Je barre le + et les parenthèses. Les signes <b>ne changent pas</b>.'
-  : 'Devant les parenthèses, il y a <b>−</b>. Je barre le − et les parenthèses. J\'écris le <b>signe contraire</b> au-dessus de chaque signe.';
+  ? 'Devant les parenthèses, il y a <b>+</b>. Je <b>supprime</b> le signe + et les parenthèses. Les signes à l\'intérieur <b>ne changent pas</b>.'
+  : 'Devant les parenthèses, il y a <b>−</b>. Je <b>supprime</b> le signe − et les parenthèses, et je <b>change</b> chaque signe à l\'intérieur.';
 const ruleBracket = s => s > 0
-  ? 'Devant les crochets, il y a <b>+</b>. Je barre le + et les crochets. Les signes <b>ne changent pas</b>.'
-  : 'Devant les crochets, il y a <b>−</b>. Je barre le − et les crochets. J\'écris le <b>signe contraire</b> au-dessus de chaque signe.';
+  ? 'Devant les crochets, il y a <b>+</b>. Je <b>supprime</b> le signe + et les crochets. Les signes à l\'intérieur <b>ne changent pas</b>.'
+  : 'Devant les crochets, il y a <b>−</b>. Je <b>supprime</b> le signe − et les crochets, et je <b>change</b> chaque signe à l\'intérieur.';
 
 /* ---------- Fabrique de questions ----------
    type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
@@ -2005,8 +2040,8 @@ const STEPS = [
     show(body) {
       // L = signe placé devant (entouré) ; G = signe qui a changé (surligné)
       const L = s => `<span class="lead">${s}</span>`, G = s => `<span class="chg">${s}</span>`;
-      const keep = 'Devant, il y a <b>+</b>. Je barre le + et les parenthèses. Les signes à l\'intérieur <b>ne changent pas</b>.';
-      const flip = what => `Devant, il y a <b>−</b>. Je barre le − et les ${what}. J'écris le <b>signe contraire</b> au-dessus de <b>chaque signe</b> à l'intérieur.`;
+      const keep = 'Devant, il y a <b>+</b>. Je <b>supprime</b> le signe + et les parenthèses. Les signes à l\'intérieur <b>ne changent pas</b>.';
+      const flip = what => `Devant, il y a <b>−</b>. Je <b>supprime</b> le signe − et les ${what}, et je <b>change</b> chaque signe à l'intérieur.`;
       // Exemples résolus : chaque étape = [ce qu'on barre, résultat, explication, signes changés]
       const EXAMPLES = [
         { name: 'A', start: `7 ${L('+')} (−2 + 5 − 1)`, steps: [
@@ -2026,20 +2061,20 @@ const STEPS = [
           [slashWork('−3 + [5', '−', '(', ')', [4, 7], '] + 2'), `−3 ${L('+')} [5 ${G('− 4')} ${G('− 7')}] + 2`,
             'D\'abord les <b>parenthèses</b>. ' + flip('parenthèses'), [[4, -4], [7, -7]]],
           [slashWork('−3', '+', '[', ']', [5, -4, -7], '+ 2'), '−3 + 5 − 4 − 7 + 2',
-            'Ensuite les <b>crochets</b>. Devant, il y a <b>+</b>. Je barre le + et les crochets. Les signes <b>ne changent pas</b>.'],
+            'Ensuite les <b>crochets</b>. Devant, il y a <b>+</b>. Je <b>supprime</b> le signe + et les crochets. Les signes <b>ne changent pas</b>.'],
           [null, '−7', 'Je calcule de gauche à droite : −3 + 5 = 2 ; 2 − 4 = −2 ; −2 − 7 = −9 ; −9 + 2 = −7.']] }
       ];
       body.innerHTML = `
         <p>On peut <b>enlever les parenthèses</b>. Le calcul devient plus simple.</p>
         <p>Regarde bien le <b>signe devant</b> les parenthèses. Tout dépend de lui !</p>
         <div class="rules2">
-          <div><h4>Devant, il y a +</h4><p>Je barre le + et les parenthèses.<br><b>Les signes ne changent pas.</b></p>
+          <div><h4>Devant, il y a +</h4><p>Je <b>supprime</b> le signe + et les parenthèses.<br><b>Les signes ne changent pas.</b></p>
             <p class="expr-small">${slashWork('5', '+', '(', ')', [3, -7])}</p><p class="expr-small">= 5 + 3 − 7</p></div>
-          <div><h4>Devant, il y a −</h4><p>Je barre le − et les parenthèses.<br><b>J'écris le signe contraire au-dessus de chaque signe.</b></p>
+          <div><h4>Devant, il y a −</h4><p>Je <b>supprime</b> le signe − et les parenthèses.<br><b>Je change chaque signe à l'intérieur.</b></p>
             <p class="expr-small">${slashWork('5', '−', '(', ')', [3, -7])}</p><p class="expr-small">= 5 ${G('− 3')} ${G('+ 7')}</p></div>
           <div><h4>Avec des crochets [ ]</h4><p>D'abord les <b>parenthèses</b> (à l'intérieur).<br>Ensuite les <b>crochets</b>.<br>Même règle.</p></div>
         </div>
-        <p class="muted">Le signe ${L('−')} entouré est le signe devant. Une barre oblique légère ( ${barre('−')} ) montre ce qu'on enlève ; on peut toujours lire ce qui est barré. Quand un signe change, le ${G('nouveau signe')} est écrit au-dessus de l'ancien.</p>
+        <p class="muted">Le signe ${L('−')} entouré est le signe devant. La barre oblique ( ${barre('−')} ) montre seulement ce qui va être <b>supprimé</b> ou <b>changé</b> : on peut toujours le lire. Quand un signe change, le ${G('nouveau signe')} s'écrit au-dessus.</p>
         <div class="box">
           <p><b>Choisis un exemple :</b></p>
           <div class="examples" id="exList"></div>
@@ -2047,8 +2082,8 @@ const STEPS = [
           <div class="btn-row"><button class="btn btn-main" id="exNext">${icon('arrow-right')}Étape suivante</button>
             <button class="btn hidden" id="exReplay">${icon('rotate-ccw')}Revoir l'animation</button></div>
         </div>
-        ${remember(`<p><b>+( )</b> : je barre le + et les parenthèses. Les signes ne changent pas.</p>
-          <p><b>−( )</b> : je barre le − et les parenthèses. Je change <b>tous</b> les signes à l'intérieur.</p>
+        ${remember(`<p><b>+( )</b> : je supprime le signe + et les parenthèses. Les signes ne changent pas.</p>
+          <p><b>−( )</b> : je supprime le signe − et les parenthèses. Je change <b>tous</b> les signes à l'intérieur.</p>
           <p><b>[ ( ) ]</b> : d'abord les parenthèses, ensuite les crochets.</p>`)}`;
       let ex = 0, shown = 0;
       const draw = () => {
@@ -2195,7 +2230,7 @@ const STEPS = [
           <div style="border-color:var(--orange)"><h4>Addition, signes différents</h4><p>Grande distance moins petite, signe du plus loin de 0 : (−7) + (+2) = −5.</p></div>
           <div style="border-color:var(--pos)"><h4>Soustraction</h4><p>J'ajoute l'opposé : (+3) − (−4) = (+3) + (+4) = +7.</p></div>
           <div style="border-color:var(--cyan)"><h4>Ranger</h4><p>Croissant : du plus petit au plus grand, avec &lt;. Décroissant : du plus grand au plus petit, avec &gt;.</p></div>
-          <div style="border-color:var(--good)"><h4>Parenthèses et crochets</h4><p>+( ) : je barre le + et les parenthèses, je garde les signes. −( ) : je barre le − et les parenthèses, je change tous les signes. D'abord ( ), ensuite [ ].</p></div>
+          <div style="border-color:var(--good)"><h4>Parenthèses et crochets</h4><p>+( ) : je supprime le signe + et les parenthèses, je garde les signes. −( ) : je supprime le signe − et les parenthèses, je change tous les signes. D'abord ( ), ensuite [ ].</p></div>
           <div style="border-color:var(--violet)"><h4>Abscisse et distance AB</h4><p>A(−3) s'écrit aussi ${XA('A')} = −3. AB = la plus grande abscisse moins la plus petite.</p></div>
           <div style="border-color:var(--accent)"><h4>Multiplier et diviser</h4><p>Même signe : résultat positif. Signes différents : résultat négatif. (−4) × (−3) = +12 ; (+12) ÷ (−3) = −4.</p></div>
           <div style="border-color:var(--neg)"><h4>Plusieurs facteurs</h4><p>Si aucun facteur n'est 0, je compte les facteurs négatifs : nombre pair → +, nombre impair → −. On ne divise jamais par 0.</p></div>
