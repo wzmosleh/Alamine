@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signoland</title>
-<meta name="description" content="Signoland : le jeu pour apprendre les nombres relatifs au collège">
+<title>L'Île aux Signes</title>
+<meta name="description" content="L'Île aux Signes : le jeu pour apprendre les nombres relatifs au collège">
 <!--
-  Signoland – le jeu des nombres relatifs
+  L'Île aux Signes – le jeu des nombres relatifs
   Les nombres relatifs pour la 1ère année du collège (11-12 ans).
 
   Le fichier contient tout : le style (CSS), la page (HTML) et le programme (JS).
@@ -378,9 +378,11 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
   .card { padding: 16px; }
   .levelbox { order: 3; max-width: none; flex-basis: 100%; }
   .tool-btn span { display: none; }
-  .topbar { gap: 8px; }
-  .tool-btn { padding: 0 10px; min-width: 42px; justify-content: center; }
+  .topbar { gap: 6px; }
+  .tool-btn { padding: 0 6px; min-width: 38px; min-height: 40px; justify-content: center; }
   .brand small { display: none; }
+  .brand { font-size: 1rem; gap: 6px; }
+  .brand .logo { width: 30px; height: 30px; font-size: 1.1rem; }
   #messages { left: 16px; right: 16px; bottom: 12px; }
   .message { max-width: none; padding: 8px 12px; gap: 10px; }
   .message .ico-circle { width: 36px; height: 36px; }
@@ -446,7 +448,7 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
 </svg>
 
 <header class="topbar">
-  <button class="brand" data-go="home"><span class="logo" aria-hidden="true">±</span><span class="name">Signoland<small>Le jeu des nombres relatifs</small></span></button>
+  <button class="brand" data-go="home"><span class="logo" aria-hidden="true">±</span><span class="name">L'Île aux Signes<small>Le jeu des nombres relatifs</small></span></button>
   <div class="levelbox">
     <div class="row"><span id="hdrLevel">Niveau 1</span><span id="hdrStars">0 / 120 étoiles</span></div>
     <div class="bar"><span id="hdrBar"></span></div>
@@ -471,7 +473,7 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
     <div class="card welcome">
       <div class="guide big"><div class="mascot" id="homeMascot"></div></div>
       <div>
-        <h1>Bienvenue à Signoland !</h1>
+        <h1>Bienvenue sur l'Île aux Signes !</h1>
         <div class="bubble" id="homeBubble">Salut ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Viens jouer avec moi !</div>
         <p class="muted">Traverse les 5 mondes et gagne <b>3 étoiles</b> dans chacun.</p>
       </div>
@@ -592,7 +594,7 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
   </section>
 </main>
 
-<footer>Signoland · Mathématiques, 1ère année collège</footer>
+<footer>L'Île aux Signes · Mathématiques, 1ère année collège</footer>
 
 <div id="messages" aria-live="polite"></div>
 
