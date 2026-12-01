@@ -467,16 +467,20 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 @keyframes flip { 0% { transform: rotateX(90deg); } 60% { transform: rotateX(-15deg); } 100% { transform: none; } }
 /* signe devant les parenthèses : entouré au stylo rouge */
 .lead { display: inline-block; min-width: 1.35em; text-align: center; border: 2px solid var(--red); border-radius: 52% 46% 55% 44%; line-height: 1.15; color: var(--red); transform: rotate(-6deg); }
-.barre { position: relative; display: inline-block; padding: 0 .14em; margin: 0 .04em; color: var(--muted); }
+.barre { position: relative; display: inline-block; padding: 0 .14em; margin: 0 .04em; color: var(--text); }
 .barre::after {
-  content: ""; position: absolute; left: 50%; top: 52%; width: .95em; height: 2.5px; border-radius: 2px;
-  background: var(--red); transform: translate(-50%, -50%) rotate(-62deg); animation: strike .45s ease both; max-width: 1.1em;
+  content: ""; position: absolute; left: 50%; top: 52%; width: .95em; height: 1.5px; border-radius: 2px;
+  background: color-mix(in srgb, var(--red) 45%, transparent); transform: translate(-50%, -50%) rotate(-62deg); animation: strike .45s ease both; max-width: 1.1em;
 }
 @keyframes strike { from { width: 0; } }
-.barre.cache { font-size: .7em; vertical-align: .35em; opacity: .75; }
+.barre.cache { opacity: .6; }
+/* le signe qui change : nouveau signe au-dessus, ancien signe dessous, encore lisible */
+.stack { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 .06em; }
+.stack .up { font-size: .9em; padding: 0 4px; }
+.stack .down { font-size: .85em; padding: 0 .2em; margin: 2px 0 0; font-weight: 600; }
 .ecrit { color: var(--green); font-weight: 700; }
 .work { font-size: 1.15rem; letter-spacing: .02em; }
-.calc-line .expr.work { font-size: 1.25rem; color: var(--muted); }
+.calc-line .expr.work { font-size: 1.3rem; color: var(--text); line-height: 1.6; }
 .expr-small { font-size: 1.05rem; margin: 2px 0; }
 .swaps { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .swap { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 10px; font-weight: 600; white-space: nowrap; }
@@ -1207,13 +1211,13 @@ const termsHL = (arr, changed) => arr.map((n, i) => {
 const barre = (x, cache) => `<span class="barre${cache ? ' cache' : ''}">${x}</span>`;
 /* Écrit la suppression des parenthèses (ou des crochets) avec des barres obliques :
    on barre le signe devant et les parenthèses ;
-   si le signe devant est −, on barre chaque signe et on écrit le signe contraire juste après.
+   si le signe devant est −, chaque signe reste visible, barré légèrement, et le signe contraire est écrit au-dessus.
    Un nombre positif écrit sans signe a un signe + « caché » : on l'écrit en petit. */
 function slashWork(before, lead, open, close, inner, after = '') {
   const change = lead === '−';
   const body = inner.map((n, i) => {
     const sign = n < 0 ? '−' : '+', hidden = i === 0 && n > 0;
-    if (change) return `${barre(sign, hidden)}<span class="chg">${n < 0 ? '+' : '−'}</span>${Math.abs(n)}`;
+    if (change) return `<span class="stack"><span class="up chg">${n < 0 ? '+' : '−'}</span><span class="down barre${hidden ? ' cache' : ''}">${sign}</span></span>${Math.abs(n)}`;
     if (hidden) return `<span class="ecrit">+</span>${Math.abs(n)}`;
     return `${sign}${Math.abs(n)}`;
   }).join(' ');
@@ -1235,10 +1239,10 @@ function chain(arr) {
 }
 const ruleParen = s => s > 0
   ? 'Devant les parenthèses, il y a <b>+</b>. Je barre le + et les parenthèses. Les signes <b>ne changent pas</b>.'
-  : 'Devant les parenthèses, il y a <b>−</b>. Je barre le − et les parenthèses. Je barre chaque signe et j\'écris le <b>signe contraire</b>.';
+  : 'Devant les parenthèses, il y a <b>−</b>. Je barre le − et les parenthèses. J\'écris le <b>signe contraire</b> au-dessus de chaque signe.';
 const ruleBracket = s => s > 0
   ? 'Devant les crochets, il y a <b>+</b>. Je barre le + et les crochets. Les signes <b>ne changent pas</b>.'
-  : 'Devant les crochets, il y a <b>−</b>. Je barre le − et les crochets. Je barre chaque signe et j\'écris le <b>signe contraire</b>.';
+  : 'Devant les crochets, il y a <b>−</b>. Je barre le − et les crochets. J\'écris le <b>signe contraire</b> au-dessus de chaque signe.';
 
 /* ---------- Fabrique de questions ----------
    type : 'choice' (boutons), 'type' (je tape la réponse), 'blank' (nombre manquant) */
@@ -1952,7 +1956,7 @@ const STEPS = [
       // L = signe placé devant (entouré) ; G = signe qui a changé (surligné)
       const L = s => `<span class="lead">${s}</span>`, G = s => `<span class="chg">${s}</span>`;
       const keep = 'Devant, il y a <b>+</b>. Je barre le + et les parenthèses. Les signes à l\'intérieur <b>ne changent pas</b>.';
-      const flip = what => `Devant, il y a <b>−</b>. Je barre le − et les ${what}. Je barre <b>chaque signe</b> à l'intérieur et j'écris le <b>signe contraire</b>.`;
+      const flip = what => `Devant, il y a <b>−</b>. Je barre le − et les ${what}. J'écris le <b>signe contraire</b> au-dessus de <b>chaque signe</b> à l'intérieur.`;
       // Exemples résolus : chaque étape = [ce qu'on barre, résultat, explication, signes changés]
       const EXAMPLES = [
         { name: 'A', start: `7 ${L('+')} (−2 + 5 − 1)`, steps: [
@@ -1960,7 +1964,7 @@ const STEPS = [
           [null, '9', 'Je calcule de gauche à droite : 7 − 2 = 5 ; 5 + 5 = 10 ; 10 − 1 = 9.']] },
         { name: 'B', start: `4 ${L('−')} (3 − 8 + 2)`, steps: [
           [slashWork('4', '−', '(', ')', [3, -8, 2]), `4 ${G('− 3')} ${G('+ 8')} ${G('− 2')}`,
-            flip('parenthèses') + ' Le nombre 3 n\'a pas de signe écrit : son signe + est caché.', [[3, -3], [-8, 8], [2, -2]]],
+            flip('parenthèses') + ' Le nombre 3 s\'écrit sans signe : son signe + n\'est pas écrit. Je le montre en petit, et j\'écris − au-dessus.', [[3, -3], [-8, 8], [2, -2]]],
           [null, '7', 'Je calcule de gauche à droite : 4 − 3 = 1 ; 1 + 8 = 9 ; 9 − 2 = 7.']] },
         { name: 'C', start: `10 − [6 ${L('−')} (2 − 5)]`, steps: [
           [slashWork('10 − [6', '−', '(', ')', [2, -5], ']'), `10 ${L('−')} [6 ${G('− 2')} ${G('+ 5')}]`,
@@ -1981,11 +1985,11 @@ const STEPS = [
         <div class="rules2">
           <div><h4>Devant, il y a +</h4><p>Je barre le + et les parenthèses.<br><b>Les signes ne changent pas.</b></p>
             <p class="expr-small">${slashWork('5', '+', '(', ')', [3, -7])}</p><p class="expr-small">= 5 + 3 − 7</p></div>
-          <div><h4>Devant, il y a −</h4><p>Je barre le − et les parenthèses.<br><b>Je barre chaque signe et j'écris le signe contraire.</b></p>
+          <div><h4>Devant, il y a −</h4><p>Je barre le − et les parenthèses.<br><b>J'écris le signe contraire au-dessus de chaque signe.</b></p>
             <p class="expr-small">${slashWork('5', '−', '(', ')', [3, -7])}</p><p class="expr-small">= 5 ${G('− 3')} ${G('+ 7')}</p></div>
           <div><h4>Avec des crochets [ ]</h4><p>D'abord les <b>parenthèses</b> (à l'intérieur).<br>Ensuite les <b>crochets</b>.<br>Même règle.</p></div>
         </div>
-        <p class="muted">Le signe ${L('−')} entouré est le signe devant. Une barre oblique ( ${barre('−')} ) montre ce qu'on enlève ou le signe qu'on change. Les signes ${G('surlignés')} sont les nouveaux signes.</p>
+        <p class="muted">Le signe ${L('−')} entouré est le signe devant. Une barre oblique légère ( ${barre('−')} ) montre ce qu'on enlève ; on peut toujours lire ce qui est barré. Quand un signe change, le ${G('nouveau signe')} est écrit au-dessus de l'ancien.</p>
         <div class="box">
           <p><b>Choisis un exemple :</b></p>
           <div class="examples" id="exList"></div>
