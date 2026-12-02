@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <title>Today – overwhelmed stick figure at a desk</title>
+  <defs>
+    <style>
+      .ink{stroke:#1F2A44;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .thin{stroke:#1F2A44;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .q{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;text-anchor:middle}
+    </style>
+    <clipPath id="screen"><rect x="535" y="975" width="350" height="230" rx="10"/></clipPath>
+    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1F2A44"/>
+    </marker>
+    <path id="drop" d="M0 -16 C7 -5 12 2 12 7 A12 12 0 0 1 -12 7 C-12 2 -7 -5 0 -16Z"/>
+  </defs>
+
+  <!-- background -->
+  <rect width="1080" height="1920" fill="#D6ECFA"/>
+
+  <!-- label -->
+  <rect x="400" y="150" width="280" height="100" rx="50" fill="#FFFFFF"/>
+  <text x="540" y="219" class="q" font-size="58" font-weight="700" fill="#1F2A44" letter-spacing="2" style="font-weight:700">Today</text>
+
+  <g transform="translate(0 110)">
+  <!-- floor -->
+  <line x1="60" y1="1600" x2="1020" y2="1600" class="ink"/>
+
+  <!-- ===== floating chaos ===== -->
+  <!-- flowchart A (loops back on itself) -->
+  <g transform="translate(150 360) rotate(-6)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -18;0 0" dur="3.2s" repeatCount="indefinite"/>
+      <rect x="40" y="0" width="140" height="64" rx="10" fill="#FFFFFF" class="thin"/>
+      <line x1="110" y1="64" x2="110" y2="120" class="thin" marker-end="url(#arr)"/>
+      <path d="M110 125 L170 185 L110 245 L50 185 Z" fill="#F5B942" class="thin"/>
+      <text x="110" y="203" class="q" font-size="48" fill="#1F2A44">?</text>
+      <line x1="50" y1="185" x2="0" y2="185" class="thin"/>
+      <path d="M0 185 C-40 185 -40 30 30 32" class="thin" marker-end="url(#arr)"/>
+      <line x1="170" y1="185" x2="250" y2="185" class="thin"/>
+      <path d="M250 185 C320 185 300 60 190 34" class="thin" marker-end="url(#arr)"/>
+      <line x1="110" y1="245" x2="110" y2="300" class="thin" marker-end="url(#arr)"/>
+      <rect x="50" y="305" width="120" height="56" rx="10" fill="#FFFFFF" class="thin"/>
+      <path d="M170 333 C260 333 240 120 165 175" class="thin" marker-end="url(#arr)"/>
+    </g>
+  </g>
+
+  <!-- flowchart B (crossing arrows) -->
+  <g transform="translate(640 470) rotate(7)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 16;0 0" dur="3.8s" begin="-1s" repeatCount="indefinite"/>
+      <circle cx="40" cy="40" r="34" fill="#2BB3A3" class="thin"/>
+      <rect x="200" y="10" width="120" height="60" rx="10" fill="#FFFFFF" class="thin"/>
+      <rect x="20" y="210" width="120" height="60" rx="10" fill="#FFFFFF" class="thin"/>
+      <path d="M260 160 L310 210 L260 260 L210 210 Z" fill="#E8505B" class="thin"/>
+      <path d="M74 40 L192 40" class="thin" marker-end="url(#arr)"/>
+      <path d="M40 74 C40 200 220 120 250 165" class="thin" marker-end="url(#arr)"/>
+      <path d="M260 70 C260 160 60 120 80 202" class="thin" marker-end="url(#arr)"/>
+      <path d="M210 210 L148 240" class="thin" marker-end="url(#arr)"/>
+      <path d="M310 210 C380 200 380 40 328 40" class="thin" marker-end="url(#arr)"/>
+      <path d="M140 250 C200 320 300 330 262 268" class="thin" marker-end="url(#arr)"/>
+    </g>
+  </g>
+
+  <!-- question marks -->
+  <g transform="translate(560 450) rotate(-12)"><g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 0" dur="2.6s" repeatCount="indefinite"/>
+    <text class="q" font-size="170" fill="#E8505B">?</text></g></g>
+  <g transform="translate(900 360) rotate(14)"><g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 14;0 0" dur="2.2s" begin="-0.7s" repeatCount="indefinite"/>
+    <text class="q" font-size="110" fill="#1F2A44">?</text></g></g>
+  <g transform="translate(95 820) rotate(-18)"><g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 0" dur="2.9s" begin="-1.3s" repeatCount="indefinite"/>
+    <text class="q" font-size="100" fill="#F5B942" stroke="#1F2A44" stroke-width="3">?</text></g></g>
+  <g transform="translate(470 880) rotate(10)"><g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -12;0 0" dur="2.4s" begin="-0.4s" repeatCount="indefinite"/>
+    <text class="q" font-size="80" fill="#2BB3A3">?</text></g></g>
+  <g transform="translate(960 880) rotate(-8)"><g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3.1s" begin="-2s" repeatCount="indefinite"/>
+    <text class="q" font-size="90" fill="#E8505B">?</text></g></g>
+
+  <!-- floating tangle above the head -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 245 905;8 245 905;0 245 905;-8 245 905;0 245 905" dur="4s" repeatCount="indefinite"/>
+    <path class="thin" d="M170 905 C170 850 320 850 310 900 C300 950 180 950 195 895 C210 840 300 870 280 915 C260 960 200 900 240 880 C280 860 330 930 260 940 C200 948 160 880 225 870 C260 864 300 900 290 925"/>
+  </g>
+
+  <!-- ===== desk ===== -->
+  <rect x="340" y="1280" width="680" height="22" rx="6" fill="#1F2A44"/>
+  <rect x="372" y="1300" width="16" height="300" fill="#1F2A44"/>
+  <rect x="970" y="1300" width="16" height="300" fill="#1F2A44"/>
+
+  <!-- mug -->
+  <rect x="412" y="1220" width="54" height="60" rx="8" fill="#FFFFFF" class="thin"/>
+  <path d="M466 1236 C490 1236 490 1266 466 1266" class="thin"/>
+  <path d="M430 1205 C420 1190 445 1180 435 1165" class="thin" stroke-opacity=".5">
+    <animate attributeName="stroke-opacity" values=".1;.6;.1" dur="2s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- monitor -->
+  <rect x="700" y="1220" width="20" height="50" fill="#1F2A44"/>
+  <rect x="640" y="1266" width="140" height="16" rx="6" fill="#1F2A44"/>
+  <rect x="520" y="960" width="380" height="260" rx="18" fill="#FFFFFF" stroke="#1F2A44" stroke-width="12"/>
+
+  <!-- spaghetti on screen -->
+  <g clip-path="url(#screen)" fill="none" stroke-width="6" stroke-linecap="round">
+    <path stroke="#1F2A44" stroke-dasharray="30 14" d="M545 1100 C600 980 650 1220 700 1090 S800 990 760 1150 S620 1200 680 1020 S880 1100 870 1180">
+      <animate attributeName="stroke-dashoffset" from="0" to="-88" dur="1.2s" repeatCount="indefinite"/></path>
+    <path stroke="#E8505B" d="M540 1180 C620 1000 700 1200 760 1000 S880 1220 820 1060 S560 1060 600 1190 S800 1210 880 990">
+      <animate attributeName="stroke-dasharray" values="0 1600;1600 0;0 1600" dur="5s" repeatCount="indefinite"/></path>
+    <path stroke="#2BB3A3" d="M560 990 C700 1080 540 1180 650 1150 S760 980 820 1120 S700 1220 860 1140 S640 990 600 1050">
+      <animate attributeName="stroke-dasharray" values="1600 0;0 1600;1600 0" dur="6s" repeatCount="indefinite"/></path>
+    <path stroke="#F5B942" d="M540 1040 C650 1000 600 1150 720 1130 S840 1040 790 1010 S700 1170 880 1200"/>
+    <path stroke="#1F2A44" stroke-width="4" d="M600 1000 C580 1050 680 1060 640 1110 S540 1150 620 1180 S760 1170 740 1100 S820 1000 860 1040"/>
+  </g>
+
+  <!-- ===== chair ===== -->
+  <line x1="120" y1="1372" x2="280" y2="1372" class="ink"/>
+  <line x1="125" y1="1372" x2="125" y2="1150" class="ink"/>
+  <line x1="140" y1="1372" x2="140" y2="1600" class="ink"/>
+  <line x1="262" y1="1372" x2="262" y2="1600" class="ink"/>
+
+  <!-- ===== stick figure ===== -->
+  <!-- legs -->
+  <path class="ink" d="M200 1355 L345 1360 L332 1590 L365 1590"/>
+  <path class="ink" d="M200 1355 L330 1352 L310 1588 L340 1588" stroke-opacity=".55"/>
+
+  <!-- upper body, trembling -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-1.2 200 1355;1.2 200 1355;-1.2 200 1355" dur="0.35s" repeatCount="indefinite"/>
+    <line x1="200" y1="1355" x2="228" y2="1112" class="ink"/>
+    <!-- head -->
+    <circle cx="245" cy="1050" r="58" fill="#FFFFFF" class="ink"/>
+    <!-- wide eyes -->
+    <circle cx="262" cy="1038" r="11" fill="#FFFFFF" class="thin"/>
+    <circle cx="292" cy="1038" r="11" fill="#FFFFFF" class="thin"/>
+    <circle cx="265" cy="1040" r="4" fill="#1F2A44"/>
+    <circle cx="295" cy="1040" r="4" fill="#1F2A44"/>
+    <!-- worried brows -->
+    <path class="thin" d="M250 1022 L272 1013"/>
+    <path class="thin" d="M284 1013 L304 1022"/>
+    <!-- wavy mouth -->
+    <path class="thin" d="M258 1078 q6 -8 12 0 t12 0 t12 0"/>
+    <!-- arms clutching head -->
+    <path class="ink" d="M226 1140 L138 1078 L190 1022"/>
+    <path class="ink" d="M226 1140 L334 1100 L300 1028"/>
+    <!-- stress lines -->
+    <g class="thin" stroke-width="5">
+      <path d="M160 975 L140 950"/><path d="M200 955 L195 925"/>
+      <path d="M330 975 L352 950"/><path d="M292 955 L300 925"/>
+      <animate attributeName="opacity" values="1;0.2;1" dur="0.8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- sweat drops -->
+  <g fill="#4A9FE0">
+    <use href="#drop" transform="translate(345 1040)">
+      <animateTransform attributeName="transform" type="translate" values="345 1040;352 1100" dur="1.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;1;0" dur="1.4s" repeatCount="indefinite"/></use>
+    <use href="#drop" transform="translate(178 1010)">
+      <animateTransform attributeName="transform" type="translate" values="178 1010;168 1070" dur="1.7s" begin="-0.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;1;0" dur="1.7s" begin="-0.6s" repeatCount="indefinite"/></use>
+    <use href="#drop" transform="translate(190 975)">
+      <animateTransform attributeName="transform" type="translate" values="190 975;180 1025" dur="1.2s" begin="-0.3s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;1;0" dur="1.2s" begin="-0.3s" repeatCount="indefinite"/></use>
+  </g>
+</g>
+</svg>
