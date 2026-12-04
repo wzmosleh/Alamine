@@ -230,6 +230,11 @@ footer .nowrap { white-space: nowrap; }
   font: 700 1.3rem var(--f-hand); color: var(--text); background: transparent; min-height: 48px; width: 12ch;
   border: 0; border-bottom: 2px dashed var(--ink); padding: 4px 6px;
 }
+.class-input { width: 9ch; }
+.send-note { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+.send-box { margin-top: 14px; padding: 10px 14px; border: 2px dashed var(--border); border-radius: 8px; background: var(--card2); }
+.send-box p { margin: 0 0 6px; }
+.center-row { justify-content: center; }
 .name-input:focus { outline: none; border-bottom-style: solid; background: var(--hl-bg); color: var(--hl-text); }
 @media (max-width: 560px) { .welcome { flex-direction: column; text-align: center; } .name-form .answer-row { justify-content: center; } }
 
@@ -673,6 +678,7 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
 <symbol id="i-circle-x" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /> </symbol>
 <symbol id="i-chart-column" viewBox="0 0 24 24"> <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /> </symbol>
 <symbol id="i-play" viewBox="0 0 24 24"> <polygon points="6 3 20 12 6 21 6 3" /> </symbol>
+<symbol id="i-send" viewBox="0 0 24 24"> <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /> </symbol>
 <symbol id="i-presentation" viewBox="0 0 24 24"> <path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" /> </symbol>
 <symbol id="i-notebook-pen" viewBox="0 0 24 24"> <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </symbol>
 <symbol id="i-volume-2" viewBox="0 0 24 24"> <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /> </symbol>
@@ -711,11 +717,13 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
         <div class="bubble" id="homeBubble">Salut ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Viens jouer avec moi !</div>
         <p class="muted">Traverse les 5 mondes et gagne <b>3 étoiles</b> dans chacun.</p>
         <form class="name-form" id="nameForm">
-          <label for="nameInput">Écris ton prénom sur l'étiquette de ton cahier :</label>
+          <label for="nameInput">Écris ton prénom et ta classe sur l'étiquette de ton cahier :</label>
           <div class="answer-row">
             <input id="nameInput" class="name-input" maxlength="20" autocomplete="off" placeholder="ton prénom">
+            <input id="classInput" class="name-input class-input" maxlength="12" autocomplete="off" placeholder="ta classe" aria-label="Ta classe">
             <button class="btn" type="submit"><svg class="ico"><use href="#i-pencil"/></svg>C'est moi !</button>
           </div>
+          <p class="send-note hidden" id="sendNote">Ton prénom, ta classe et tes résultats seront envoyés à ton professeur.</p>
         </form>
       </div>
     </div>
@@ -845,6 +853,12 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
 
 /* ---------- Réglages faciles à changer ---------- */
 const SETTINGS = {
+  /* Suivi des élèves par le professeur (Google Forms).
+     Collez ici le « lien prérempli » de votre formulaire (voir outils/LISEZ-MOI-suivi.md).
+     Tant que ce lien est vide, RelatiX n'envoie rien. */
+  teacherForm: '',
+  // Clé du code de vérification : la même que dans le script Google (outils/creer-formulaire-relatix.gs)
+  codeKey: 'RelatiX-1APIC',
   storageKey: 'missionRelatifs.v2',
   starsPerLevel: 120,
   levelNames: ['Débutant', 'Apprenti', 'Bon élève', 'Confirmé', 'Expert', 'Champion', 'Super champion', 'Légende'],
@@ -856,6 +870,83 @@ const SETTINGS = {
   secondsPerQuestion: 25,
   raceSeconds: 60
 };
+
+/* ---------- Suivi par le professeur : envoi vers son formulaire Google ----------
+   Rien n'est envoyé tant que SETTINGS.teacherForm est vide.
+   Données envoyées : prénom, classe, activité, score, détail, nombre de badges, code de vérification. */
+// enlève les espaces en trop et les caractères qui pourraient être lus comme une formule dans le tableau
+const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+const cleanText = t => String(t || '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@]+/, '').trim();
+// Lit le lien prérempli : adresse d'envoi + numéro de chaque question (P, C, A, S, D, B, K)
+function formConfig() {
+  try {
+    const u = new URL(SETTINGS.teacherForm);
+    if (u.hostname !== 'docs.google.com') return null;
+    const map = {};
+    u.searchParams.forEach((v, k) => { if (k.startsWith('entry.')) map[v.trim()] = k; });
+    if (!['P', 'C', 'A', 'S', 'D', 'B', 'K'].every(x => map[x])) return null;
+    return { action: u.origin + u.pathname.replace(/\/viewform$/, '/formResponse'), map };
+  } catch (e) { return null; }
+}
+// Code de vérification (même calcul que dans le script Google) : il change si une valeur est modifiée
+function verifyCode(values) {
+  const txt = values.join('|') + '|' + SETTINGS.codeKey;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'RX-' + h.toString(36).toUpperCase();
+}
+async function sendToTeacher(activity, score, detail) {
+  const cfg = formConfig();
+  if (!cfg) return 'off';
+  if (!save.name || !save.classe) return 'noname';
+  const nb = Object.keys(save.badges).length;
+  const values = [save.name, save.classe, activity, score, detail, `${nb} badge${nb > 1 ? 's' : ''} sur ${BADGES.length}`].map(cleanText);
+  const body = new URLSearchParams();
+  ['P', 'C', 'A', 'S', 'D', 'B'].forEach((k, i) => body.append(cfg.map[k], values[i]));
+  body.append(cfg.map.K, verifyCode(values));
+  // Google ne renvoie pas de réponse lisible (mode « no-cors ») : une erreur ici veut dire « pas de connexion »
+  await fetch(cfg.action, { method: 'POST', mode: 'no-cors', body });
+  return 'ok';
+}
+// Petit encadré à la fin d'une activité : envoi automatique et état de l'envoi
+function reportResult(container, activity, score, detail) {
+  if (!formConfig() || !container) return;
+  const box = document.createElement('div');
+  box.className = 'send-box';
+  container.append(box);
+  const run = async () => {
+    if (!save.name || !save.classe) {
+      box.innerHTML = `<p>Pour envoyer ton résultat à ton professeur, écris ton prénom et ta classe :</p>
+        <div class="answer-row center-row">
+          <input class="name-input" maxlength="20" placeholder="ton prénom" aria-label="Ton prénom" value="${esc(save.name || '')}">
+          <input class="name-input class-input" maxlength="12" placeholder="ta classe" aria-label="Ta classe" value="${esc(save.classe || '')}">
+          <button class="btn btn-main">${icon('send')}Envoyer</button>
+        </div>`;
+      const [ni, ci] = box.querySelectorAll('input');
+      box.querySelector('button').onclick = () => {
+        const n = cleanText(ni.value).slice(0, 20), c = cleanText(ci.value).slice(0, 12);
+        if (!n || !c) { (n ? ci : ni).focus(); return; }
+        save.name = n; save.classe = c; store(); refreshHeader(); announceJoin(); run();
+      };
+      return;
+    }
+    box.innerHTML = `<p>${icon('send')} Envoi de ton résultat à ton professeur…</p>`;
+    try {
+      await sendToTeacher(activity, score, detail);
+      box.innerHTML = `<p class="good-txt">${icon('circle-check')} Ton résultat est envoyé à ton professeur.</p>`;
+    } catch (e) {
+      box.innerHTML = `<p class="bad-txt">${icon('circle-x')} Envoi impossible : vérifie ta connexion à internet.</p><button class="btn">${icon('rotate-ccw')}Réessayer</button>`;
+      box.querySelector('button').onclick = run;
+    }
+  };
+  run();
+}
+// « A rejoint RelatiX » : une seule fois par prénom + classe
+function announceJoin() {
+  const who = save.name + '|' + save.classe;
+  if (!formConfig() || !save.name || !save.classe || save.joinedSent === who) return;
+  sendToTeacher('Inscription', 'aucun', 'A rejoint RelatiX').then(() => { save.joinedSent = who; store(); }).catch(() => {});
+}
 
 /* ---------- Ce que dit Signo ---------- */
 const SAYS = {
@@ -905,7 +996,7 @@ function readNumber(text) {
 
 /* ---------- Sauvegarde ---------- */
 const emptySave = () => ({
-  name: '', stars: 0, right: 0, answered: 0, mistakes: 0,
+  name: '', classe: '', joinedSent: '', stars: 0, right: 0, answered: 0, mistakes: 0,
   stepsSeen: [], lessonDone: false,
   practiceDone: 0, practiceBest: 0, practiceNoHelp: false,
   challengesPlayed: 0, challengesWon: 0, challengeBest: 0, challengePerfect: false, challengeTimerWon: false,
@@ -958,7 +1049,7 @@ function refreshHeader() {
   $('#hdrStars').textContent = `${L.inLevel} / ${SETTINGS.starsPerLevel} étoiles`;
   $('#hdrBar').style.width = L.pct + '%';
   // l'étiquette du cahier porte le prénom de l'élève
-  $('#brandSub').textContent = save.name ? `Cahier de ${save.name}` : 'Le jeu des nombres relatifs';
+  $('#brandSub').textContent = save.name ? `Cahier de ${save.name}${save.classe ? ' · ' + save.classe : ''}` : 'Le jeu des nombres relatifs';
 }
 // Protège le prénom tapé avant de l'afficher dans une bulle
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1809,7 +1900,7 @@ function showHome() {
   $('#stLearn').textContent = save.lessonDone ? 'Terminé' : `${save.stepsSeen.length} / ${STEPS.length} étapes`;
   $('#stPractice').textContent = save.practiceDone ? `Meilleur : ${save.practiceBest} / ${PRACTICE.length}` : 'Pas encore fait';
   $('#stChallenge').textContent = save.challengesWon ? `Gagné ${save.challengesWon} fois` : 'Pas encore gagné';
-  $('#stRace').textContent = save.raceBest ? `Record : ${save.raceBest} points` : 'Pas encore de record';
+  $('#stRace').textContent = save.raceBest ? `Record : ${plural(save.raceBest, "point", "points")}` : 'Pas encore de record';
   $('#stRewards').textContent = `${Object.keys(save.badges).length} / ${BADGES.length} badges`;
   // 0 à 3 étoiles par monde
   const nb = Object.keys(save.badges).length, pr = save.practiceDone ? save.practiceBest / PRACTICE.length : 0;
@@ -1829,8 +1920,10 @@ function showHome() {
   guide('home', total >= 10 ? 'cheer' : 'happy', total === 0
     ? `Salut${who} ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Commence par le <b>monde 1</b> !`
     : `Bon retour${who} ! Tu as déjà <b>${total} étoile${total > 1 ? 's' : ''} sur 15</b>. On continue l'aventure ?`);
-  $('#nameForm label').textContent = save.name ? 'Le prénom sur ton cahier :' : 'Écris ton prénom sur l\'étiquette de ton cahier :';
+  $('#nameForm label').textContent = save.name ? 'Ton prénom et ta classe sur ton cahier :' : 'Écris ton prénom et ta classe sur l\'étiquette de ton cahier :';
   if (document.activeElement !== $('#nameInput')) $('#nameInput').value = save.name || '';
+  if (document.activeElement !== $('#classInput')) $('#classInput').value = save.classe || '';
+  $('#sendNote').classList.toggle('hidden', !formConfig());
 }
 
 /* ---------- 1. J'apprends ---------- */
@@ -2449,6 +2542,7 @@ function endPractice() {
       <button class="btn" data-go="learn">${icon('book-open')}Relire la leçon</button>
     </div>`;
   $('#practiceAgain').onclick = startPractice;
+  reportResult($('#practiceEnd'), 'Entraînement', `${sc} sur ${n}`, `${plural(sc, 'bonne réponse', 'bonnes réponses')} sur ${n}, aide utilisée ${practice.helps} fois`);
   if (sc >= n * .75) confetti();
   practice.q = null;
 }
@@ -2567,16 +2661,18 @@ function endChallenge() {
   challengeScreen('end');
   $('#challengeEnd').innerHTML = (won
     ? `<div class="guide big" style="margin:0 auto"><div class="mascot jump">${mascotSVG("cheer")}</div></div><h3>Défi réussi !</h3>
-       <p class="eq">${challenge.score} points</p>
+       <p class="eq">${plural(challenge.score, "point", "points")}</p>
        <p>${challenge.right} bonnes réponses sur ${n}.</p>
        <p>${challenge.hearts === SETTINGS.hearts ? 'Et sans perdre un seul cœur. Bravo !' : 'Bravo, tu as réussi !'}</p>`
     : `<div class="guide big" style="margin:0 auto"><div class="mascot wobble">${mascotSVG("oops")}</div></div><h3>Plus de cœurs…</h3>
-       <p class="eq">${challenge.score} points</p>
+       <p class="eq">${plural(challenge.score, "point", "points")}</p>
        <p>Tu as eu ${challenge.right} bonnes réponses. Relis les explications et réessaie : tu vas progresser !</p>`)
-    + `<p class="muted">Ton meilleur score : ${save.challengeBest} points</p>
+    + `<p class="muted">Ton meilleur score : ${plural(save.challengeBest, "point", "points")}</p>
     <div class="btn-row center"><button class="btn btn-main" id="challengeAgain">${icon('rotate-ccw')}Rejouer</button>
     <button class="btn" data-go="practice">${icon('pencil')}M'entraîner</button></div>`;
   $('#challengeAgain').onclick = () => challengeScreen('intro');
+  reportResult($('#challengeEnd'), 'Défi', plural(challenge.score, 'point', 'points'),
+    `${won ? 'Défi réussi' : 'Défi non réussi'}, ${plural(challenge.right, 'bonne réponse', 'bonnes réponses')} sur ${n}, ${plural(challenge.hearts, 'cœur restant', 'cœurs restants')}, chrono ${challenge.withTimer ? 'oui' : 'non'}`);
 }
 
 /* ---------- 4. La course ---------- */
@@ -2598,7 +2694,7 @@ function raceScreen(which) {
   $('#raceIntro').classList.toggle('hidden', which !== 'intro');
   $('#racePlay').classList.toggle('hidden', which !== 'play');
   $('#raceEnd').classList.toggle('hidden', which !== 'end');
-  $('#raceBest').textContent = save.raceBest ? `Ton record : ${save.raceBest} points` : 'Pas encore de record. À toi de jouer !';
+  $('#raceBest').textContent = save.raceBest ? `Ton record : ${plural(save.raceBest, "point", "points")}` : 'Pas encore de record. À toi de jouer !';
 }
 $('#raceStart').onclick = () => {
   Object.assign(race, { running: true, score: 0, streak: 0, bestStreak: 0, right: 0, answered: 0, end: Date.now() + SETTINGS.raceSeconds * 1000 });
@@ -2660,7 +2756,7 @@ function endRace() {
   $('#raceEnd').innerHTML = `
     <div class="guide big" style="margin:0 auto"><div class="mascot jump">${mascotSVG(record ? "cheer" : "happy")}</div></div>
     <h3>${record ? 'Nouveau record !' : 'Course terminée !'}</h3>
-    <p class="eq">${race.score} points</p>
+    <p class="eq">${plural(race.score, "point", "points")}</p>
     <div class="stats">
       <div class="stat"><div class="value">${race.right} / ${race.answered}</div><div class="label">Bonnes réponses</div></div>
       <div class="stat"><div class="value">${race.bestStreak}</div><div class="label">Meilleure série</div></div>
@@ -2668,6 +2764,7 @@ function endRace() {
     <p>${record ? 'Tu as battu ton record. Bravo !' : race.score > 0 ? 'Bonne course ! Rejoue pour aller encore plus vite.' : 'Rejoue, tu vas y arriver !'}</p>
     <div class="btn-row center"><button class="btn btn-main" id="raceAgain">${icon('rotate-ccw')}Rejouer</button><button class="btn" data-go="rewards">${icon('award')}Mes trésors</button></div>`;
   $('#raceAgain').onclick = () => $('#raceStart').click();
+  reportResult($('#raceEnd'), 'Course', plural(race.score, 'point', 'points'), `${plural(race.right, 'bonne réponse', 'bonnes réponses')} sur ${race.answered}, meilleure série ${race.bestStreak}`);
   if (record && race.score > 0) confetti();
 }
 
@@ -2731,8 +2828,10 @@ function applyPrefs() {
 // Le prénom de l'élève, écrit sur l'étiquette du cahier
 $('#nameForm').addEventListener('submit', e => {
   e.preventDefault();
-  save.name = $('#nameInput').value.trim().slice(0, 20);
+  save.name = cleanText($('#nameInput').value).slice(0, 20);
+  save.classe = cleanText($('#classInput').value).slice(0, 12);
   store();
+  announceJoin();
   refreshHeader();
   $('#nameInput').blur();
   showHome();
