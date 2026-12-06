@@ -231,6 +231,8 @@ footer .nowrap { white-space: nowrap; }
   border: 0; border-bottom: 2px dashed var(--ink); padding: 4px 6px;
 }
 .class-input { width: 9ch; }
+.code-input { width: 6ch; text-transform: uppercase; letter-spacing: .15em; font-family: "Courier New", monospace; }
+.code-help { font-size: .9rem; margin: 10px 0 4px; }
 .send-note { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
 .send-box { margin-top: 14px; padding: 10px 14px; border: 2px dashed var(--border); border-radius: 8px; background: var(--card2); }
 .send-box p { margin: 0 0 6px; }
@@ -717,13 +719,20 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
         <div class="bubble" id="homeBubble">Salut ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Viens jouer avec moi !</div>
         <p class="muted">Traverse les 5 mondes et gagne <b>3 étoiles</b> dans chacun.</p>
         <form class="name-form" id="nameForm">
-          <label for="nameInput">Écris ton prénom et ta classe sur l'étiquette de ton cahier :</label>
+          <label for="nameInput">Écris ton prénom sur l'étiquette de ton cahier :</label>
           <div class="answer-row">
             <input id="nameInput" class="name-input" maxlength="20" autocomplete="off" placeholder="ton prénom">
-            <input id="classInput" class="name-input class-input" maxlength="12" autocomplete="off" placeholder="ta classe" aria-label="Ta classe">
             <button class="btn" type="submit"><svg class="ico"><use href="#i-pencil"/></svg>C'est moi !</button>
           </div>
-          <p class="send-note hidden" id="sendNote">Ton prénom, ta classe et tes résultats seront envoyés à ton professeur.</p>
+          <div class="hidden" id="codeBlock">
+            <p class="code-help">Pour que ton professeur voie tes résultats, écris ta <b>classe</b> et ton <b>code personnel</b> (ton professeur te l'a donné sur un papier).</p>
+            <div class="answer-row">
+              <input id="classInput" class="name-input class-input" maxlength="12" autocomplete="off" placeholder="ta classe" aria-label="Ta classe">
+              <input id="codeInput" class="name-input code-input" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="code" aria-label="Ton code personnel">
+            </div>
+            <p class="send-note">Seuls ta classe, ton code et tes résultats sont envoyés à ton professeur. Ton prénom reste sur ton appareil.</p>
+            <p class="input-help" id="codeMsg"></p>
+          </div>
         </form>
       </div>
     </div>
@@ -876,6 +885,9 @@ const SETTINGS = {
    Données envoyées : prénom, classe, activité, score, détail, nombre de badges, code de vérification. */
 // enlève les espaces en trop et les caractères qui pourraient être lus comme une formule dans le tableau
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+// code personnel : 4 caractères parmi des lettres et chiffres faciles à lire (sans 0/O, 1/I/L)
+const cleanCode = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+const codeIsValid = c => /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/.test(c);
 const cleanText = t => String(t || '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@]+/, '').trim();
 // Lit le lien prérempli : adresse d'envoi + numéro de chaque question (P, C, A, S, D, B, K)
 function formConfig() {
@@ -898,9 +910,9 @@ function verifyCode(values) {
 async function sendToTeacher(activity, score, detail) {
   const cfg = formConfig();
   if (!cfg) return 'off';
-  if (!save.name || !save.classe) return 'noname';
+  if (!save.code || !save.classe) return 'noname';
   const nb = Object.keys(save.badges).length;
-  const values = [save.name, save.classe, activity, score, detail, `${nb} badge${nb > 1 ? 's' : ''} sur ${BADGES.length}`].map(cleanText);
+  const values = [save.code, save.classe, activity, score, detail, `${nb} badge${nb > 1 ? 's' : ''} sur ${BADGES.length}`].map(cleanText);
   const body = new URLSearchParams();
   ['P', 'C', 'A', 'S', 'D', 'B'].forEach((k, i) => body.append(cfg.map[k], values[i]));
   body.append(cfg.map.K, verifyCode(values));
@@ -915,18 +927,19 @@ function reportResult(container, activity, score, detail) {
   box.className = 'send-box';
   container.append(box);
   const run = async () => {
-    if (!save.name || !save.classe) {
-      box.innerHTML = `<p>Pour envoyer ton résultat à ton professeur, écris ton prénom et ta classe :</p>
+    if (!save.code || !save.classe) {
+      box.innerHTML = `<p>Pour envoyer ton résultat à ton professeur, écris ta classe et ton code personnel :</p>
         <div class="answer-row center-row">
-          <input class="name-input" maxlength="20" placeholder="ton prénom" aria-label="Ton prénom" value="${esc(save.name || '')}">
           <input class="name-input class-input" maxlength="12" placeholder="ta classe" aria-label="Ta classe" value="${esc(save.classe || '')}">
+          <input class="name-input code-input" maxlength="7" autocapitalize="characters" spellcheck="false" placeholder="code" aria-label="Ton code personnel" value="${esc(save.code || '')}">
           <button class="btn btn-main">${icon('send')}Envoyer</button>
-        </div>`;
-      const [ni, ci] = box.querySelectorAll('input');
+        </div><p class="input-help"></p>`;
+      const [ci, ki] = box.querySelectorAll('input');
       box.querySelector('button').onclick = () => {
-        const n = cleanText(ni.value).slice(0, 20), c = cleanText(ci.value).slice(0, 12);
-        if (!n || !c) { (n ? ci : ni).focus(); return; }
-        save.name = n; save.classe = c; store(); refreshHeader(); announceJoin(); run();
+        const c = cleanText(ci.value).slice(0, 12), k = cleanCode(ki.value);
+        if (!c) { ci.focus(); return; }
+        if (!codeIsValid(k)) { box.querySelector('.input-help').textContent = 'Ton code a 4 caractères, par exemple K7P3. Vérifie-le sur ton papier.'; ki.focus(); return; }
+        save.classe = c; save.code = k; store(); refreshHeader(); announceJoin(); run();
       };
       return;
     }
@@ -941,10 +954,10 @@ function reportResult(container, activity, score, detail) {
   };
   run();
 }
-// « A rejoint RelatiX » : une seule fois par prénom + classe
+// « A rejoint RelatiX » : une seule fois par code + classe
 function announceJoin() {
-  const who = save.name + '|' + save.classe;
-  if (!formConfig() || !save.name || !save.classe || save.joinedSent === who) return;
+  const who = save.code + '|' + save.classe;
+  if (!formConfig() || !save.code || !save.classe || save.joinedSent === who) return;
   sendToTeacher('Inscription', 'aucun', 'A rejoint RelatiX').then(() => { save.joinedSent = who; store(); }).catch(() => {});
 }
 
@@ -996,7 +1009,7 @@ function readNumber(text) {
 
 /* ---------- Sauvegarde ---------- */
 const emptySave = () => ({
-  name: '', classe: '', joinedSent: '', stars: 0, right: 0, answered: 0, mistakes: 0,
+  name: '', classe: '', code: '', joinedSent: '', stars: 0, right: 0, answered: 0, mistakes: 0,
   stepsSeen: [], lessonDone: false,
   practiceDone: 0, practiceBest: 0, practiceNoHelp: false,
   challengesPlayed: 0, challengesWon: 0, challengeBest: 0, challengePerfect: false, challengeTimerWon: false,
@@ -1920,10 +1933,11 @@ function showHome() {
   guide('home', total >= 10 ? 'cheer' : 'happy', total === 0
     ? `Salut${who} ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Commence par le <b>monde 1</b> !`
     : `Bon retour${who} ! Tu as déjà <b>${total} étoile${total > 1 ? 's' : ''} sur 15</b>. On continue l'aventure ?`);
-  $('#nameForm label').textContent = save.name ? 'Ton prénom et ta classe sur ton cahier :' : 'Écris ton prénom et ta classe sur l\'étiquette de ton cahier :';
+  $('#nameForm label').textContent = save.name ? 'Le prénom sur ton cahier :' : 'Écris ton prénom sur l\'étiquette de ton cahier :';
   if (document.activeElement !== $('#nameInput')) $('#nameInput').value = save.name || '';
   if (document.activeElement !== $('#classInput')) $('#classInput').value = save.classe || '';
-  $('#sendNote').classList.toggle('hidden', !formConfig());
+  if (document.activeElement !== $('#codeInput')) $('#codeInput').value = save.code || '';
+  $('#codeBlock').classList.toggle('hidden', !formConfig());
 }
 
 /* ---------- 1. J'apprends ---------- */
@@ -2829,7 +2843,12 @@ function applyPrefs() {
 $('#nameForm').addEventListener('submit', e => {
   e.preventDefault();
   save.name = cleanText($('#nameInput').value).slice(0, 20);
-  save.classe = cleanText($('#classInput').value).slice(0, 12);
+  if (formConfig()) {
+    const c = cleanCode($('#codeInput').value);
+    $('#codeMsg').textContent = c && !codeIsValid(c) ? 'Ton code a 4 caractères, par exemple K7P3. Vérifie-le sur ton papier.' : '';
+    save.classe = cleanText($('#classInput').value).slice(0, 12);
+    if (!c || codeIsValid(c)) save.code = c;
+  }
   store();
   announceJoin();
   refreshHeader();
