@@ -373,6 +373,20 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .result.good .head { color: var(--good); }
 .result.bad .head { color: var(--bad); }
 
+/* Bouton « Question suivante » / « Continuer » : toujours au même endroit, en bas au centre de l'écran.
+   L'élève n'a pas à le chercher ni à faire défiler la page (utile avec le chrono). */
+#practiceNext:not(.hidden), #challengeNext:not(.hidden) {
+  position: fixed; z-index: 40; left: 0; right: 0; margin: 0 auto;
+  width: max-content; max-width: calc(100vw - 32px);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  min-height: 58px; padding: 12px 30px; font-size: 1.15rem;
+  box-shadow: 4px 4px 0 var(--ink), 0 10px 28px rgba(0, 0, 0, .28);
+  animation: nextIn .3s ease both;
+}
+@keyframes nextIn { from { opacity: 0; transform: translateY(24px); } }
+/* de la place sous l'explication pour que le bouton ne cache jamais la dernière ligne */
+#view-practice, #view-challenge { padding-bottom: 96px; }
+
 /* ---------- Défi ---------- */
 .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .score-item { background: var(--card); border-radius: 6px; padding: 8px 12px; text-align: center; border: 2px solid var(--ink); }
@@ -422,7 +436,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .badge .lock { position: absolute; top: 8px; right: 12px; color: var(--muted); }
 
 /* ---------- Messages et petites animations ---------- */
-#messages { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
+#messages { pointer-events: none; position: fixed; right: 16px; top: calc(76px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
 .message { background: var(--fluo-y); color: var(--on-fluo); border-radius: 2px 2px 14px 2px; padding: 12px 16px; box-shadow: 0 12px 16px -10px rgba(0, 0, 0, .5); display: flex; align-items: center; gap: 12px; animation: slideUp .4s ease; max-width: 360px; transform: rotate(-1deg); }
 .message .ico-circle { background: var(--card) !important; color: #1f2f6b; border-color: #1f2f6b; }
 @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } }
@@ -541,7 +555,7 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
   .brand { gap: 6px; }
   .brand .name { font-size: 1.15rem; padding: 3px 10px 2px; }
   .brand .logo { width: 32px; height: 32px; font-size: 1.2rem; }
-  #messages { left: 16px; right: 16px; bottom: 12px; }
+  #messages { left: 16px; right: 16px; top: calc(108px + env(safe-area-inset-top, 0px)); }
   .message { max-width: none; padding: 8px 12px; gap: 10px; }
   .message .ico-circle { width: 36px; height: 36px; }
   .message .ico-circle .ico { width: 20px; height: 20px; }
@@ -587,9 +601,11 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
   }
   .tab::before { top: 2px; height: 3px; }
   .tab.active { transform: translateY(-2px); box-shadow: 2px 2px 0 var(--ink); }
+  /* au-dessus de la barre des onglets */
+  #practiceNext:not(.hidden), #challengeNext:not(.hidden) { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
   .tab span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .tab .ico { width: 22px; height: 22px; }
-  #messages { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
   main { padding-top: 10px; }
   .page-title { margin-top: 6px; }
   .page-title h2 { font-size: 1.55rem; }
@@ -1111,7 +1127,7 @@ function message(ico, title, text) {
   sound('win');
   // au plus 2 messages à l'écran, pour ne pas cacher la question
   while ($('#messages').children.length > 2) $('#messages').firstElementChild.remove();
-  setTimeout(() => m.remove(), 4200);
+  setTimeout(() => m.remove(), 3200);
 }
 function showStars(n) {
   const s = document.createElement('div');
