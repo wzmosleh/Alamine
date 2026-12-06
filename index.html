@@ -230,7 +230,7 @@ footer .nowrap { white-space: nowrap; }
   font: 700 1.3rem var(--f-hand); color: var(--text); background: transparent; min-height: 48px; width: 12ch;
   border: 0; border-bottom: 2px dashed var(--ink); padding: 4px 6px;
 }
-.class-input { width: 10ch; font-family: var(--f-body); font-size: 1.15rem; }
+.class-input { width: auto; min-width: 11ch; font-family: var(--f-body); font-size: 1.05rem; cursor: pointer; }
 .code-input { width: 6ch; text-transform: uppercase; letter-spacing: .15em; font-family: "Courier New", monospace; }
 .code-help { font-size: .9rem; margin: 10px 0 4px; }
 .send-note { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
@@ -724,12 +724,12 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
             <input id="nameInput" class="name-input" maxlength="20" autocomplete="off" placeholder="ton prénom">
           </div>
           <div class="hidden" id="codeBlock">
-            <p class="code-help">Pour que ton professeur voie tes résultats, écris ta <b>classe</b> et ton <b>code personnel</b> (ton professeur te l'a donné sur un papier).</p>
+            <p class="code-help">Pour que ton professeur voie tes résultats, choisis ton <b>groupe</b> et écris ton <b>code personnel</b> (ton professeur te l'a donné sur un papier).</p>
             <div class="answer-row">
-              <input id="classInput" class="name-input class-input" maxlength="12" autocomplete="off" placeholder="ta classe" aria-label="Ta classe">
+              <select id="classInput" class="name-input class-input" aria-label="Ton groupe"><option value="">Ton groupe…</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="6">Groupe 6</option><option value="7">Groupe 7</option><option value="8">Groupe 8</option><option value="9">Groupe 9</option><option value="10">Groupe 10</option><option value="11">Groupe 11</option><option value="12">Groupe 12</option><option value="13">Groupe 13</option><option value="14">Groupe 14</option><option value="15">Groupe 15</option><option value="16">Groupe 16</option><option value="17">Groupe 17</option><option value="18">Groupe 18</option><option value="19">Groupe 19</option><option value="20">Groupe 20</option></select>
               <input id="codeInput" class="name-input code-input" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="code" aria-label="Ton code personnel">
             </div>
-            <p class="send-note">Seuls ta classe, ton code et tes résultats sont envoyés à ton professeur. Ton prénom reste sur ton appareil.</p>
+            <p class="send-note">Seuls ton groupe, ton code et tes résultats sont envoyés à ton professeur. Ton prénom reste sur ton appareil.</p>
             <p class="input-help" id="codeMsg"></p>
           </div>
           <div class="btn-row"><button class="btn btn-main" type="submit"><svg class="ico"><use href="#i-pencil"/></svg>C'est moi !</button></div>
@@ -888,6 +888,7 @@ const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 // code personnel : 4 caractères parmi des lettres et chiffres faciles à lire (sans 0/O, 1/I/L)
 const cleanCode = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 const codeIsValid = c => /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/.test(c);
+const groupOf = g => /^\d{1,2}$/.test(String(g || '').trim()) ? String(+g) : '';
 const cleanText = t => String(t || '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@]+/, '').trim();
 // Lit le lien prérempli : adresse d'envoi + numéro de chaque question (P, C, A, S, D, B, K)
 function formConfig() {
@@ -910,7 +911,7 @@ function verifyCode(values) {
 async function sendToTeacher(activity, score, detail) {
   const cfg = formConfig();
   if (!cfg) return 'off';
-  if (!save.code || !save.classe) return 'noname';
+  if (!save.code || !groupOf(save.classe)) return 'noname';
   const nb = Object.keys(save.badges).length;
   const values = [save.code, save.classe, activity, score, detail, `${nb} badge${nb > 1 ? 's' : ''} sur ${BADGES.length}`].map(cleanText);
   const body = new URLSearchParams();
@@ -927,16 +928,17 @@ function reportResult(container, activity, score, detail) {
   box.className = 'send-box';
   container.append(box);
   const run = async () => {
-    if (!save.code || !save.classe) {
-      box.innerHTML = `<p>Pour envoyer ton résultat à ton professeur, écris ta classe et ton code personnel :</p>
+    if (!save.code || !groupOf(save.classe)) {
+      box.innerHTML = `<p>Pour envoyer ton résultat à ton professeur, choisis ton groupe et écris ton code personnel :</p>
         <div class="answer-row center-row">
-          <input class="name-input class-input" maxlength="12" placeholder="ta classe" aria-label="Ta classe" value="${esc(save.classe || '')}">
+          <select class="name-input class-input" aria-label="Ton groupe"><option value="">Ton groupe…</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="6">Groupe 6</option><option value="7">Groupe 7</option><option value="8">Groupe 8</option><option value="9">Groupe 9</option><option value="10">Groupe 10</option><option value="11">Groupe 11</option><option value="12">Groupe 12</option><option value="13">Groupe 13</option><option value="14">Groupe 14</option><option value="15">Groupe 15</option><option value="16">Groupe 16</option><option value="17">Groupe 17</option><option value="18">Groupe 18</option><option value="19">Groupe 19</option><option value="20">Groupe 20</option></select>
           <input class="name-input code-input" maxlength="7" autocapitalize="characters" spellcheck="false" placeholder="code" aria-label="Ton code personnel" value="${esc(save.code || '')}">
           <button class="btn btn-main">${icon('send')}Envoyer</button>
         </div><p class="input-help"></p>`;
-      const [ci, ki] = box.querySelectorAll('input');
+      const ci = box.querySelector('select'), ki = box.querySelector('input');
+      ci.value = groupOf(save.classe);
       box.querySelector('button').onclick = () => {
-        const c = cleanText(ci.value).slice(0, 12), k = cleanCode(ki.value);
+        const c = groupOf(ci.value), k = cleanCode(ki.value);
         if (!c) { ci.focus(); return; }
         if (!codeIsValid(k)) { box.querySelector('.input-help').textContent = 'Ton code a 4 caractères, par exemple K7P3. Vérifie-le sur ton papier.'; ki.focus(); return; }
         save.classe = c; save.code = k; store(); refreshHeader(); announceJoin(); run();
@@ -957,7 +959,7 @@ function reportResult(container, activity, score, detail) {
 // « A rejoint RelatiX » : une seule fois par code + classe
 function announceJoin() {
   const who = save.code + '|' + save.classe;
-  if (!formConfig() || !save.code || !save.classe || save.joinedSent === who) return;
+  if (!formConfig() || !save.code || !groupOf(save.classe) || save.joinedSent === who) return;
   sendToTeacher('Inscription', 'aucun', 'A rejoint RelatiX').then(() => { save.joinedSent = who; store(); }).catch(() => {});
 }
 
@@ -1062,7 +1064,7 @@ function refreshHeader() {
   $('#hdrStars').textContent = `${L.inLevel} / ${SETTINGS.starsPerLevel} étoiles`;
   $('#hdrBar').style.width = L.pct + '%';
   // l'étiquette du cahier porte le prénom de l'élève
-  $('#brandSub').textContent = save.name ? `Cahier de ${save.name}${save.classe ? ' · ' + save.classe : ''}` : 'Le jeu des nombres relatifs';
+  $('#brandSub').textContent = save.name ? `Cahier de ${save.name}${groupOf(save.classe) ? ' · Groupe ' + groupOf(save.classe) : ''}` : 'Le jeu des nombres relatifs';
 }
 // Protège le prénom tapé avant de l'afficher dans une bulle
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1935,7 +1937,7 @@ function showHome() {
     : `Bon retour${who} ! Tu as déjà <b>${total} étoile${total > 1 ? 's' : ''} sur 15</b>. On continue l'aventure ?`);
   $('#nameForm label').textContent = save.name ? 'Le prénom sur ton cahier :' : 'Écris ton prénom sur l\'étiquette de ton cahier :';
   if (document.activeElement !== $('#nameInput')) $('#nameInput').value = save.name || '';
-  if (document.activeElement !== $('#classInput')) $('#classInput').value = save.classe || '';
+  $('#classInput').value = groupOf(save.classe);
   if (document.activeElement !== $('#codeInput')) $('#codeInput').value = save.code || '';
   $('#codeBlock').classList.toggle('hidden', !formConfig());
 }
@@ -2846,7 +2848,7 @@ $('#nameForm').addEventListener('submit', e => {
   if (formConfig()) {
     const c = cleanCode($('#codeInput').value);
     $('#codeMsg').textContent = c && !codeIsValid(c) ? 'Ton code a 4 caractères, par exemple K7P3. Vérifie-le sur ton papier.' : '';
-    save.classe = cleanText($('#classInput').value).slice(0, 12);
+    save.classe = groupOf($('#classInput').value);
     if (!c || codeIsValid(c)) save.code = c;
   }
   store();

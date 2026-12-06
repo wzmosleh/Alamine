@@ -3,13 +3,13 @@
 Avec ce suivi, le professeur voit dans un tableau Google Sheets :
 
 - les élèves qui **ont rejoint** RelatiX (ligne « Inscription ») ;
-- le résultat de chaque **entraînement**, **défi** et **course** : date, classe, score, détail, badges ;
+- le résultat de chaque **entraînement**, **défi** et **course** : date, groupe, score, détail, badges ;
 - le **vrai nom de l'élève**, retrouvé grâce à son **code personnel** (pas de faux noms possibles) ;
 - une colonne **Vérification** : `OK`, ou `CODE FAUX` si le résultat a été modifié.
 
 Ligne **verte** : tout est bon. Ligne **rouge** : code personnel inconnu ou résultat modifié.
 
-**Données envoyées** : classe, code personnel et résultats. Le prénom de l'élève reste sur son appareil. La liste des noms reste uniquement dans le tableau du professeur.
+**Données envoyées** : numéro du groupe, code personnel et résultats. Le prénom de l'élève reste sur son appareil. La liste des noms reste uniquement dans le tableau du professeur.
 
 ## 1. Créer le formulaire et le tableau (une seule fois)
 
@@ -24,7 +24,7 @@ Ligne **verte** : tout est bon. Ligne **rouge** : code personnel inconnu ou rés
 ## 2. Créer les codes personnels
 
 1. Ouvrez le tableau (lien 2), onglet **Élèves**.
-2. Collez vos élèves : **classe** en colonne A (par exemple `1APIC-3`), **nom** en colonne B. Laissez la colonne C vide.
+2. Collez vos élèves : **numéro du groupe** en colonne A (seulement le chiffre : `1`, `2`, `3`…), **nom** en colonne B. Laissez la colonne C vide.
 3. Revenez au script, choisissez la fonction **genererCodes**, puis **Exécuter**. Chaque élève reçoit un code de 4 caractères (par exemple `K7P3`).
 4. Imprimez l'onglet **Élèves**, découpez, et donnez à chaque élève **son** code. Il le garde dans son cahier.
 
@@ -39,11 +39,11 @@ Ou faites-le vous-même : dans `index.html`, cherchez la ligne `teacherForm: '',
 ## 4. En classe
 
 - Les élèves ouvrent RelatiX avec le lien **GitHub Pages** : https://wzmosleh.github.io/Alamine/ (le lien claude.ai bloque l'envoi vers Google).
-- Sur l'accueil, chacun écrit sa **classe** et son **code personnel**. Une ligne « Inscription » arrive dans votre tableau, avec son nom.
+- Sur l'accueil, chacun choisit son **groupe** (1, 2, 3…) et écrit son **code personnel**. Une ligne « Inscription » arrive dans votre tableau, avec son nom.
 - À la fin de chaque entraînement, défi ou course, le résultat est envoyé automatiquement. L'élève voit « Ton résultat est envoyé à ton professeur ».
 
 ## Conseils
 
-- Dans le tableau : **Données → Créer un filtre**, puis filtrez par classe, par nom ou par activité.
+- Dans le tableau : **Données → Créer un filtre**, puis filtrez par groupe, par nom ou par activité.
 - Ne comptez que les lignes **vertes**.
 - La clé du code de vérification (`RelatiX-1APIC`) doit être la même dans `index.html` (`codeKey`) et dans le script (`CLE_RELATIX`).

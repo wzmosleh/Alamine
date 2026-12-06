@@ -37,7 +37,7 @@ function creerRelatiX() {
   const eleves = tableau.getSheetByName('Feuille 1') || tableau.getSheetByName('Sheet1') || tableau.insertSheet();
   eleves.setName(ONGLET_ELEVES);
   eleves.getRange('A1:C1').setValues([['Classe', 'Nom de l\'élève', 'Code élève']]).setFontWeight('bold').setBackground('#fff27a');
-  eleves.getRange('E1').setValue('Mode d\'emploi : collez la classe (colonne A) et le nom (colonne B) de vos élèves, puis lancez genererCodes() dans le script. Distribuez ensuite à chaque élève son code (colonne C).');
+  eleves.getRange('E1').setValue('Mode d\'emploi : écrivez le numéro du groupe (colonne A : 1, 2, 3…) et le nom (colonne B) de vos élèves, puis lancez genererCodes() dans le script. Distribuez ensuite à chaque élève son code (colonne C).');
   eleves.setColumnWidth(2, 220);
   eleves.setFrozenRows(1);
   PropertiesService.getScriptProperties().setProperty('TABLEAU_ID', tableau.getId());
