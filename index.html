@@ -230,7 +230,7 @@ footer .nowrap { white-space: nowrap; }
   font: 700 1.3rem var(--f-hand); color: var(--text); background: transparent; min-height: 48px; width: 12ch;
   border: 0; border-bottom: 2px dashed var(--ink); padding: 4px 6px;
 }
-.class-input { width: 9ch; }
+.class-input { width: 10ch; font-family: var(--f-body); font-size: 1.15rem; }
 .code-input { width: 6ch; text-transform: uppercase; letter-spacing: .15em; font-family: "Courier New", monospace; }
 .code-help { font-size: .9rem; margin: 10px 0 4px; }
 .send-note { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
@@ -722,7 +722,6 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
           <label for="nameInput">Écris ton prénom sur l'étiquette de ton cahier :</label>
           <div class="answer-row">
             <input id="nameInput" class="name-input" maxlength="20" autocomplete="off" placeholder="ton prénom">
-            <button class="btn" type="submit"><svg class="ico"><use href="#i-pencil"/></svg>C'est moi !</button>
           </div>
           <div class="hidden" id="codeBlock">
             <p class="code-help">Pour que ton professeur voie tes résultats, écris ta <b>classe</b> et ton <b>code personnel</b> (ton professeur te l'a donné sur un papier).</p>
@@ -733,6 +732,7 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
             <p class="send-note">Seuls ta classe, ton code et tes résultats sont envoyés à ton professeur. Ton prénom reste sur ton appareil.</p>
             <p class="input-help" id="codeMsg"></p>
           </div>
+          <div class="btn-row"><button class="btn btn-main" type="submit"><svg class="ico"><use href="#i-pencil"/></svg>C'est moi !</button></div>
         </form>
       </div>
     </div>
@@ -865,7 +865,7 @@ const SETTINGS = {
   /* Suivi des élèves par le professeur (Google Forms).
      Collez ici le « lien prérempli » de votre formulaire (voir outils/LISEZ-MOI-suivi.md).
      Tant que ce lien est vide, RelatiX n'envoie rien. */
-  teacherForm: '',
+  teacherForm: 'https://docs.google.com/forms/d/e/1FAIpQLScx64CrpsN-AeXWXL8SxmSYNNYJFuyyBN7_0JR1iBhoEX-COA/viewform?usp=pp_url&entry.448253100=P&entry.34124189=C&entry.1639245458=A&entry.1579680333=S&entry.2104332327=D&entry.697038135=B&entry.1668694549=K',
   // Clé du code de vérification : la même que dans le script Google (outils/creer-formulaire-relatix.gs)
   codeKey: 'RelatiX-1APIC',
   storageKey: 'missionRelatifs.v2',
