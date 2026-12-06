@@ -742,7 +742,7 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
           <div class="hidden" id="codeBlock">
             <p class="code-help">Pour que ton professeur voie tes résultats, choisis ton <b>groupe</b> et écris ton <b>code personnel</b> (ton professeur te l'a donné sur un papier).</p>
             <div class="answer-row">
-              <select id="classInput" class="name-input class-input" aria-label="Ton groupe"><option value="">Ton groupe…</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="6">Groupe 6</option><option value="7">Groupe 7</option><option value="8">Groupe 8</option><option value="9">Groupe 9</option><option value="10">Groupe 10</option><option value="11">Groupe 11</option><option value="12">Groupe 12</option><option value="13">Groupe 13</option><option value="14">Groupe 14</option><option value="15">Groupe 15</option><option value="16">Groupe 16</option><option value="17">Groupe 17</option><option value="18">Groupe 18</option><option value="19">Groupe 19</option><option value="20">Groupe 20</option></select>
+              <select id="classInput" class="name-input class-input" aria-label="Ton groupe"><option value="">Ton groupe…</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="6">Groupe 6</option><option value="7">Groupe 7</option></select>
               <input id="codeInput" class="name-input code-input" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="code" aria-label="Ton code personnel">
             </div>
             <p class="send-note">Seuls ton groupe, ton code et tes résultats sont envoyés à ton professeur. Ton prénom reste sur ton appareil.</p>
@@ -904,7 +904,7 @@ const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 // code personnel : 4 caractères parmi des lettres et chiffres faciles à lire (sans 0/O, 1/I/L)
 const cleanCode = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 const codeIsValid = c => /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/.test(c);
-const groupOf = g => /^\d{1,2}$/.test(String(g || '').trim()) ? String(+g) : '';
+const groupOf = g => /^[1-7]$/.test(String(g || '').trim()) ? String(+g) : '';   // groupes numérotés de 1 à 7
 const cleanText = t => String(t || '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@]+/, '').trim();
 // Lit le lien prérempli : adresse d'envoi + numéro de chaque question (P, C, A, S, D, B, K)
 function formConfig() {
@@ -947,7 +947,7 @@ function reportResult(container, activity, score, detail) {
     if (!save.code || !groupOf(save.classe)) {
       box.innerHTML = `<p>Pour envoyer ton résultat à ton professeur, choisis ton groupe et écris ton code personnel :</p>
         <div class="answer-row center-row">
-          <select class="name-input class-input" aria-label="Ton groupe"><option value="">Ton groupe…</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="6">Groupe 6</option><option value="7">Groupe 7</option><option value="8">Groupe 8</option><option value="9">Groupe 9</option><option value="10">Groupe 10</option><option value="11">Groupe 11</option><option value="12">Groupe 12</option><option value="13">Groupe 13</option><option value="14">Groupe 14</option><option value="15">Groupe 15</option><option value="16">Groupe 16</option><option value="17">Groupe 17</option><option value="18">Groupe 18</option><option value="19">Groupe 19</option><option value="20">Groupe 20</option></select>
+          <select class="name-input class-input" aria-label="Ton groupe"><option value="">Ton groupe…</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="6">Groupe 6</option><option value="7">Groupe 7</option></select>
           <input class="name-input code-input" maxlength="7" autocapitalize="characters" spellcheck="false" placeholder="code" aria-label="Ton code personnel" value="${esc(save.code || '')}">
           <button class="btn btn-main">${icon('send')}Envoyer</button>
         </div><p class="input-help"></p>`;

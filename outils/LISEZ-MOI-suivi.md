@@ -24,7 +24,7 @@ Ligne **verte** : tout est bon. Ligne **rouge** : code personnel inconnu ou rés
 ## 2. Créer les codes personnels
 
 1. Ouvrez le tableau (lien 2), onglet **Élèves**.
-2. Collez vos élèves : **numéro du groupe** en colonne A (seulement le chiffre : `1`, `2`, `3`…), **nom** en colonne B. Laissez la colonne C vide.
+2. Collez vos élèves : **numéro du groupe** en colonne A (seulement le chiffre, de `1` à `7`), **nom** en colonne B. Laissez la colonne C vide.
 3. Revenez au script, choisissez la fonction **genererCodes**, puis **Exécuter**. Chaque élève reçoit un code de 4 caractères (par exemple `K7P3`).
 4. Imprimez l'onglet **Élèves**, découpez, et donnez à chaque élève **son** code. Il le garde dans son cahier.
 
@@ -39,7 +39,7 @@ Ou faites-le vous-même : dans `index.html`, cherchez la ligne `teacherForm: '',
 ## 4. En classe
 
 - Les élèves ouvrent RelatiX avec le lien **GitHub Pages** : https://wzmosleh.github.io/Alamine/ (le lien claude.ai bloque l'envoi vers Google).
-- Sur l'accueil, chacun choisit son **groupe** (1, 2, 3…) et écrit son **code personnel**. Une ligne « Inscription » arrive dans votre tableau, avec son nom.
+- Sur l'accueil, chacun choisit son **groupe** (de 1 à 7) et écrit son **code personnel**. Une ligne « Inscription » arrive dans votre tableau, avec son nom.
 - À la fin de chaque entraînement, défi ou course, le résultat est envoyé automatiquement. L'élève voit « Ton résultat est envoyé à ton professeur ».
 
 ## Conseils
