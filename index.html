@@ -392,6 +392,20 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .score-item { background: var(--card); border-radius: 6px; padding: 8px 12px; text-align: center; border: 2px solid var(--ink); }
 .score-item .label { font: .95rem var(--f-hand); color: var(--muted); }
 .score-item .value { font-size: 1.4rem; font-weight: 600; }
+.timer-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 1rem; }
+.timer-row .bar { flex: 1; }
+.timer-row b { min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.choices.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.result { scroll-margin-top: 90px; }
+.id-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 8px 12px; border: 2px dashed var(--border); border-radius: 8px; }
+.id-summary span { flex: 1; min-width: 0; }
+.mono { font-family: "Courier New", monospace; letter-spacing: .1em; }
+.btn-small { min-height: 40px; padding: 6px 12px; font-size: .9rem; box-shadow: 2px 2px 0 var(--ink); }
+.review { margin-top: 18px; text-align: left; border: 2px solid var(--red); border-radius: 6px; background: var(--card); }
+.review summary { cursor: pointer; padding: 12px 16px; font: 700 1.2rem var(--f-hand); color: var(--red); display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.review-item { border-top: 1px dashed var(--border); padding: 10px 16px; }
+.review-q { font-weight: 600; }
+.review-x { color: var(--muted); font-size: .95rem; }
 .hearts { color: var(--red); display: flex; justify-content: center; gap: 4px; }
 .hearts .lost { color: var(--muted); opacity: .4; }
 .timer-bar > span { transition: width .1s linear; }
@@ -412,9 +426,9 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 
 /* ---------- Trésors ---------- */
 .level-card { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
-.ring { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(#ffb02e var(--p, 0%), var(--card2) 0); position: relative; border: 2px solid var(--ink); }
+.ring { width: 124px; height: 124px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(#ffb02e var(--p, 0%), var(--card2) 0); position: relative; border: 2px solid var(--ink); }
 .ring::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); }
-.ring div { position: relative; z-index: 1; line-height: 1.1; }
+.ring div { position: relative; z-index: 1; line-height: 1.1; font-size: .8rem; }
 .ring .n { font: 700 2.4rem var(--f-hand); }
 .level-card h3 { font: 700 1.6rem var(--f-hand); }
 @media (max-width: 480px) { .level-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
@@ -436,7 +450,7 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .badge .lock { position: absolute; top: 8px; right: 12px; color: var(--muted); }
 
 /* ---------- Messages et petites animations ---------- */
-#messages { pointer-events: none; position: fixed; right: 16px; top: calc(76px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
+#messages { pointer-events: none; position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; z-index: 100; max-width: calc(100vw - 32px); }
 .message { background: var(--fluo-y); color: var(--on-fluo); border-radius: 2px 2px 14px 2px; padding: 12px 16px; box-shadow: 0 12px 16px -10px rgba(0, 0, 0, .5); display: flex; align-items: center; gap: 12px; animation: slideUp .4s ease; max-width: 360px; transform: rotate(-1deg); }
 .message .ico-circle { background: var(--card) !important; color: #1f2f6b; border-color: #1f2f6b; }
 @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } }
@@ -520,7 +534,8 @@ svg.nl { width: 100%; min-width: 540px; height: auto; display: block; }
 .choice.good { animation: pop .4s ease; }
 
 /* Éléments de la droite graduée */
-.parts-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.parts-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+.parts-buttons .btn { padding: 8px 10px; font-size: .95rem; min-height: 48px; }
 .parts-buttons .btn.on { background: var(--fluo-y); color: var(--on-fluo); }
 svg .glow { animation: glow 1s ease-in-out infinite; }
 @keyframes glow { 50% { opacity: .3; } }
@@ -555,11 +570,13 @@ svg .glow { animation: glow 1s ease-in-out infinite; }
   .brand { gap: 6px; }
   .brand .name { font-size: 1.15rem; padding: 3px 10px 2px; }
   .brand .logo { width: 32px; height: 32px; font-size: 1.2rem; }
-  #messages { left: 16px; right: 16px; top: calc(108px + env(safe-area-inset-top, 0px)); }
+  #messages { left: 16px; right: 16px; bottom: auto; top: calc(108px + env(safe-area-inset-top, 0px)); }
   .message { max-width: none; padding: 8px 12px; gap: 10px; }
   .message .ico-circle { width: 36px; height: 36px; }
   .message .ico-circle .ico { width: 20px; height: 20px; }
   .message small { display: none; }
+  .message { padding: 4px 10px; font-size: .85rem; }
+  .message .ico-circle { width: 28px; height: 28px; }
 }
 
 /* ================= Téléphones et tablettes ================= */
@@ -601,6 +618,19 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
   }
   .tab::before { top: 2px; height: 3px; }
   .tab.active { transform: translateY(-2px); box-shadow: 2px 2px 0 var(--ink); }
+  /* pendant le jeu, l'onglet du bas indique déjà où l'on est : pas de grand titre */
+  #view-practice .page-title, #view-challenge .page-title, #view-race .page-title { display: none; }
+  .guide-row { gap: 10px; margin-bottom: 8px; }
+  .guide-row .guide { width: 44px; height: 44px; }
+  .bubble { font-size: 1.02rem; padding: 4px 10px; }
+  .q-top { flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; }
+  .tag { font-size: .78rem; padding: 2px 8px; white-space: nowrap; }
+  .question { margin: 10px 0 12px; }
+  .scoreboard { margin-bottom: 8px; }
+  .score-item .label { font-size: .85rem; }
+  .card { margin-bottom: 12px; }
+  .race-q .choice { min-height: 64px; }
+  .parts-buttons .btn { font-size: .8rem; padding: 6px 4px; }
   /* au-dessus de la barre des onglets */
   #practiceNext:not(.hidden), #challengeNext:not(.hidden) { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
   .tab span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -734,6 +764,7 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
         <h1>Bienvenue dans RelatiX !</h1>
         <div class="bubble" id="homeBubble">Salut ! Moi, c'est <b>Signo</b>. Je connais tous les secrets des nombres <span class="pos">+</span> et <span class="neg">−</span>. Viens jouer avec moi !</div>
         <p class="muted">Traverse les 5 mondes et gagne <b>3 étoiles</b> dans chacun.</p>
+        <div class="id-summary hidden" id="idSummary"></div>
         <form class="name-form" id="nameForm">
           <label for="nameInput">Écris ton prénom sur l'étiquette de ton cahier :</label>
           <div class="answer-row">
@@ -817,7 +848,8 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
       </div>
       <div class="card">
         <div class="guide-row"><div class="guide"><div class="mascot" id="challengeMascot"></div></div><div class="bubble" id="challengeBubble"></div></div>
-        <div class="bar timer-bar hidden" id="cTimerBar" style="margin-bottom:10px"><span id="cTimer"></span></div>
+        <div class="timer-row hidden" id="cTimerRow"><svg class="ico"><use href="#i-timer"/></svg><b id="cTimeLeft">25</b>&nbsp;s
+          <div class="bar timer-bar" id="cTimerBar"><span id="cTimer"></span></div></div>
         <div id="challengeQ"></div>
         <div id="challengeResult" aria-live="polite"></div>
         <div class="btn-row"><button class="btn btn-main hidden" id="challengeNext">Continuer<svg class="ico"><use href="#i-arrow-right"/></svg></button></div>
@@ -840,7 +872,7 @@ button, input[type="range"] { touch-action: manipulation; }   /* pas de délai d
       <div class="race-top">
         <div><div class="label"><svg class="ico"><use href="#i-timer"/></svg>Temps</div><div class="value" id="rTime">60</div></div>
         <div><div class="label"><svg class="ico"><use href="#i-star"/></svg>Points</div><div class="value" id="rScore">0</div></div>
-        <div><div class="label"><svg class="ico"><use href="#i-flame"/></svg>De suite</div><div class="value streak" id="rStreak">0</div></div>
+        <div><div class="label"><svg class="ico"><use href="#i-flame"/></svg>Série</div><div class="value streak" id="rStreak">0</div></div>
       </div>
       <div class="bar timer-bar" style="margin:10px 0"><span id="rBar" style="width:100%"></span></div>
       <div class="race-q" id="raceQ"></div>
@@ -1126,7 +1158,9 @@ function message(ico, title, text) {
   $('#messages').append(m);
   sound('win');
   // au plus 2 messages à l'écran, pour ne pas cacher la question
-  while ($('#messages').children.length > 2) $('#messages').firstElementChild.remove();
+  // au plus 2 messages (1 seul sur téléphone), pour ne pas cacher le jeu
+  const maxMsg = matchMedia('(max-width: 640px)').matches ? 1 : 2;
+  while ($('#messages').children.length > maxMsg) $('#messages').firstElementChild.remove();
   setTimeout(() => m.remove(), 3200);
 }
 function showStars(n) {
@@ -1803,7 +1837,7 @@ function showQuestion(zone, q, done, opts = {}) {
   if (q.type === 'choice') {
     text.innerHTML = q.text;
     const grid = document.createElement('div');
-    grid.className = q.small ? 'choices wide' : 'choices';
+    grid.className = q.small ? 'choices wide' : 'choices n' + q.choices.length;
     const buttons = q.choices.map(c => {
       const b = document.createElement('button');
       b.className = 'choice';
@@ -1901,6 +1935,12 @@ function resultHTML(good, q, extra = '') {
   </div>`;
 }
 
+// Fait défiler doucement jusqu'à la correction, sans la faire passer sous l'en-tête
+function showResult(el) {
+  if (!el) return;
+  setTimeout(() => el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }), 120);
+}
+
 /* ---------- Navigation ---------- */
 function go(page) {
   stopEverything();
@@ -1956,7 +1996,18 @@ function showHome() {
   $('#classInput').value = groupOf(save.classe);
   if (document.activeElement !== $('#codeInput')) $('#codeInput').value = save.code || '';
   $('#codeBlock').classList.toggle('hidden', !formConfig());
+  // déjà enregistré : une ligne courte + « Modifier », au lieu de tout le formulaire
+  const ready = !!save.name && (!formConfig() || (codeIsValid(save.code) && !!groupOf(save.classe)));
+  const folded = ready && !editingId;
+  $('#nameForm').classList.toggle('hidden', folded);
+  $('#idSummary').classList.toggle('hidden', !folded);
+  if (folded) {
+    $('#idSummary').innerHTML = `${icon('notebook-pen')}<span>Cahier de <b>${esc(save.name)}</b>${formConfig() ? ` · Groupe ${groupOf(save.classe)} · code <b class="mono">${esc(save.code)}</b>` : ''}</span>
+      <button class="btn btn-small" id="idEdit" type="button">${icon('pencil')}Modifier</button>`;
+    $('#idEdit').onclick = () => { editingId = true; showHome(); $('#nameInput').focus(); };
+  }
 }
+let editingId = false;
 
 /* ---------- 1. J'apprends ---------- */
 let stepIndex = 0;
@@ -2476,10 +2527,10 @@ const PRACTICE = [
   ['problem',  {}, 3]
 ];
 const LEVEL_TAGS = { 1: ['Facile', 'easy'], 2: ['Moyen', 'medium'], 3: ['Difficile', 'hard'] };
-const practice = { i: 0, score: 0, helped: false, helps: 0, q: null, streak: 0 };
+const practice = { i: 0, score: 0, helped: false, helps: 0, q: null, streak: 0, missed: [] };
 
 function startPractice() {
-  Object.assign(practice, { i: 0, score: 0, helped: false, helps: 0, q: null, streak: 0 });
+  Object.assign(practice, { i: 0, score: 0, helped: false, helps: 0, q: null, streak: 0, missed: [] });
   $('#practicePlay').classList.remove('hidden');
   $('#practiceEnd').classList.add('hidden');
   nextPractice();
@@ -2518,6 +2569,8 @@ function nextPractice() {
       checkBadges();
     }
     $('#practiceResult').innerHTML = resultHTML(good, q);
+    if (!good) practice.missed.push(q);
+    showResult($('#practiceResult .result'));
     playWork($('#practiceResult .explain'));
     $('#practiceHint').classList.add('hidden');
     $('#practiceNext').classList.remove('hidden');
@@ -2574,6 +2627,18 @@ function endPractice() {
       <button class="btn" data-go="learn">${icon('book-open')}Relire la leçon</button>
     </div>`;
   $('#practiceAgain').onclick = startPractice;
+  // Revoir mes erreurs : la question, la bonne réponse et l'explication
+  if (practice.missed.length) {
+    const box = document.createElement('details');
+    box.className = 'review';
+    box.innerHTML = `<summary>${icon('book-open')}Revoir mes erreurs (${practice.missed.length})</summary>` +
+      practice.missed.map((m, i) => {
+        const good = Array.isArray(m.answer) ? m.answer.join(` ${m.sep === '<' ? '&lt;' : '&gt;'} `) : typeof m.answer === 'number' ? S(m.answer) : m.answer;
+        return `<div class="review-item"><p class="review-q"><b>${i + 1}.</b> ${m.text.replace('__', '…')}</p>
+          <p>Bonne réponse : <b>${good}</b></p><div class="review-x">${m.explain}</div></div>`;
+      }).join('');
+    $('#practiceEnd .btn-row').after(box);
+  }
   reportResult($('#practiceEnd'), 'Entraînement', `${sc} sur ${n}`, `${plural(sc, 'bonne réponse', 'bonnes réponses')} sur ${n}, aide utilisée ${practice.helps} fois`);
   if (sc >= n * .75) confetti();
   practice.q = null;
@@ -2614,7 +2679,7 @@ $('#challengeStart').onclick = () => {
   Object.assign(challenge, { i: 0, hearts: SETTINGS.hearts, score: 0, right: 0, withTimer: $('#challengeTimer').checked });
   challenge.list = shuffle(CHALLENGE).slice(0, SETTINGS.challengeLength).map(make => make());
   save.challengesPlayed++; store();
-  $('#cTimerBar').classList.toggle('hidden', !challenge.withTimer);
+  $('#cTimerRow').classList.toggle('hidden', !challenge.withTimer);
   challengeScreen('play');
   nextChallenge();
 };
@@ -2637,6 +2702,7 @@ function nextChallenge() {
       challenge.left -= .1;
       $('#cTimer').style.width = Math.max(0, challenge.left / SETTINGS.secondsPerQuestion * 100) + '%';
       $('#cTimerBar').classList.toggle('low', challenge.left < 6);
+      $('#cTimeLeft').textContent = Math.max(0, Math.ceil(challenge.left));
       if (challenge.left <= 0) {       // temps fini : on compte une erreur
         clearInterval(challenge.timer);
         challenge.current.lock();
@@ -2667,6 +2733,7 @@ function answerChallenge(good, q, timeUp = false) {
   refreshScore();
   $('#challengeResult').innerHTML = resultHTML(good, q, extra);
   playWork($('#challengeResult .explain'));
+  showResult($('#challengeResult .result'));
   const last = challenge.i === SETTINGS.challengeLength - 1 || challenge.hearts <= 0;
   $('#challengeNext').innerHTML = last ? `Voir mon résultat${icon('arrow-right')}` : `Continuer${icon('arrow-right')}`;
   $('#challengeNext').classList.remove('hidden');
@@ -2871,6 +2938,7 @@ $('#nameForm').addEventListener('submit', e => {
   announceJoin();
   refreshHeader();
   $('#nameInput').blur();
+  if (save.name && (!formConfig() || (save.code && groupOf(save.classe)))) editingId = false;
   showHome();
   if (save.name) { sound('good'); guide('home', 'cheer', `Enchanté <b>${esc(save.name)}</b> ! C'est maintenant ton cahier. On commence par le <b>monde 1</b> ?`); }
 });
