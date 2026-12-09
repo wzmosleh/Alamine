@@ -35,3 +35,7 @@ Polices : Lexend (conçue pour faciliter la lecture) et Kalam (écriture à la m
 ## Suivi des élèves par le professeur
 
 RelatiX peut envoyer la classe, le code personnel et les résultats de chaque élève dans un tableau Google Sheets du professeur, avec un code de vérification contre les faux scores. Mode d'emploi : `outils/LISEZ-MOI-suivi.md` (script prêt à l'emploi : `outils/creer-formulaire-relatix.gs`).
+
+## Algonote
+
+Le dossier `algonote/` contient un autre outil, Algonote : un cahier où l'on écrit des algorithmes en pseudo-code et où on les exécute ligne par ligne. Il s'ouvre avec `algonote/index.html`. Mode d'emploi : `algonote/README.md`.
