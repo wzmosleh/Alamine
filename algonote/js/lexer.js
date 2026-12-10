@@ -65,7 +65,7 @@
   const SYMBOLS = [
     ['<-', 'assign'], ['←', 'assign'], [':=', 'assign'],
     ['<=', '<='], ['≤', '<='], ['>=', '>='], ['≥', '>='],
-    ['<>', '<>'], ['!=', '<>'], ['≠', '<>'], ['==', '='],
+    ['<>', '<>'], ['!=', '<>'], ['≠', '<>'], ['==', '='], ['=<', '<='], ['=>', '>='],
     ['..', '..'],
     ['=', '='], ['<', '<'], ['>', '>'],
     ['+', '+'], ['-', '-'], ['−', '-'], ['*', '*'], ['×', '*'], ['/', '/'], ['÷', '/'],
@@ -77,6 +77,16 @@
   const APOSTROPHES = "'’`";
   const WORD_START = /[\p{L}_]/u;
   const WORD_CHAR = /[\p{L}\p{N}_]/u;
+
+  /** Propose la ligne avec le texte entre guillemets : Écrire(C'est fini) -> Écrire("C'est fini") */
+  function quoteSuggestion(lineText) {
+    const t = lineText.trim();
+    const open = t.indexOf('(');
+    const close = t.lastIndexOf(')');
+    const inside = t.slice(open + 1, close > open ? close : undefined).replace(/["“”«»]/g, '').trim();
+    if (open < 0) return 'Écrire("' + t.replace(/["“”«»]/g, '').trim() + '")';
+    return t.slice(0, open).trim() + '("' + inside + '")';
+  }
 
   function keywordOf(word) {
     const k = normalize(word).replace(/_/g, '');
@@ -165,9 +175,23 @@
         let text = '';
         while (i < src.length && src[i] !== close && src[i] !== '\n') { text += src[i]; i++; }
         if (src[i] !== close) {
-          throw new AlgoError(`Texte non fermé : il manque le guillemet ${close} à la fin.`, line, {
+          const lineText = src.slice(lineStart, src.indexOf('\n', lineStart) === -1 ? src.length : src.indexOf('\n', lineStart));
+          const prevChar = src[start - 1] || '';
+          // C'est fini : une apostrophe au milieu d'un texte sans guillemets
+          if (c === "'" && WORD_CHAR.test(prevChar)) {
+            throw new AlgoError('Ce texte n\'est pas entre guillemets.', line, {
+              col: col(start), hint: 'Écrivez : ' + quoteSuggestion(lineText)
+            });
+          }
+          // Écrire(Bonjour") : il ne reste rien à droite du guillemet, c'est celui du début qui manque
+          if (!/[\p{L}\p{N}]/u.test(text)) {
+            throw new AlgoError(`Il manque le guillemet ${c} au début du texte.`, line, {
+              col: col(start), hint: 'Un texte commence et finit par un guillemet. Écrivez : ' + quoteSuggestion(lineText)
+            });
+          }
+          throw new AlgoError(`Il manque le guillemet ${close} à la fin du texte.`, line, {
             col: col(start),
-            hint: `Un texte s'écrit entre guillemets sur une seule ligne, par exemple : Écrire(${c}Bonjour${close})`
+            hint: `Un texte commence et finit par un guillemet, sur la même ligne. Exemple : Écrire(${c}Bonjour${close})`
           });
         }
         i++;
@@ -199,6 +223,14 @@
         continue;
       }
 
+      const lineEnd = src.indexOf('\n', lineStart);
+      const lineText = src.slice(lineStart, lineEnd === -1 ? src.length : lineEnd);
+      // Écrire(Ton nom ?) : un texte sans guillemets qui contient de la ponctuation
+      if (/^\s*(ecrire|afficher)\s*\(/i.test(normalize(lineText)) && !/["“«']/.test(lineText)) {
+        throw new AlgoError('Le texte à afficher doit être écrit entre guillemets " ".', line, {
+          col: col(i), hint: 'Écrivez : ' + quoteSuggestion(lineText)
+        });
+      }
       throw new AlgoError(`Caractère inattendu « ${c} ».`, line, {
         col: col(i),
         hint: 'Supprimez ce caractère, ou mettez-le entre guillemets s\'il fait partie d\'un texte.'

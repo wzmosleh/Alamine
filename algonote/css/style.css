@@ -382,6 +382,58 @@ kbd { border: 1px solid var(--bord-fort); border-bottom-width: 2px; border-radiu
   z-index: 50;
 }
 
+
+/* Mémoire : des cases numérotées, comme une rangée de casiers */
+.mem-barre {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+  padding: 6px 12px; background: var(--fenetre); border-bottom: 1px solid var(--bord);
+}
+.mem-barre label { display: flex; align-items: center; gap: 6px; color: var(--gris); }
+.mem-barre select { min-height: 28px; padding: 2px 6px; }
+.mem-legende { display: flex; align-items: center; gap: 6px; color: var(--gris); font-size: 13px; }
+.pastille { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--bord-fort); border-radius: 2px; margin-left: 6px; }
+.pastille.ecrit { background: var(--surligneur); }
+.pastille.lu { background: #cfe4f7; }
+.mem-aide { margin: 8px 12px 4px; color: var(--gris); font-size: 13px; line-height: 1.45; }
+.memoire { padding: 4px 12px 14px; }
+.mem-var { padding: 8px 0 10px; border-bottom: 1px dashed var(--bord); }
+.mem-var.const .mem-nom::after { content: " (lecture seule)"; font-weight: 400; color: var(--gris); font-family: var(--police); font-size: 12px; }
+.mem-tete { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 6px; }
+.mem-nom { font-family: var(--mono); font-size: var(--taille-code); }
+.mem-type { color: var(--gris); font-size: 13px; }
+.mem-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 3px 0; }
+.mem-etiquette { font-family: var(--mono); min-width: 48px; color: var(--encre); }
+.mem-octets { display: inline-flex; flex-wrap: wrap; border-left: 1px solid var(--bord-fort); }
+.mem-case {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-width: 38px;
+  border: 1px solid var(--bord-fort); border-left: 0;
+  background: #fff;
+  font-family: var(--mono);
+}
+.mem-contenu { padding: 3px 5px 1px; font-size: 14px; font-weight: 700; color: var(--encre); }
+.mem-lettre { font-size: 11px; color: #7a4e14; min-height: 13px; line-height: 13px; }
+.mem-adresse { width: 100%; text-align: center; font-size: 10.5px; color: var(--gris); background: var(--barre); border-top: 1px solid var(--bord); padding: 0 3px; }
+.mem-case.vide .mem-contenu { color: #b5b0a6; font-weight: 400; }
+.mem-octets.ecrit .mem-case { background: var(--surligneur); }
+.mem-octets.lu .mem-case { background: #cfe4f7; }
+.mem-valeur { font-family: var(--mono); color: var(--encre); }
+.mem-valeur::before { content: "= "; color: var(--gris); }
+.mem-valeur.vide { color: #a9a39a; font-family: var(--police); font-size: 13px; }
+.mem-valeur.vide::before { content: ""; }
+.mem-note { margin: 4px 0 0; color: var(--gris); font-size: 12px; }
+
+/* Espace professeur */
+.prof { width: min(420px, 92vw); }
+.prof input {
+  width: 100%; font-size: 16px; padding: 7px 10px;
+  border: 1px solid rgba(0, 0, 0, .1); border-bottom: 2px solid var(--bleu); border-radius: 4px;
+}
+.prof input:focus { outline: none; }
+.prof-msg { color: var(--rouge); min-height: 1.2em; margin: 8px 0; }
+.prof-boutons { display: flex; justify-content: flex-end; gap: 8px; }
+
 /* Téléphone */
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; padding: 8px; }

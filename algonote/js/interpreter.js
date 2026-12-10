@@ -44,6 +44,7 @@
   function parseInput(raw, type) {
     const text = String(raw);
     const t = text.trim();
+    if (t === '' && type !== 'chaine') return { ok: false, message: 'Rien n\'a été tapé.' };
     switch (type) {
       case 'entier':
         if (/^[+-]?\d+$/.test(t)) return { ok: true, value: parseInt(t, 10) };
@@ -80,6 +81,8 @@
       this.steps = 0;
       this.env = new Map();
       this.changed = new Set();        // variables modifiées par la dernière instruction
+      this.reads = new Set();          // cases lues par la dernière instruction : « a » ou « t[3] »
+      this.writes = new Set();         // cases écrites par la dernière instruction
       this.currentLine = null;
 
       for (const c of program.consts) {
@@ -135,8 +138,10 @@
       }
       this.currentLine = line;
       yield { type: 'step', line };
-      // Après la pause : « changed » décrit l'instruction qui va s'exécuter.
+      // Après la pause : on repart à zéro pour l'instruction qui va s'exécuter.
       this.changed.clear();
+      this.reads.clear();
+      this.writes.clear();
     }
 
     *execBlock(stmts) {
@@ -310,7 +315,13 @@
       throw this.err(`« ${label} » est de type ${T} : impossible d'y ranger ${show(value)} (${kindOf(value)}).`, line, hint);
     }
 
+    /** Cases lues et écrites par la dernière instruction (pour la vue Mémoire). */
+    getAccess() {
+      return { reads: new Set(this.reads), writes: new Set(this.writes) };
+    }
+
     store(entry, index, value) {
+      this.writes.add(entry.array ? `${normalize(entry.name)}[${index}]` : normalize(entry.name));
       if (entry.array) entry.value[index - entry.array.lo] = value;
       else { entry.value = value; entry.init = true; }
       this.changed.add(normalize(entry.name));
@@ -345,6 +356,7 @@
         case 'Num': case 'Str': case 'Bool': return e.value;
         case 'Var': {
           const entry = this.env.get(normalize(e.name));
+          this.reads.add(normalize(e.name));
           if (!entry.init) {
             throw this.err(`La variable « ${entry.name} » est utilisée avant d'avoir reçu une valeur.`, e.line,
               `Donnez-lui d'abord une valeur (${entry.name} ← …) ou lisez-la (Lire(${entry.name})).`);
@@ -354,6 +366,7 @@
         case 'Index': {
           const entry = this.env.get(normalize(e.name));
           const idx = this.checkIndex(entry, this.eval(e.index), e.line);
+          this.reads.add(`${normalize(e.name)}[${idx}]`);
           const v = entry.value[idx - entry.array.lo];
           if (v === undefined) {
             throw this.err(`La case ${entry.name}[${idx}] est utilisée avant d'avoir reçu une valeur.`, e.line,

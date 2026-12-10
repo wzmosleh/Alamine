@@ -118,7 +118,7 @@ test('instruction mal écrite', () => {
 });
 test('type inconnu', () => fails('Algorithme T\nVariables\n x : Entire\nDébut\nFin', /Type inconnu/));
 test('2x au lieu de 2 * x', () => fails(wrap(' x : Entier', ' x ← 2x'), /n'est pas compris/));
-test('texte non fermé', () => fails(wrap(' x : Chaîne', ' x ← "abc'), /Texte non fermé/));
+test('texte non fermé', () => fails(wrap(' x : Chaîne', ' x ← "abc'), /guillemet " à la fin/));
 test('double comparaison', () => fails(wrap(' x : Entier', ' x ← 2\n Si 1 < x < 5 Alors\n FinSi'), /double comparaison/));
 test('constante modifiée', () => fails('Algorithme T\nConstantes\n PI = 3.14\nDébut\n PI ← 3\nFin', /constante/));
 test('= utilisé pour affecter : avertissement seulement', () => {
@@ -127,6 +127,25 @@ test('= utilisé pour affecter : avertissement seulement', () => {
   eq(runAll(program).output, ['3']);
 });
 test('mot réservé comme nom de variable', () => fails('Algorithme T\nVariables\n si : Entier\nDébut\nFin', /mot réservé/));
+
+
+console.log('Fautes d\'élève');
+const hintOf = (src) => { try { run(src); } catch (e) { return e.message + ' | ' + (e.hint || ''); } return 'aucune erreur'; };
+const must = (src, re) => { const m = hintOf(src); if (!re.test(m)) throw new Error(m); };
+test('texte sans guillemets', () => must(wrap(' n : Entier', ' Écrire(Bonjour tout le monde)'), /entre guillemets.*Écrire\("Bonjour tout le monde"\)/));
+test('texte sans guillemets avec une variable', () => must(wrap(' n : Entier', ' n ← 1\n Écrire(La valeur est, n)'), /Écrire\("La valeur est", n\)/));
+test('un seul mot sans guillemets', () => must(wrap(' n : Entier', ' Écrire(Bonjour)'), /Écrire\("Bonjour"\)/));
+test('guillemet du début oublié', () => must(wrap(' n : Entier', ' Écrire(Bonjour")'), /au début du texte/));
+test('apostrophe sans guillemets', () => must(wrap(' n : Entier', " Écrire(C'est fini)"), /Écrire\("C'est fini"\)/));
+test('virgule oubliée dans Écrire', () => must(wrap(' n : Entier', ' n ← 1\n Écrire("n vaut" n)'), /manque une virgule/));
+test('mot-clé mal écrit', () => { must(wrap(' n : Entier', ' n ← 1\n Si n > 0 Alors\n  n ← 2\n FinSii'), /FinSi/); must(wrap(' n : Entier', ' Ecrir "x"'), /Écrire/); });
+test('affectation à l\'envers', () => must(wrap(' a : Entier', ' 5 ← a'), /envers/));
+test('virgule décimale', () => must(wrap(' a : Réel', ' a ← 2,5'), /2\.5/));
+test('espace dans un nom', () => must(wrap(' ma note : Réel', ' ma note ← 1'), /espace.*ma_note/));
+test('tiret dans un nom', () => must(wrap(' ma-note : Réel', ' x ← 1'), /tiret/));
+test('parenthèse en trop', () => must(wrap(' a : Entier', ' a ← (2 + 3))'), /en trop/));
+test('Répéter fermé par TantQue', () => must(wrap(' a : Entier', ' a ← 0\n Répéter\n  a ← a + 1\n TantQue a < 3'), /Jusqu'à/));
+test('=< et => acceptés', () => eq(run(wrap(' a : Entier', ' a ← 5\n Écrire(a =< 5, a => 6)')), ['Vrai Faux']));
 
 console.log('Erreurs pédagogiques (exécution)');
 test('variable utilisée sans valeur', () => fails(wrap(' a, b : Entier', ' a ← b + 1'), /avant d'avoir reçu une valeur/, { line: 5 }));

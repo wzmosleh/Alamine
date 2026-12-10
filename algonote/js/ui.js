@@ -17,10 +17,14 @@
     fileInput: $('file-input'), help: $('help'), helpFunctions: $('help-functions'),
     varsBody: $('vars-body'), varsEmpty: $('vars-empty'), trace: $('trace'), traceEmpty: $('trace-empty'),
     console: $('console'), clear: $('btn-clear'),
+    memoire: $('memoire'), memEmpty: $('mem-empty'), memMode: $('mem-mode'),
+    btnProf: $('btn-prof'), prof: $('prof'), profForm: $('prof-form'), profCode: $('prof-code'),
+    profMsg: $('prof-msg'), profCancel: $('prof-annuler'),
     inputForm: $('input-form'), inputLabel: $('input-label'), inputField: $('input-field')
   };
 
-  const STORAGE = { code: 'algonote.code', zoom: 'algonote.zoom', speed: 'algonote.speed' };
+  const STORAGE = { code: 'algonote.code', zoom: 'algonote.zoom', speed: 'algonote.speed', mem: 'algonote.memoire' };
+  const CONFIG = Object.assign({ exemples: 'ouverts', codeProfesseur: '' }, window.ALGONOTE_CONFIG || {});
   const MAX_TRACE_ROWS = 2000;
   const INDENT = '    ';
 
@@ -153,7 +157,9 @@
     }
   }
 
-  const OPENER_RE = /^(si|pour|tantque|tant que|tq|repeter|selon|sinon|sinonsi|debut|variables?|constantes?|var|const)\b/;
+  // Mots qui se replacent tout seuls quand on appuie sur Entrée
+  const REALIGN = new Set(['algorithme', 'variables', 'variable', 'constantes', 'debut', 'fin', 'finsi', 'fsi', 'sinon', 'sinonsi',
+    'finpour', 'fpour', 'fintantque', 'ftq', 'fintq', 'jusqu', 'jusque', "jusqu'a", 'jusqua', 'finselon']);
   const ONE_LINER_RE = /\b(fin\s*_?\s*(si|pour|tant\s*que|tantque|selon)|finsi|finpour|fintantque|finselon|jusqu)/;
 
   function onKeyDown(e) {
@@ -175,16 +181,22 @@
       return;
     }
     if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
-      const { selectionStart: s, value } = ta;
+      e.preventDefault();
+      const { selectionStart: s, selectionEnd: t, value } = ta;
       const lineStart = value.lastIndexOf('\n', s - 1) + 1;
       const current = value.slice(lineStart, s);
-      let indent = current.match(/^[ \t]*/)[0];
-      const n = AP.normalize(current.trim());
-      if ((OPENER_RE.test(n) || /\b(alors|faire)\s*$/.test(n)) && !ONE_LINER_RE.test(n) && !/^(sinon|sinonsi|sinon si).*\S.*\b(ecrire|lire|←|<-)/.test(n)) {
-        indent += INDENT;
+      // On demande à formatCode où placer la ligne en cours et la suivante.
+      const formatted = formatCode(value.slice(0, s) + '\nx').split('\n');
+      const nextIndent = formatted[formatted.length - 1].match(/^ */)[0];
+      const wanted = formatted[formatted.length - 2];
+      const word = AP.normalize(current.trim()).replace(/_/g, '').split(/[^a-z']+/)[0];
+      if (REALIGN.has(word) && wanted.trim() === current.trim() && wanted !== current) {
+        // « finsi » tapé trop à droite : on le remet sous son « si »
+        ta.setSelectionRange(lineStart, t);
+        insertText(wanted + '\n' + nextIndent);
+      } else {
+        insertText('\n' + nextIndent);
       }
-      e.preventDefault();
-      insertText('\n' + indent);
     }
   }
 
@@ -271,7 +283,15 @@
 
   // Variables et tableau de suivi
 
+  function renderMemory() {
+    if (!state.interp) { el.memoire.innerHTML = ''; el.memEmpty.hidden = false; return; }
+    const vars = state.interp.getVariables();
+    el.memEmpty.hidden = vars.length > 0;
+    AP.Memoire.afficher(el.memoire, vars, state.interp.getAccess(), el.memMode.value);
+  }
+
   function renderVars() {
+    renderMemory();
     if (!state.interp) return;
     const vars = state.interp.getVariables();
     el.varsEmpty.hidden = vars.length > 0;
@@ -400,6 +420,7 @@
     const program = compile();
     if (!program) {
       state.interp = null;
+      renderMemory();
       el.varsBody.innerHTML = '';
       el.varsEmpty.hidden = false;
       el.varsEmpty.textContent = 'Rien à afficher tant que l\'erreur est là.';
@@ -671,7 +692,42 @@ Fin`;
       const saved = localStorage.getItem(STORAGE.code);
       if (saved && saved.trim()) return saved;
     } catch (e) { /* rien */ }
-    return AP.EXAMPLES[1].code;
+    return CONFIG.exemples === 'professeur' ? TEMPLATE : AP.EXAMPLES[1].code;
+  }
+
+  // Exemples : cachés aux élèves si le professeur l'a choisi (js/config.js)
+  let examplesOpen = CONFIG.exemples !== 'professeur';
+
+  function applyExamplesLock() {
+    el.examples.hidden = !examplesOpen;
+    el.btnProf.hidden = CONFIG.exemples !== 'professeur';
+    el.btnProf.textContent = examplesOpen ? 'Fermer les exemples' : 'Professeur';
+  }
+
+  function openProf() {
+    if (examplesOpen) {           // le professeur referme les exemples
+      examplesOpen = false;
+      applyExamplesLock();
+      toast('Exemples fermés.');
+      return;
+    }
+    el.profCode.value = '';
+    el.profMsg.textContent = '';
+    el.prof.showModal();
+    el.profCode.focus();
+  }
+
+  function checkProf(e) {
+    e.preventDefault();
+    if (el.profCode.value === String(CONFIG.codeProfesseur)) {
+      examplesOpen = true;
+      el.prof.close();
+      applyExamplesLock();
+      toast('Exemples ouverts jusqu\'à la fermeture d\'Algonote.');
+    } else {
+      el.profMsg.textContent = 'Code incorrect.';
+      el.profCode.select();
+    }
   }
 
   function fillExamples() {
@@ -764,6 +820,13 @@ Fin`;
       renderEditor();
     });
     el.btnHelp.addEventListener('click', () => el.help.showModal());
+    el.btnProf.addEventListener('click', openProf);
+    el.profForm.addEventListener('submit', checkProf);
+    el.profCancel.addEventListener('click', () => el.prof.close());
+    el.memMode.addEventListener('change', () => {
+      try { localStorage.setItem(STORAGE.mem, el.memMode.value); } catch (e) { /* rien */ }
+      renderMemory();
+    });
 
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => {
@@ -781,7 +844,7 @@ Fin`;
       } else if (e.key === 'F10') {
         e.preventDefault();
         el.step.click();
-      } else if (e.key === 'Escape' && !el.help.open) {
+      } else if (e.key === 'Escape' && !el.help.open && !el.prof.open) {
         stop();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -792,9 +855,12 @@ Fin`;
 
   function init() {
     fillExamples();
+    applyExamplesLock();
     fillHelp();
     try {
       if (localStorage.getItem(STORAGE.zoom)) { document.body.classList.add('zoom'); el.btnZoom.textContent = 'A−'; }
+      const mm = localStorage.getItem(STORAGE.mem);
+      if (mm) el.memMode.value = mm;
       const sp = localStorage.getItem(STORAGE.speed);
       if (sp !== null) el.speed.value = sp;
     } catch (e) { /* rien */ }

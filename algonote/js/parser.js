@@ -105,11 +105,16 @@
   // Analyseur
 
   class Parser {
-    constructor(tokens) {
+    constructor(tokens, lines = []) {
       this.tokens = tokens;
+      this.lines = lines;
       this.pos = 0;
       this.warnings = [];
+      this.blocks = [];            // blocs ouverts (pour certains messages)
+      this.declared = new Set();   // noms déclarés, connus avant Début
     }
+
+    lineText(line) { return this.lines[line - 1] || ''; }
 
     peek(k = 0) { return this.tokens[Math.min(this.pos + k, this.tokens.length - 1)]; }
     next() { const t = this.peek(); if (t.type !== 'eof') this.pos++; return t; }
@@ -146,6 +151,14 @@
       const t = this.peek();
       if (t.type === 'nl') { this.next(); return; }
       if (t.type === 'eof' || (t.type === 'word' && CLOSERS.has(t.kw))) return;
+      const before = this.prev();
+      if (this.isOp(')')) {
+        throw this.error('Parenthèse « ) » en trop.', t, 'Comptez les parenthèses : chaque « ( » a une seule « ) ».');
+      }
+      if (this.isOp(',') && before.type === 'num' && this.peek(1).type === 'num') {
+        throw this.error(`Dans un algorithme, un nombre à virgule s'écrit avec un point : ${before.text}.${this.peek(1).text}`, t,
+          'La virgule sert à séparer les éléments, par exemple dans Écrire(a, b).');
+      }
       throw this.error(`Il y a quelque chose en trop sur cette ligne : ${describe(t)}.`, t,
         'Écrivez une seule instruction par ligne (ou séparez-les par « ; »). ' +
         'Vérifiez aussi qu\'il ne manque pas un opérateur (+, *, ET…) ou une virgule.');
@@ -228,6 +241,15 @@
       while (this.isOp(',')) { this.next(); names.push(this.expectIdent('nom de variable')); }
       if (!this.isOp(':')) {
         const t = this.peek();
+        const last = names[names.length - 1].value;
+        if (this.isIdent(t)) {
+          throw this.error(`Un nom de variable ne peut pas contenir d'espace (« ${last} ${t.value} »).`, t,
+            `Collez les mots ou reliez-les par « _ » : ${last}_${t.value}`);
+        }
+        if (this.isOp('-') && this.isIdent(this.peek(1))) {
+          throw this.error(`Un nom de variable ne peut pas contenir de tiret « - » (« ${last}-${this.peek(1).value} »).`, t,
+            `Le tiret veut dire « moins ». Utilisez « _ » à la place : ${last}_${this.peek(1).value}`);
+        }
         if (this.isOp('assign') || this.isOp('=')) {
           throw this.error('On ne donne pas de valeur dans la section Variables : on indique seulement le type.', t,
             `Écrivez « ${names[0].value} : Entier », puis donnez la valeur après « Début » : ${names[0].value} ← …`);
@@ -238,6 +260,7 @@
       this.next();
       const typeInfo = this.parseType();
       for (const n of names) {
+        this.declared.add(normalize(n.value));
         prog.vars.push({ name: n.value, type: typeInfo.type, array: typeInfo.array, line: n.line });
       }
     }
@@ -357,6 +380,10 @@
         }
       }
       if (this.isIdent(t)) return this.parseAssignment();
+      if ((t.type === 'num' || t.type === 'str') && this.isOp('assign', this.peek(1)) && this.isIdent(this.peek(2))) {
+        throw this.error('L\'affectation est écrite à l\'envers.', t,
+          `La variable se met à gauche de la flèche : ${this.peek(2).value} ← ${t.type === 'str' ? '"' + t.value + '"' : t.text}`);
+      }
       if (t.type === 'str') {
         throw this.error(`Le texte "${t.value}" est seul sur la ligne.`, t, `Pour l'afficher : Écrire("${t.value}")`);
       }
@@ -390,9 +417,26 @@
         this.next();
         this.warn(`Ligne ${op.line} : pour donner une valeur, utilisez « ← » (ou « <- ») ; « = » sert à comparer.`, op.line);
       } else {
-        const guess = this.isIdent(t) ? closest(t.value, ['Écrire', 'Lire', 'Si', 'Pour', 'TantQue', 'Répéter', 'Selon', 'Fin', 'Sinon', 'FinSi', 'FinPour', 'FinTantQue', "Jusqu'à"]) : null;
-        throw this.error(`Après « ${t.value} », il manque « ← » pour lui donner une valeur.`, op,
-          guess ? `Vouliez-vous écrire « ${guess} » ?` : `Exemple : ${t.value} ← 0`);
+        const known = this.declared.has(normalize(t.value));
+        const guess = known ? null : closest(t.value, ['Écrire', 'Lire', 'Si', 'Pour', 'TantQue', 'Répéter', 'Selon', 'Fin', 'Sinon', 'SinonSi', 'FinSi', 'FinPour', 'FinTantQue', 'FinSelon', "Jusqu'à", 'Alors', 'Faire']);
+        if (guess) {
+          throw this.error(`Mot inconnu « ${t.value} ». Vouliez-vous écrire « ${guess} » ?`, t,
+            'Vérifiez l\'orthographe du mot.');
+        }
+        if (this.isOp('-') && this.isOp('>', this.peek(1))) {
+          throw this.error('La flèche d\'affectation est dans le mauvais sens.', op,
+            `Elle pointe vers la variable : ${t.value} ← … (ou ${t.value} <- …)`);
+        }
+        if (this.isIdent(op) && (this.isOp('assign', this.peek(1)) || this.isOp('=', this.peek(1)))) {
+          throw this.error(`Un nom de variable ne peut pas contenir d'espace (« ${t.value} ${op.value} »).`, op,
+            `Utilisez le nom déclaré dans la section Variables, par exemple ${t.value}_${op.value}.`);
+        }
+        if (!known) {
+          throw this.error(`« ${t.value} » n'est ni une instruction connue ni une variable déclarée.`, t,
+            'Une instruction commence par : Écrire, Lire, Si, Pour, TantQue, Répéter, Selon, ou par une variable suivie de ←.');
+        }
+        throw this.error(`Après « ${t.value} », il manque la flèche « ← » pour lui donner une valeur.`, op,
+          `Exemple : ${t.value} ← 0`);
       }
       if (this.atLineEnd()) {
         throw this.error(`Il manque la valeur à donner à « ${target.name} » après « ← ».`, this.peek(), `Exemple : ${target.name} ← 0`);
@@ -413,9 +457,22 @@
         }
         if (!this.isOp(')')) {
           const t = this.peek();
-          throw this.error(`Il manque la parenthèse fermante « ) » de « ${start.value}( » (trouvé : ${describe(t)}).`, t,
-            t.type === 'str' || t.type === 'num' || this.isIdent(t)
-              ? 'Séparez les éléments par des virgules : Écrire("Somme = ", s)' : null);
+          const before = this.prev();
+          const isValue = t.type === 'str' || t.type === 'num' || t.type === 'word';
+          if (kind === 'write' && isValue && before.type === 'word') {
+            // Écrire(Bonjour tout le monde) : du texte sans guillemets
+            throw this.error('Le texte à afficher doit être écrit entre guillemets " ".', before,
+              'Écrivez : ' + this.quotedSuggestion(start));
+          }
+          if (kind === 'write' && isValue && (before.type === 'str' || before.type === 'num' || this.isOp(')', before))) {
+            throw this.error(`Il manque une virgule avant ${describe(t)}.`, t,
+              'Dans Écrire, les éléments sont séparés par des virgules : Écrire("Somme = ", s)');
+          }
+          if (kind === 'read' && isValue) {
+            throw this.error(`Il manque une virgule avant ${describe(t)}.`, t, 'Pour lire plusieurs variables : Lire(a, b)');
+          }
+          throw this.error(`Il manque la parenthèse fermante « ) » de « ${start.value}( ».`, t,
+            'Chaque « ( » doit avoir sa « ) » sur la même ligne.');
         }
         this.next();
       } else if (!this.atLineEnd()) {
@@ -423,6 +480,20 @@
         while (this.isOp(',')) { this.next(); items.push(parseItem()); }
       }
       return { start, items };
+    }
+
+    /** Écrire(Bonjour tout le monde) -> Écrire("Bonjour tout le monde") */
+    quotedSuggestion(start) {
+      const text = this.lineText(start.line);
+      const open = text.indexOf('(', start.col - 1);
+      const close = text.lastIndexOf(')');
+      const inside = text.slice(open + 1, close > open ? close : undefined).trim();
+      const parts = inside.split(',').map(p => p.trim()).filter(Boolean).map(p => {
+        if (/^".*"$/.test(p)) return p;
+        if (this.declared.has(normalize(p)) || /^[\d.\s+\-*\/()]+$/.test(p)) return p;
+        return '"' + p.replace(/"/g, '') + '"';
+      });
+      return `${start.value}(${parts.join(', ')})`;
     }
 
     parseWrite() {
@@ -510,17 +581,28 @@
     parseWhile() {
       const open = this.next();
       const cond = this.parseCondition('TantQue');
-      if (this.isKw('faire')) this.next();
+      const hasFaire = this.isKw('faire');
+      if (hasFaire) this.next();
       else if (this.isKw('alors')) throw this.error('Une boucle TantQue se termine par « Faire » (pas « Alors »).', this.peek());
+      this.blocks.push('tantque');
       const body = this.parseBlock();
-      if (!this.isKw('fintantque')) throw this.unexpectedCloser(this.peek(), open);
+      this.blocks.pop();
+      if (!this.isKw('fintantque')) {
+        if (!hasFaire && this.blocks[this.blocks.length - 1] === 'repeter') {
+          throw this.error('Une boucle « Répéter » se termine par « Jusqu\'à condition », pas par « TantQue ».', open,
+            'Attention, la condition s\'inverse : Répéter … TantQue a < 3 devient Répéter … Jusqu\'à a >= 3');
+        }
+        throw this.unexpectedCloser(this.peek(), open);
+      }
       const endLine = this.next().line;
       return { type: 'While', cond, body, line: open.line, endLine };
     }
 
     parseRepeat() {
       const open = this.next();
+      this.blocks.push('repeter');
       const body = this.parseBlock();
+      this.blocks.pop();
       if (!this.isKw('jusqua')) throw this.unexpectedCloser(this.peek(), open);
       const until = this.next();
       const cond = this.parseCondition("Jusqu'à");
@@ -837,6 +919,13 @@
         case 'Assign': visitTarget(s.target, 'affectation'); visitExpr(s.expr); break;
         case 'Write':
           for (const a of s.args) {
+            if (a.type === 'Var' && !symbols.has(normalize(a.name))) {
+              const guess = closest(a.name, names);
+              throw new AlgoError(`« ${a.name} » n'est pas une variable déclarée.`, a.line, {
+                hint: (guess ? `Vouliez-vous dire « ${guess} » ? ` : '') +
+                  `Si c'est un texte à afficher, mettez-le entre guillemets : Écrire("${a.name}")`
+              });
+            }
             if (a.type === 'Var' && symbols.get(normalize(a.name))?.array) { a.wholeArray = true; continue; }
             visitExpr(a);
           }
@@ -899,7 +988,7 @@
    */
   function parse(source) {
     const tokens = tokenize(source);
-    const parser = new Parser(tokens);
+    const parser = new Parser(tokens, String(source).replace(/\r\n?/g, '\n').split('\n'));
     const program = parser.parseProgram();
     check(program, parser.warnings);
     return { program, warnings: parser.warnings };

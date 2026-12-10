@@ -2,7 +2,17 @@
 
 Algonote est un cahier d'algorithmes. On y écrit un algorithme en pseudo-code français, comme sur papier, puis on le fait tourner pour voir ce qu'il fait, ligne par ligne.
 
-Il suffit d'ouvrir `index.html` dans un navigateur. Pas d'installation, pas besoin d'internet. Le dossier peut aussi être mis en ligne tel quel (GitHub Pages ou n'importe quel hébergement de pages).
+## Installer sur les PC d'une salle
+
+`Installer-Algonote-1.0.exe` installe Algonote comme un logiciel : raccourci sur le Bureau et dans le menu Démarrer, désinstallation par « Ajouter ou supprimer des programmes ». Internet n'est pas nécessaire, ni pour l'installation ni pour l'utilisation.
+
+Le raccourci ouvre Algonote dans sa propre fenêtre, sans barre d'adresse, grâce à Edge (présent sur Windows 10 et 11) ou à Chrome. S'il ne trouve aucun des deux, il ouvre le navigateur par défaut.
+
+Pendant l'installation, une page demande si les exemples doivent être cachés aux élèves, et quel est le code du professeur.
+
+Sans installation : dézipper `Algonote-portable.zip` et double-cliquer sur `index.html`.
+
+Pour fabriquer ces deux fichiers : `sh installateur/construire.sh` (il faut NSIS et zip).
 
 Idée et conception : R-MOSLEH.
 
@@ -14,7 +24,18 @@ Idée et conception : R-MOSLEH.
 - Quand l'algorithme fait `Lire(x)`, il attend qu'on tape la valeur sous l'écran. Si on tape `abc` pour un Entier, il redemande.
 - L'onglet **Tableau de suivi** reprend le tableau qu'on fait à la main : une ligne par instruction, avec la valeur de chaque variable.
 - En cas d'erreur, la ligne passe en rose et le message dit quoi corriger, par exemple : « Il manque « Alors » après la condition du « Si » ».
+- L'onglet **Mémoire** montre où chaque variable est rangée : des cases d'un octet, numérotées par leur adresse. Un Entier prend 4 cases, un Réel 8, un Caractère 1. Les cases d'un tableau se suivent. Après chaque instruction, les cases écrites passent en jaune, les cases lues en bleu. Les octets s'affichent en hexadécimal, en binaire ou en décimal.
 - A+ agrandit le texte pour le vidéoprojecteur. Partager copie un lien qui contient l'algorithme.
+
+## Les exemples et le professeur
+
+Pour qu'un élève ne recopie pas un exemple pendant un exercice, les exemples peuvent être cachés. Le bouton **Professeur** les ouvre avec un code, jusqu'à la fermeture d'Algonote. Le réglage se trouve dans `js/config.js` (l'installateur l'écrit pour vous) :
+
+```js
+window.ALGONOTE_CONFIG = { exemples: 'professeur', codeProfesseur: 'votre code' };
+```
+
+Avec `exemples: 'ouverts'`, tout le monde voit les exemples.
 
 Le travail reste enregistré dans le navigateur d'un jour à l'autre. Le bouton Enregistrer télécharge un fichier `.algo`.
 
@@ -56,7 +77,10 @@ Le bouton Mémo résume tout ça dans l'application.
 - `js/lexer.js` découpe le texte en mots.
 - `js/parser.js` construit l'arbre du programme et trouve les erreurs d'écriture.
 - `js/interpreter.js` exécute l'arbre. C'est un générateur JavaScript (`function*`), ce qui permet le pas à pas et l'attente sur `Lire()`.
+- `js/memoire.js` dessine la vue Mémoire.
+- `js/config.js` contient les réglages du professeur.
 - `js/ui.js` gère la page.
+- `installateur/` contient le script de l'installateur Windows (NSIS) et l'icône.
 - `js/examples.js` contient les exemples. On peut en ajouter facilement.
 
 Ce sont des scripts ordinaires, pas des modules `import`/`export` : avec des modules, la page ne s'ouvrirait plus par un simple double-clic.
