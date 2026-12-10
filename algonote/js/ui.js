@@ -17,14 +17,12 @@
     fileInput: $('file-input'), help: $('help'), helpFunctions: $('help-functions'),
     varsBody: $('vars-body'), varsEmpty: $('vars-empty'), trace: $('trace'), traceEmpty: $('trace-empty'),
     console: $('console'), clear: $('btn-clear'),
-    memoire: $('memoire'), memEmpty: $('mem-empty'), memMode: $('mem-mode'),
-    btnProf: $('btn-prof'), prof: $('prof'), profForm: $('prof-form'), profCode: $('prof-code'),
-    profMsg: $('prof-msg'), profCancel: $('prof-annuler'),
+    memoire: $('memoire'), memEmpty: $('mem-empty'), memBase: $('mem-base'), memBaseLabel: $('mem-base-label'),
+    memAide: $('mem-aide-octets'), memVues: document.querySelectorAll('.bascule-btn'),
     inputForm: $('input-form'), inputLabel: $('input-label'), inputField: $('input-field')
   };
 
-  const STORAGE = { code: 'algonote.code', zoom: 'algonote.zoom', speed: 'algonote.speed', mem: 'algonote.memoire' };
-  const CONFIG = Object.assign({ exemples: 'ouverts', codeProfesseur: '' }, window.ALGONOTE_CONFIG || {});
+  const STORAGE = { code: 'algonote.code', zoom: 'algonote.zoom', speed: 'algonote.speed', mem: 'algonote.memoire', base: 'algonote.octets' };
   const MAX_TRACE_ROWS = 2000;
   const INDENT = '    ';
 
@@ -283,11 +281,42 @@
 
   // Variables et tableau de suivi
 
+  // Mémoire : le récit de la dernière instruction, puis les boîtes (ou les octets)
+  const mem = { vue: 'boites', steps: -1, photo: new Map(), avant: new Map(), ligne: null };
+
+  function setMemVue(vue) {
+    mem.vue = vue === 'octets' ? 'octets' : 'boites';
+    el.memVues.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vue === mem.vue)));
+    el.memBaseLabel.hidden = mem.vue !== 'octets';
+    el.memAide.hidden = mem.vue !== 'octets';
+    renderMemory();
+  }
+
   function renderMemory() {
-    if (!state.interp) { el.memoire.innerHTML = ''; el.memEmpty.hidden = false; return; }
+    if (!state.interp) {
+      el.memoire.innerHTML = '';
+      el.memEmpty.hidden = false;
+      mem.steps = -1; mem.photo = new Map(); mem.avant = new Map(); mem.ligne = null;
+      return;
+    }
     const vars = state.interp.getVariables();
+    // Nouvelle instruction : ce qui était affiché devient « l'ancienne valeur ».
+    if (state.interp.steps !== mem.steps) {
+      mem.avant = mem.photo;
+      mem.steps = state.interp.steps;
+    }
+    mem.photo = AP.Memoire.photo(vars);
     el.memEmpty.hidden = vars.length > 0;
-    AP.Memoire.afficher(el.memoire, vars, state.interp.getAccess(), el.memMode.value);
+    let ligne = mem.ligne, story = state.interp.getStory();
+    if (state.mode === 'input' && state.currentLine) {
+      ligne = state.currentLine;
+      story = ['L\'algorithme attend : tapez la valeur sous l\'écran noir, puis Entrée.'];
+    }
+    AP.Memoire.afficher(el.memoire, {
+      vars, access: state.interp.getAccess(), story, ligne,
+      texte: ligne ? state.lines[ligne - 1] || '' : '',
+      avant: mem.avant, vue: mem.vue, base: el.memBase.value
+    });
   }
 
   function renderVars() {
@@ -466,6 +495,7 @@
     switch (ev.type) {
       case 'step':
         flushTraceRow();
+        mem.ligne = state.trace.lastLine;
         state.trace.lastLine = ev.line;
         state.currentLine = ev.line;
         return 'step';
@@ -597,6 +627,7 @@
 
   function finish() {
     flushTraceRow();
+    mem.ligne = state.trace.lastLine;
     renderVars();
     const steps = state.interp.steps;
     print(`-- Fin (${steps} instruction${steps > 1 ? 's' : ''}) --`, 'ok');
@@ -606,6 +637,7 @@
 
   function fail(error) {
     flushTraceRow();
+    mem.ligne = state.trace.lastLine;
     renderVars();
     endRun();
     showError(error);
@@ -692,42 +724,7 @@ Fin`;
       const saved = localStorage.getItem(STORAGE.code);
       if (saved && saved.trim()) return saved;
     } catch (e) { /* rien */ }
-    return CONFIG.exemples === 'professeur' ? TEMPLATE : AP.EXAMPLES[1].code;
-  }
-
-  // Exemples : cachés aux élèves si le professeur l'a choisi (js/config.js)
-  let examplesOpen = CONFIG.exemples !== 'professeur';
-
-  function applyExamplesLock() {
-    el.examples.hidden = !examplesOpen;
-    el.btnProf.hidden = CONFIG.exemples !== 'professeur';
-    el.btnProf.textContent = examplesOpen ? 'Fermer les exemples' : 'Professeur';
-  }
-
-  function openProf() {
-    if (examplesOpen) {           // le professeur referme les exemples
-      examplesOpen = false;
-      applyExamplesLock();
-      toast('Exemples fermés.');
-      return;
-    }
-    el.profCode.value = '';
-    el.profMsg.textContent = '';
-    el.prof.showModal();
-    el.profCode.focus();
-  }
-
-  function checkProf(e) {
-    e.preventDefault();
-    if (el.profCode.value === String(CONFIG.codeProfesseur)) {
-      examplesOpen = true;
-      el.prof.close();
-      applyExamplesLock();
-      toast('Exemples ouverts jusqu\'à la fermeture d\'Algonote.');
-    } else {
-      el.profMsg.textContent = 'Code incorrect.';
-      el.profCode.select();
-    }
+    return AP.EXAMPLES[1].code;
   }
 
   function fillExamples() {
@@ -820,12 +817,13 @@ Fin`;
       renderEditor();
     });
     el.btnHelp.addEventListener('click', () => el.help.showModal());
-    el.btnProf.addEventListener('click', openProf);
-    el.profForm.addEventListener('submit', checkProf);
-    el.profCancel.addEventListener('click', () => el.prof.close());
-    el.memMode.addEventListener('change', () => {
-      try { localStorage.setItem(STORAGE.mem, el.memMode.value); } catch (e) { /* rien */ }
+    el.memVues.forEach(b => b.addEventListener('click', () => {
+      setMemVue(b.dataset.vue);
+      try { localStorage.setItem(STORAGE.mem, mem.vue); } catch (e) { /* rien */ }
+    }));
+    el.memBase.addEventListener('change', () => {
       renderMemory();
+      try { localStorage.setItem(STORAGE.base, el.memBase.value); } catch (e) { /* rien */ }
     });
 
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
@@ -844,7 +842,7 @@ Fin`;
       } else if (e.key === 'F10') {
         e.preventDefault();
         el.step.click();
-      } else if (e.key === 'Escape' && !el.help.open && !el.prof.open) {
+      } else if (e.key === 'Escape' && !el.help.open) {
         stop();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -855,12 +853,13 @@ Fin`;
 
   function init() {
     fillExamples();
-    applyExamplesLock();
     fillHelp();
     try {
       if (localStorage.getItem(STORAGE.zoom)) { document.body.classList.add('zoom'); el.btnZoom.textContent = 'A−'; }
-      const mm = localStorage.getItem(STORAGE.mem);
-      if (mm) el.memMode.value = mm;
+      const mb = localStorage.getItem(STORAGE.base);
+      if (mb) el.memBase.value = mb;
+      const mv = localStorage.getItem(STORAGE.mem);
+      if (mv) setMemVue(mv);
       const sp = localStorage.getItem(STORAGE.speed);
       if (sp !== null) el.speed.value = sp;
     } catch (e) { /* rien */ }

@@ -424,16 +424,6 @@ kbd { border: 1px solid var(--bord-fort); border-bottom-width: 2px; border-radiu
 .mem-valeur.vide::before { content: ""; }
 .mem-note { margin: 4px 0 0; color: var(--gris); font-size: 12px; }
 
-/* Espace professeur */
-.prof { width: min(420px, 92vw); }
-.prof input {
-  width: 100%; font-size: 16px; padding: 7px 10px;
-  border: 1px solid rgba(0, 0, 0, .1); border-bottom: 2px solid var(--bleu); border-radius: 4px;
-}
-.prof input:focus { outline: none; }
-.prof-msg { color: var(--rouge); min-height: 1.2em; margin: 8px 0; }
-.prof-boutons { display: flex; justify-content: flex-end; gap: 8px; }
-
 /* Téléphone */
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; padding: 8px; }
@@ -446,4 +436,81 @@ kbd { border: 1px solid var(--bord-fort); border-bottom-width: 2px; border-radiu
   .topbar, .side, .problems { display: none; }
   .layout { display: block; }
   .pane { box-shadow: none; }
+}
+
+/* Bascule Boîtes / Octets */
+.bascule { display: inline-flex; border: 1px solid var(--bord-fort); border-radius: 4px; overflow: hidden; }
+.bascule-btn {
+  border: 0; border-radius: 0; background: var(--fenetre); color: var(--texte);
+  padding: 4px 14px; min-height: 28px; font: inherit; cursor: pointer;
+}
+.bascule-btn + .bascule-btn { border-left: 1px solid var(--bord-fort); }
+.bascule-btn[aria-pressed="true"] { background: var(--bleu); color: #fff; }
+
+/* Récit : ce que vient de faire la ligne, en phrases */
+.recit {
+  margin: 10px 0 14px; padding: 10px 14px 10px 16px;
+  background: var(--page); border: 1px solid var(--bord); border-left: 4px solid var(--marge);
+  border-radius: 3px; color: var(--encre);
+}
+.recit-titre { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 4px; }
+.recit-titre span { font-size: 12px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+.recit-titre code { font-family: var(--mono); font-size: var(--taille-code); background: var(--surligneur); padding: 0 4px; }
+.recit ol { margin: 4px 0 0; padding-left: 20px; line-height: 1.5; }
+.recit li + li { margin-top: 2px; }
+.recit-vide { margin: 2px 0 0; color: var(--gris); font-style: italic; }
+
+/* Les boîtes */
+.etagere { display: flex; flex-wrap: wrap; gap: 14px 12px; align-items: flex-end; }
+.boite {
+  position: relative; display: flex; flex-direction: column;
+  min-width: 96px; background: #f7efe1; border: 2px solid #c9ae86; border-radius: 3px 3px 6px 6px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .06);
+  transition: box-shadow .25s, border-color .25s;
+}
+/* La largeur suit la place occupée en mémoire */
+.boite.t-caractere, .boite.t-booleen { min-width: 76px; }
+.boite.t-entier { min-width: 110px; }
+.boite.t-reel { min-width: 150px; }
+.boite.t-chaine { min-width: 190px; }
+.boite-nom {
+  font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--encre);
+  background: #fff; border-bottom: 2px solid #c9ae86; padding: 2px 8px; text-align: center;
+}
+.boite-valeur {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 46px; padding: 4px 8px; font-family: var(--mono); font-size: calc(var(--taille-code) + 2px);
+  color: var(--encre); overflow: hidden; word-break: break-all;
+}
+.boite.vide .nouvelle { color: #b8a789; }
+.boite-type { font-size: 11.5px; color: #7a6343; text-align: center; padding: 0 6px 4px; }
+.ancienne { font-size: 13px; color: #a0563f; opacity: .8; }
+.boite-badge {
+  position: absolute; top: -10px; right: -6px;
+  font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 9px; color: #fff;
+}
+.boite.ecrit { border-color: #c9a227; background: var(--surligneur); }
+.boite.ecrit .boite-nom { border-color: #c9a227; }
+.boite.ecrit .boite-badge { background: #8a6d00; }
+.boite.ecrit .nouvelle { animation: tombe .45s ease-out; }
+.boite.lu { border-color: #4f8fd1; box-shadow: 0 0 0 3px rgba(79, 143, 209, .28); }
+.boite.lu .boite-nom { border-color: #4f8fd1; }
+.boite.lu .boite-badge { background: var(--bleu); }
+@keyframes tombe {
+  from { transform: translateY(-26px); opacity: 0; }
+  70% { transform: translateY(3px); opacity: 1; }
+  to { transform: translateY(0); }
+}
+
+/* Tableaux : une rangée de casiers collés */
+.rangee { flex-basis: 100%; }
+.rangee-nom { font-size: 13px; color: var(--gris); margin-bottom: 12px; }
+.rangee-nom::first-letter { font-family: var(--mono); }
+.rangee-casiers { display: flex; flex-wrap: wrap; gap: 12px 0; }
+.boite.casier { min-width: 74px; border-radius: 0; margin-right: -2px; }
+.boite.casier .boite-nom { font-size: 12.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boite.ecrit .nouvelle { animation: none; }
+  .boite { transition: none; }
 }

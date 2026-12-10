@@ -3,7 +3,6 @@
 ;
 ; L'installateur :
 ;  - copie Algonote dans Program Files ;
-;  - demande si les exemples doivent être cachés aux élèves, et le code du professeur ;
 ;  - crée les raccourcis Bureau et menu Démarrer. Le raccourci ouvre Algonote
 ;    dans sa propre fenêtre (Edge ou Chrome en mode application), sans barre
 ;    d'adresse ; à défaut, dans le navigateur par défaut ;
@@ -34,7 +33,6 @@ VIAddVersionKey /LANG=1036 "CompanyName" "${EDITEUR}"
 VIAddVersionKey /LANG=1036 "LegalCopyright" "${EDITEUR}"
 
 !include "MUI2.nsh"
-!include "nsDialogs.nsh"
 !include "LogicLib.nsh"
 !include "WordFunc.nsh"
 
@@ -47,16 +45,10 @@ VIAddVersionKey /LANG=1036 "LegalCopyright" "${EDITEUR}"
 !define MUI_FINISHPAGE_RUN_TEXT "Ouvrir Algonote"
 !define MUI_FINISHPAGE_RUN_FUNCTION OuvrirAlgonote
 
-Var Dialogue
-Var CaseCacher
-Var ChampCode
-Var Cacher
-Var Code
 Var Navigateur
 Var Adresse
 
 !insertmacro MUI_PAGE_WELCOME
-Page custom PageProfesseur PageProfesseurQuitter
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -65,63 +57,6 @@ Page custom PageProfesseur PageProfesseurQuitter
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "French"
-
-; Page « Exemples et code du professeur »
-Function PageProfesseur
-  !insertmacro MUI_HEADER_TEXT "Exemples et code du professeur" "Pour éviter que les élèves recopient les exemples pendant un exercice."
-  nsDialogs::Create 1018
-  Pop $Dialogue
-  ${If} $Dialogue == error
-    Abort
-  ${EndIf}
-
-  ${NSD_CreateLabel} 0 0 100% 36u "Algonote contient des algorithmes d'exemple. Si vous les cachez, seul le professeur peut les ouvrir, avec son code, depuis le bouton « Professeur »."
-  Pop $0
-
-  ${NSD_CreateCheckbox} 0 44u 100% 12u "Cacher les exemples aux élèves (conseillé en salle de classe)"
-  Pop $CaseCacher
-  ${NSD_Check} $CaseCacher
-
-  ${NSD_CreateLabel} 0 66u 100% 10u "Code du professeur (lettres et chiffres) :"
-  Pop $0
-  ${NSD_CreatePassword} 0 78u 50% 13u ""
-  Pop $ChampCode
-
-  ${NSD_CreateLabel} 0 98u 100% 24u "Notez ce code. Pour le changer plus tard, il suffit de réinstaller Algonote."
-  Pop $0
-
-  nsDialogs::Show
-FunctionEnd
-
-Function PageProfesseurQuitter
-  ${NSD_GetState} $CaseCacher $Cacher
-  ${NSD_GetText} $ChampCode $Code
-  ${If} $Cacher == ${BST_CHECKED}
-    ${If} $Code == ""
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Choisissez un code pour le professeur, ou décochez la case."
-      Abort
-    ${EndIf}
-    ; Le code est écrit dans un fichier JavaScript : on refuse l'apostrophe, le guillemet et la barre inverse.
-    ClearErrors
-    ${WordFind} $Code "'" "E+1" $0
-    ${IfNot} ${Errors}
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Le code ne doit pas contenir d'apostrophe. Utilisez des lettres et des chiffres."
-      Abort
-    ${EndIf}
-    ClearErrors
-    ${WordFind} $Code '"' "E+1" $0
-    ${IfNot} ${Errors}
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Le code ne doit pas contenir de guillemet. Utilisez des lettres et des chiffres."
-      Abort
-    ${EndIf}
-    ClearErrors
-    ${WordFind} $Code "\" "E+1" $0
-    ${IfNot} ${Errors}
-      MessageBox MB_ICONEXCLAMATION|MB_OK "Le code ne doit pas contenir de barre oblique inverse. Utilisez des lettres et des chiffres."
-      Abort
-    ${EndIf}
-  ${EndIf}
-FunctionEnd
 
 ; Cherche Edge, puis Chrome, pour ouvrir Algonote dans sa propre fenêtre.
 Function TrouverNavigateur
@@ -171,20 +106,6 @@ Section "Algonote" SecPrincipale
   File "..\js\examples.js"
   File "..\js\memoire.js"
   File "..\js\ui.js"
-
-  ; Réglages du professeur
-  FileOpen $0 "$INSTDIR\js\config.js" w
-  FileWrite $0 "/* Algonote, réglages écrits par l'installateur. */$\r$\n"
-  FileWrite $0 "window.ALGONOTE_CONFIG = {$\r$\n"
-  ${If} $Cacher == ${BST_CHECKED}
-    FileWrite $0 "  exemples: 'professeur',$\r$\n"
-    FileWrite $0 "  codeProfesseur: '$Code'$\r$\n"
-  ${Else}
-    FileWrite $0 "  exemples: 'ouverts',$\r$\n"
-    FileWrite $0 "  codeProfesseur: ''$\r$\n"
-  ${EndIf}
-  FileWrite $0 "};$\r$\n"
-  FileClose $0
 
   ; Raccourcis
   Call TrouverNavigateur

@@ -83,6 +83,8 @@
       this.changed = new Set();        // variables modifiées par la dernière instruction
       this.reads = new Set();          // cases lues par la dernière instruction : « a » ou « t[3] »
       this.writes = new Set();         // cases écrites par la dernière instruction
+      this.story = [];                 // phrases qui racontent la dernière instruction
+      this.readVals = [];              // valeurs lues : { label, value }
       this.currentLine = null;
 
       for (const c of program.consts) {
@@ -142,6 +144,114 @@
       this.changed.clear();
       this.reads.clear();
       this.writes.clear();
+      this.story = [];
+      this.readVals = [];
+    }
+
+    // Récit : ce que fait chaque instruction, en phrases simples
+
+    say(text) { this.story.push(text); }
+
+    /** Ce que la dernière instruction a fait, phrase par phrase. */
+    getStory() { return this.story.slice(); }
+
+    /** Valeurs lues depuis « from » : « note1 (12.5) et note2 (9) » */
+    readList(from = 0) {
+      const seen = new Map();
+      for (const r of this.readVals.slice(from)) if (!seen.has(r.label)) seen.set(r.label, r.value);
+      const items = [...seen].map(([l, v]) => `${l} (${show(v)})`);
+      if (!items.length) return '';
+      return items.length === 1 ? items[0] : items.slice(0, -1).join(', ') + ' et ' + items[items.length - 1];
+    }
+
+    /** Ce qui arrive à l'ancienne valeur d'une boîte. */
+    oldNote(old, value) {
+      if (old === undefined) return ' La boîte était vide.';
+      if (old === value) return ' Elle contenait déjà cette valeur.';
+      return ` L'ancienne valeur, ${show(old)}, est effacée.`;
+    }
+
+    /** Une expression écrite comme dans l'algorithme ; avec values=true, les variables sont remplacées par leur valeur. */
+    text(e, values = false) {
+      const P = { ou: 1, et: 2, '=': 4, '<>': 4, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '&': 5, '*': 6, '/': 6, div: 6, mod: 6, '^': 8 };
+      const prec = (x) => x.type === 'Bin' ? P[x.op] : x.type === 'Un' ? (x.op === 'non' ? 3 : 7) : 9;
+      const val = (v) => {
+        const t = show(v);
+        return typeof v === 'number' && v < 0 ? `(${t})` : t;
+      };
+      const go = (x) => {
+        switch (x.type) {
+          case 'Num': return formatValue(x.value);
+          case 'Str': return `"${x.value}"`;
+          case 'Bool': return x.value ? 'Vrai' : 'Faux';
+          case 'Var': {
+            const en = this.env.get(normalize(x.name));
+            return values && en && !en.array && en.init ? val(en.value) : x.name;
+          }
+          case 'Index': {
+            if (values && !this.hasCall(x.index)) {
+              try {
+                const en = this.env.get(normalize(x.name));
+                const v = en.value[this.peekValue(x.index) - en.array.lo];
+                if (v !== undefined) return val(v);
+              } catch (err) { /* on garde le texte */ }
+            }
+            return `${x.name}[${go(x.index)}]`;
+          }
+          case 'Call': return `${x.display}(${x.args.map(go).join(', ')})`;
+          case 'Un': return x.op === 'non' ? `NON ${x.expr.type === 'Bin' ? `(${go(x.expr)})` : go(x.expr)}` : `-${wrap(x.expr, 7)}`;
+          case 'Bin': {
+            const op = { et: 'ET', ou: 'OU' }[x.op] || x.op;
+            const p = P[x.op];
+            const right = x.op === '^' ? wrap(x.right, p) : wrap(x.right, p + 0.5);
+            return `${wrap(x.left, p)} ${op} ${right}`;
+          }
+        }
+        return '?';
+      };
+      const wrap = (x, p) => (prec(x) < p ? `(${go(x)})` : go(x));
+      return go(e);
+    }
+
+    /** Une expression qui contient une comparaison ou ET, OU, NON. */
+    isLogic(e) {
+      if (!e || typeof e !== 'object') return false;
+      if (e.type === 'Bin' && ['=', '<>', '<', '<=', '>', '>=', 'et', 'ou'].includes(e.op)) return true;
+      if (e.type === 'Un' && e.op === 'non') return true;
+      return ['left', 'right', 'expr'].some(k => this.isLogic(e[k]));
+    }
+
+    hasCall(e) {
+      if (!e || typeof e !== 'object') return false;
+      if (e.type === 'Call') return true;
+      return ['left', 'right', 'expr', 'index'].some(k => this.hasCall(e[k]));
+    }
+
+    /** Valeur d'une expression sans laisser de trace (pour le récit). */
+    peekValue(e) {
+      const saved = [new Set(this.reads), this.readVals.length];
+      const v = this.eval(e);
+      this.reads = saved[0];
+      this.readVals.length = saved[1];
+      return v;
+    }
+
+    /** « moy >= 10, c'est-à-dire 10.75 >= 10 » */
+    explain(e) {
+      const a = this.text(e), b = this.text(e, true);
+      return a === b ? a : `${a}, c'est-à-dire ${b}`;
+    }
+
+    targetLabel(t) {
+      if (!t.index) return this.env.get(normalize(t.name)).name;
+      return `${this.env.get(normalize(t.name)).name}[${this.peekValue(t.index)}]`;
+    }
+
+    currentValue(t) {
+      const en = this.env.get(normalize(t.name));
+      if (!t.index) return en.init ? en.value : undefined;
+      const i = this.peekValue(t.index);
+      return Number.isInteger(i) && i >= en.array.lo && i <= en.array.hi ? en.value[i - en.array.lo] : undefined;
     }
 
     *execBlock(stmts) {
@@ -153,7 +263,29 @@
         case 'Assign': {
           yield* this.step(s.line);
           const value = this.eval(s.expr);
+          const withValues = this.text(s.expr, true);
+          const lus = this.readList();
+          const label = this.targetLabel(s.target);
+          const old = this.currentValue(s.target);
+          const e = s.expr;
           this.assign(s.target, value, s.line);
+          const note = this.oldNote(old, this.currentValue(s.target));
+          if (e.type === 'Var' || e.type === 'Index') {
+            this.say(`On lit ${lus || this.text(e)}.`);
+            this.say(`On copie ${show(value)} dans la boîte ${label}.${note}`);
+            this.say(`La boîte ${this.text(e)} garde sa valeur : lire une boîte ne la vide pas.`);
+          } else {
+            if (lus) this.say(`On lit ${lus}.`);
+            if (e.type !== 'Num' && e.type !== 'Str' && e.type !== 'Bool') {
+              const a = this.text(e);
+              if (this.isLogic(e)) {
+                this.say(`Calcul : ${a}${withValues !== a ? `, c'est-à-dire ${withValues}` : ''}, donne ${show(value)}.`);
+              } else {
+                this.say(`Calcul : ${[a, ...(withValues !== a ? [withValues] : []), show(value)].join(' = ')}.`);
+              }
+            }
+            this.say(`On range ${show(value)} dans la boîte ${label}.${note}`);
+          }
           return;
         }
         case 'Write': {
@@ -172,6 +304,9 @@
             if (i > 0 && !p.isText && !parts[i - 1].isText) text += ' ';
             text += p.text;
           });
+          const lus = this.readList();
+          if (lus) this.say(`On lit ${lus}.`);
+          this.say(`On affiche « ${text} » à l'écran.${lus ? ' Les boîtes gardent leur valeur.' : ''}`);
           yield { type: 'output', text, line: s.line };
           return;
         }
@@ -187,7 +322,9 @@
               if (raw === undefined || raw === null) throw this.err('Exécution arrêtée pendant la saisie.', s.line);
               const r = parseInput(raw, entry.type);
               if (r.ok) {
+                const old = entry.array ? entry.value[index - entry.array.lo] : (entry.init ? entry.value : undefined);
                 this.store(entry, index, r.value);
+                this.say(`Vous avez tapé « ${String(raw).trim()} » : on range ${show(r.value)} dans la boîte ${label}.` + this.oldNote(old, r.value));
                 break;
               }
               yield { type: 'notice', text: r.message + ' Recommencez.', line: s.line };
@@ -199,7 +336,11 @@
           for (let k = 0; k < s.branches.length; k++) {
             const b = s.branches[k];
             yield* this.step(b.line);
-            if (this.condition(b.cond, k === 0 ? 'Si' : 'SinonSi', b.line)) {
+            const ok = this.condition(b.cond, k === 0 ? 'Si' : 'SinonSi', b.line);
+            const next = k + 1 < s.branches.length ? 'on passe au SinonSi suivant'
+              : s.elseBody ? 'on passe au Sinon' : 'on saute après FinSi';
+            this.say(`Test : ${this.explain(b.cond)}. C'est ${ok ? 'Vrai' : 'Faux'}, donc ${ok ? 'on fait ce qui suit Alors' : next}.`);
+            if (ok) {
               yield* this.execBlock(b.body);
               return;
             }
@@ -219,7 +360,11 @@
           for (;;) {
             if (!first) yield* this.step(s.line);
             first = false;
-            if (stepV > 0 ? i > to : i < to) break;
+            if (stepV > 0 ? i > to : i < to) {
+              this.say(`${s.varName} vaudrait ${formatValue(i)}, ce qui dépasse ${formatValue(to)} : la boucle Pour est finie.`);
+              break;
+            }
+            this.say(`${i === from ? 'Premier tour' : 'Nouveau tour'} : on range ${formatValue(i)} dans la boîte ${s.varName} (elle va de ${formatValue(from)} à ${formatValue(to)}).`);
             this.assign(target, i, s.line);
             yield* this.execBlock(s.body);
             // On repart de la valeur actuelle du compteur (comme dans la plupart des langages).
@@ -231,16 +376,21 @@
         case 'While': {
           for (;;) {
             yield* this.step(s.line);
-            if (!this.condition(s.cond, 'TantQue', s.line)) return;
+            const ok = this.condition(s.cond, 'TantQue', s.line);
+            this.say(`Test : ${this.explain(s.cond)}. C'est ${ok ? 'Vrai, donc on fait un tour de boucle' : 'Faux, donc on sort de la boucle'}.`);
+            if (!ok) return;
             yield* this.execBlock(s.body);
           }
         }
         case 'Repeat': {
           yield* this.step(s.line);
+          this.say('On entre dans la boucle Répéter : elle fait toujours au moins un tour.');
           for (;;) {
             yield* this.execBlock(s.body);
             yield* this.step(s.condLine);
-            if (this.condition(s.cond, "Jusqu'à", s.condLine)) return;
+            const ok = this.condition(s.cond, "Jusqu'à", s.condLine);
+            this.say(`Test : ${this.explain(s.cond)}. C'est ${ok ? 'Vrai, donc la boucle s\'arrête' : 'Faux, donc on refait un tour'}.`);
+            if (ok) return;
           }
         }
         case 'Switch': {
@@ -250,11 +400,13 @@
             for (const valExpr of c.values) {
               const cv = this.eval(valExpr);
               if (this.compare('=', v, cv, c.line)) {
+                this.say(`${this.text(s.expr)} vaut ${show(v)} : on fait le cas ${show(cv)}.`);
                 yield* this.execBlock(c.body);
                 return;
               }
             }
           }
+          this.say(`${this.text(s.expr)} vaut ${show(v)} : aucun cas ne correspond, ${s.elseBody ? 'on fait le Sinon' : 'on saute après FinSelon'}.`);
           if (s.elseBody) yield* this.execBlock(s.elseBody);
           return;
         }
@@ -361,6 +513,7 @@
             throw this.err(`La variable « ${entry.name} » est utilisée avant d'avoir reçu une valeur.`, e.line,
               `Donnez-lui d'abord une valeur (${entry.name} ← …) ou lisez-la (Lire(${entry.name})).`);
           }
+          this.readVals.push({ label: entry.name, value: entry.value });
           return entry.value;
         }
         case 'Index': {
@@ -372,6 +525,7 @@
             throw this.err(`La case ${entry.name}[${idx}] est utilisée avant d'avoir reçu une valeur.`, e.line,
               'Remplissez le tableau (par une boucle Pour) avant de lire ses cases.');
           }
+          this.readVals.push({ label: `${entry.name}[${idx}]`, value: v });
           return v;
         }
         case 'Un': {

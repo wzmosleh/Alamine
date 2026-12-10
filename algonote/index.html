@@ -32,7 +32,6 @@
   </div>
 
   <div class="toolbar" role="toolbar" aria-label="Fichier">
-    <button id="btn-prof" class="btn ghost" title="Ouvrir les exemples (code du professeur)">Professeur</button>
     <select id="examples" class="btn" aria-label="Exemples">
       <option value="">Exemples</option>
     </select>
@@ -82,16 +81,20 @@
       </div>
       <div class="tab-panel" id="panel-mem" hidden>
         <div class="mem-barre">
-          <span class="mem-legende"><i class="pastille ecrit"></i>écrite <i class="pastille lu"></i>lue</span>
-          <label>Octets en
-            <select id="mem-mode">
+          <div class="bascule" role="group" aria-label="Façon de montrer la mémoire">
+            <button type="button" class="bascule-btn" data-vue="boites" aria-pressed="true">Boîtes</button>
+            <button type="button" class="bascule-btn" data-vue="octets" aria-pressed="false">Octets</button>
+          </div>
+          <span class="mem-legende"><i class="pastille ecrit"></i>rangée <i class="pastille lu"></i>lue</span>
+          <label id="mem-base-label" hidden>Écrire les octets en
+            <select id="mem-base">
               <option value="hex">hexadécimal</option>
               <option value="bin">binaire</option>
               <option value="dec">décimal</option>
             </select>
           </label>
         </div>
-        <p class="mem-aide">Chaque case est un octet de la mémoire vive. Le nombre sous la case est son adresse. Une variable occupe des cases qui se suivent : 4 pour un Entier, 8 pour un Réel, 1 pour un Caractère ou un Booléen. Pour une Chaîne, 16 cases sont dessinées : un octet par lettre, et 00 pour marquer la fin. Un Réel est codé autrement qu'un Entier (virgule flottante) : ses octets ne se lisent pas directement.</p>
+        <p class="mem-aide" id="mem-aide-octets" hidden>Chaque case est un octet de la mémoire vive ; le nombre dessous est son adresse. Une variable occupe des cases qui se suivent : 4 pour un Entier, 8 pour un Réel, 1 pour un Caractère ou un Booléen, 16 pour une Chaîne (une lettre par case, 00 pour marquer la fin). Un Réel est codé en virgule flottante : ses octets ne se lisent pas directement.</p>
         <div id="memoire" class="memoire"></div>
         <p class="empty" id="mem-empty">La mémoire se remplit quand l'algorithme tourne. Essayez le Pas à pas.</p>
       </div>
@@ -117,19 +120,6 @@
     </div>
   </section>
 </main>
-
-<dialog id="prof" class="help prof">
-  <form id="prof-form">
-    <h2>Espace professeur</h2>
-    <p>Les exemples sont cachés aux élèves. Tapez votre code pour les ouvrir. Ils se referment quand on ferme Algonote.</p>
-    <input id="prof-code" type="password" autocomplete="off" aria-label="Code du professeur">
-    <p id="prof-msg" class="prof-msg" role="alert"></p>
-    <div class="prof-boutons">
-      <button type="button" class="btn" id="prof-annuler">Annuler</button>
-      <button type="submit" class="btn primary">Ouvrir les exemples</button>
-    </div>
-  </form>
-</dialog>
 
 <dialog id="help" class="help">
   <form method="dialog" class="help-close"><button class="btn">Fermer</button></form>
@@ -195,7 +185,6 @@ FinSelon</pre>
   <p class="credit">Algonote 1.0. Idée et conception : R-MOSLEH. Laâyoune, 2026.</p>
 </dialog>
 
-<script src="js/config.js"></script>
 <script src="js/lexer.js"></script>
 <script src="js/parser.js"></script>
 <script src="js/interpreter.js"></script>
