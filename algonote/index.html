@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algonote</title>
+<meta name="description" content="Algonote : écrire et exécuter des algorithmes en pseudo-code, ligne par ligne.">
+<link rel="icon" href="icone.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Algonote<span>.</span></h1>
+    <p class="tagline">le cahier d'algorithmes</p>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="Exécution">
+    <button id="btn-run" class="btn primary" title="Exécuter tout l'algorithme (F5)">Exécuter</button>
+    <button id="btn-step" class="btn" title="Exécuter une instruction à la fois (F10)">Pas à pas</button>
+    <button id="btn-continue" class="btn" title="Continuer jusqu'à la fin ou au prochain point d'arrêt" hidden>Continuer</button>
+    <button id="btn-stop" class="btn danger" title="Arrêter (Échap)" disabled>Arrêter</button>
+    <label class="speed" title="Vitesse de l'exécution">
+      <span>Vitesse</span>
+      <select id="speed">
+        <option value="0">Instantanée</option>
+        <option value="60">Rapide</option>
+        <option value="300">Moyenne</option>
+        <option value="900">Lente</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="Fichier">
+    <select id="examples" class="btn" aria-label="Exemples">
+      <option value="">Exemples</option>
+    </select>
+    <button id="btn-new" class="btn ghost" title="Nouvel algorithme">Nouveau</button>
+    <button id="btn-open" class="btn ghost" title="Ouvrir un fichier .algo ou .txt">Ouvrir</button>
+    <button id="btn-save" class="btn ghost" title="Télécharger l'algorithme (Ctrl+S)">Enregistrer</button>
+    <button id="btn-share" class="btn ghost" title="Copier un lien vers cet algorithme">Partager</button>
+    <button id="btn-format" class="btn ghost" title="Aligner les blocs (indentation)">Indenter</button>
+    <button id="btn-zoom" class="btn ghost" title="Agrandir le texte pour le vidéoprojecteur">A+</button>
+    <button id="btn-help" class="btn ghost" title="Mémo du langage">Mémo</button>
+    <input id="file-input" type="file" accept=".algo,.txt,text/plain" hidden>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="pane editor-pane" aria-label="Éditeur">
+    <div class="pane-head">
+      <span>Algorithme</span>
+      <span id="status" class="status" role="status" aria-live="polite">Prêt</span>
+    </div>
+    <div class="editor" id="editor">
+      <div class="gutter" id="gutter" aria-hidden="true"></div>
+      <div class="code-area">
+        <div class="line-mark" id="mark-active" hidden></div>
+        <div class="line-mark error" id="mark-error" hidden></div>
+        <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+                  aria-label="Code de l'algorithme" wrap="off"></textarea>
+      </div>
+    </div>
+    <div id="problems" class="problems" hidden></div>
+  </section>
+
+  <section class="side">
+    <div class="pane vars-pane" aria-label="Variables">
+      <div class="pane-head tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="vars" aria-selected="true">Variables</button>
+        <button class="tab" role="tab" data-tab="trace" aria-selected="false">Tableau de suivi</button>
+        <button class="tab" role="tab" data-tab="mem" aria-selected="false">Mémoire</button>
+      </div>
+      <div class="tab-panel" id="panel-vars">
+        <table class="vars">
+          <thead><tr><th>Nom</th><th>Type</th><th>Valeur</th></tr></thead>
+          <tbody id="vars-body"></tbody>
+        </table>
+        <p class="empty" id="vars-empty">Les variables s'affichent ici quand l'algorithme tourne.</p>
+      </div>
+      <div class="tab-panel" id="panel-mem" hidden>
+        <div class="mem-barre">
+          <div class="bascule" role="group" aria-label="Façon de montrer la mémoire">
+            <button type="button" class="bascule-btn" data-vue="boites" aria-pressed="true">Boîtes</button>
+            <button type="button" class="bascule-btn" data-vue="octets" aria-pressed="false">Octets</button>
+          </div>
+          <span class="mem-legende"><i class="pastille ecrit"></i>rangée <i class="pastille lu"></i>lue</span>
+          <label id="mem-base-label" hidden>Écrire les octets en
+            <select id="mem-base">
+              <option value="hex">hexadécimal</option>
+              <option value="bin">binaire</option>
+              <option value="dec">décimal</option>
+            </select>
+          </label>
+        </div>
+        <p class="mem-aide" id="mem-aide-octets" hidden>Chaque case est un octet de la mémoire vive ; le nombre dessous est son adresse. Une variable occupe des cases qui se suivent : 4 pour un Entier, 8 pour un Réel, 1 pour un Caractère ou un Booléen, 16 pour une Chaîne (une lettre par case, 00 pour marquer la fin). Un Réel est codé en virgule flottante : ses octets ne se lisent pas directement.</p>
+        <div id="memoire" class="memoire"></div>
+        <p class="empty" id="mem-empty">La mémoire se remplit quand l'algorithme tourne. Essayez le Pas à pas.</p>
+      </div>
+      <div class="tab-panel" id="panel-trace" hidden>
+        <div class="trace-wrap">
+          <table class="trace" id="trace"></table>
+        </div>
+        <p class="empty" id="trace-empty">Une ligne par instruction exécutée, avec la valeur des variables juste après.</p>
+      </div>
+    </div>
+
+    <div class="pane console-pane" aria-label="Console">
+      <div class="pane-head">
+        <span>Écran</span>
+        <button id="btn-clear" class="mini" title="Effacer l'écran">Effacer</button>
+      </div>
+      <div class="console" id="console" aria-live="polite"></div>
+      <form class="input-row" id="input-form" hidden>
+        <label for="input-field" id="input-label">?</label>
+        <input id="input-field" autocomplete="off" spellcheck="false">
+        <button class="btn primary" type="submit">Valider</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<dialog id="help" class="help">
+  <form method="dialog" class="help-close"><button class="btn">Fermer</button></form>
+  <h2>Mémo du langage</h2>
+  <p>Majuscules et accents : au choix. <code>si</code>, <code>Si</code> et <code>SI</code> sont lus pareil, comme <code>Debut</code> et <code>Début</code>.</p>
+  <h3>Structure</h3>
+<pre>Algorithme NomDeLAlgorithme
+Constantes            // facultatif
+    PI = 3.14
+Variables
+    a, b : Entier
+    moyenne : Réel
+    nom : Chaîne
+    lettre : Caractère
+    trouve : Booléen
+    T : Tableau[1..10] de Entier
+Début
+    // les instructions
+Fin</pre>
+  <h3>Instructions</h3>
+<pre>x ← 5                 (ou  x &lt;- 5   ou  x := 5)
+Écrire("Résultat : ", x)
+Lire(x)               Lire(a, b)
+
+Si condition Alors
+    ...
+SinonSi condition Alors
+    ...
+Sinon
+    ...
+FinSi
+
+Pour i de 1 à 10 Faire        (... à 1 pas -1)
+    ...
+FinPour
+
+TantQue condition Faire
+    ...
+FinTantQue
+
+Répéter
+    ...
+Jusqu'à condition
+
+Selon x Faire
+    1 : Écrire("un")
+    2, 3 : Écrire("deux ou trois")
+    Sinon : Écrire("autre")
+FinSelon</pre>
+  <h3>Opérateurs</h3>
+  <table class="ops">
+    <tr><td><code>+ - * /</code></td><td>calcul (<code>/</code> donne un Réel)</td></tr>
+    <tr><td><code>div</code>, <code>mod</code></td><td>quotient et reste de la division entière : <code>17 div 5 = 3</code>, <code>17 mod 5 = 2</code></td></tr>
+    <tr><td><code>^</code></td><td>puissance : <code>2 ^ 3 = 8</code></td></tr>
+    <tr><td><code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code></td><td>comparaisons (aussi <code>≠ ≤ ≥</code>)</td></tr>
+    <tr><td><code>ET OU NON</code></td><td>conditions composées : <code>(x &gt; 0) ET (x &lt; 10)</code></td></tr>
+    <tr><td><code>+</code> ou <code>&amp;</code></td><td>coller des textes : <code>"Bon" + "jour"</code></td></tr>
+  </table>
+  <h3>Fonctions</h3>
+  <div id="help-functions" class="fn-list"></div>
+  <h3>Clavier</h3>
+  <p><kbd>F5</kbd> exécuter, <kbd>F10</kbd> pas suivant, <kbd>Échap</kbd> arrêter, <kbd>Tab</kbd> décaler, <kbd>Ctrl</kbd>+<kbd>S</kbd> enregistrer. Un clic sur un numéro de ligne pose un point d'arrêt (rond rouge) : l'exécution s'y arrête.</p>
+  <p class="credit">Algonote 1.0. Idée et conception : R-MOSLEH. Laâyoune, 2026.</p>
+</dialog>
+
+<script src="js/lexer.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/interpreter.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/memoire.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
