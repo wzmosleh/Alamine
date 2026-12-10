@@ -21,7 +21,7 @@ Idée et conception : R-MOSLEH.
 - Un clic sur un numéro de ligne pose un point d'arrêt : l'exécution s'arrête avant cette ligne.
 - Quand l'algorithme fait `Lire(x)`, il attend qu'on tape la valeur sous l'écran. Si on tape `abc` pour un Entier, il redemande.
 - L'onglet **Tableau de suivi** reprend le tableau qu'on fait à la main : une ligne par instruction, avec la valeur de chaque variable.
-- En cas d'erreur, la ligne passe en rose et le message dit quoi corriger, par exemple : « Il manque « Alors » après la condition du « Si » ».
+- En cas d'erreur, la ligne fautive est soulignée en rouge, sans long message : l'élève relit et cherche seul. S'il bloque, le bouton **Voir un indice** explique la faute, par exemple : « Mot mal écrit : « Débu ». Vouliez-vous écrire « Début » ? »
 - L'onglet **Mémoire** montre chaque variable comme une boîte qui porte son nom. En Pas à pas, une phrase raconte ce que la ligne vient de faire : « On lit a (5). Calcul : a - 7 = 5 - 7 = -2. On range -2 dans la boîte a. L'ancienne valeur, 5, est effacée. » La nouvelle valeur tombe dans sa boîte et l'ancienne reste barrée un instant. Une boîte lue s'allume en bleu et garde sa valeur. Un tableau est une rangée de casiers numérotés.
 - Pour aller plus loin, le bouton **Octets** montre la même mémoire case par case : un Entier prend 4 octets, un Réel 8, un Caractère 1, chaque case a son adresse, en hexadécimal, en binaire ou en décimal.
 - A+ agrandit le texte pour le vidéoprojecteur. Partager copie un lien qui contient l'algorithme.

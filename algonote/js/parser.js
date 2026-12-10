@@ -90,6 +90,17 @@
     return bestD <= limit ? best : null;
   }
 
+  /** Comme closest, mais accepte aussi « Fi » ou « Fn » pour « Fin ». */
+  function closestShort(word, candidates) {
+    const w = normalize(word);
+    if (w.length >= 3) return closest(word, candidates);
+    for (const c of candidates) {
+      const n = normalize(c);
+      if (n.length === 3 && levenshtein(w, n) === 1) return c;
+    }
+    return null;
+  }
+
   /** Description d'un jeton pour les messages : « Alors », le nombre 5… */
   function describe(t) {
     switch (t.type) {
@@ -120,6 +131,18 @@
     next() { const t = this.peek(); if (t.type !== 'eof') this.pos++; return t; }
     prev() { return this.tokens[Math.max(0, this.pos - 1)]; }
     isKw(k, t = this.peek()) { return t.type === 'word' && t.kw === k; }
+
+    /** Un mot seul sur sa ligne, proche d'un mot du langage : c'est une faute de frappe. */
+    misspelled(t, words, wholeLine = true) {
+      if (!this.isIdent(t) || this.declared.has(normalize(t.value))) return;
+      const after = this.peek(1);
+      if (wholeLine && after.type !== 'nl' && after.type !== 'eof') return;
+      const guess = closestShort(t.value, words);
+      if (guess) {
+        throw this.error(`Mot mal écrit : « ${t.value} ». Vouliez-vous écrire « ${guess} » ?`, t,
+          'Vérifiez l\'orthographe du mot.');
+      }
+    }
     isOp(v, t = this.peek()) { return t.type === 'op' && t.value === v; }
     isWord(norm, t = this.peek()) { return t.type === 'word' && t.norm === norm; }
     isIdent(t = this.peek()) { return t.type === 'word' && !t.kw; }
@@ -177,6 +200,7 @@
         else this.warn('Donnez un nom à votre algorithme, par exemple : Algorithme Somme', t.line);
         while (!this.atLineEnd()) this.next();                 // le reste de la ligne est ignoré
       } else {
+        this.misspelled(this.peek(), ['Algorithme'], false);
         this.warn('L\'algorithme devrait commencer par « Algorithme NomDeLAlgorithme ».', this.peek().line);
       }
 
@@ -184,12 +208,13 @@
         this.skipNewlines();
         if (this.isKw('variables')) this.parseVariables(prog);
         else if (this.isKw('constantes')) this.parseConstants(prog);
-        else break;
+        else { this.misspelled(this.peek(), ['Variables', 'Constantes', 'Début']); break; }
       }
 
       this.skipNewlines();
       const t = this.peek();
       if (!this.isKw('debut')) {
+        this.misspelled(t, ['Début', 'Variables', 'Constantes']);
         if (this.isIdent(t) && this.isOp(':', this.peek(1))) {
           throw this.error(`La déclaration de « ${t.value} » doit être placée sous le mot « Variables ».`, t,
             'Écrivez « Variables » sur la ligne au-dessus des déclarations.');
@@ -231,6 +256,7 @@
         if (!this.isIdent()) break;
         // « x ← 1 » ici : c'est une instruction, le mot « Début » a été oublié.
         if (this.isOp('assign', this.peek(1)) || (this.isOp('(', this.peek(1)))) break;
+        this.misspelled(t, ['Début', 'Constantes']);
         this.parseDeclarationLine(prog);
         this.endStatement();
       }
@@ -418,9 +444,9 @@
         this.warn(`Ligne ${op.line} : pour donner une valeur, utilisez « ← » (ou « <- ») ; « = » sert à comparer.`, op.line);
       } else {
         const known = this.declared.has(normalize(t.value));
-        const guess = known ? null : closest(t.value, ['Écrire', 'Lire', 'Si', 'Pour', 'TantQue', 'Répéter', 'Selon', 'Fin', 'Sinon', 'SinonSi', 'FinSi', 'FinPour', 'FinTantQue', 'FinSelon', "Jusqu'à", 'Alors', 'Faire']);
+        const guess = known ? null : closestShort(t.value, ['Écrire', 'Lire', 'Si', 'Pour', 'TantQue', 'Répéter', 'Selon', 'Fin', 'Sinon', 'SinonSi', 'FinSi', 'FinPour', 'FinTantQue', 'FinSelon', "Jusqu'à", 'Alors', 'Faire']);
         if (guess) {
-          throw this.error(`Mot inconnu « ${t.value} ». Vouliez-vous écrire « ${guess} » ?`, t,
+          throw this.error(`Mot mal écrit : « ${t.value} ». Vouliez-vous écrire « ${guess} » ?`, t,
             'Vérifiez l\'orthographe du mot.');
         }
         if (this.isOp('-') && this.isOp('>', this.peek(1))) {

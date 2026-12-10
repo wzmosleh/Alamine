@@ -514,3 +514,13 @@ kbd { border: 1px solid var(--bord-fort); border-bottom-width: 2px; border-radiu
   .boite.ecrit .nouvelle { animation: none; }
   .boite { transition: none; }
 }
+
+/* Ligne fautive : soulignée, sans message tant que l'élève ne demande pas d'indice */
+.ligne-fausse {
+  text-decoration: underline wavy var(--rouge);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+}
+.problem .indice-btn { align-self: flex-start; margin-top: 4px; padding: 2px 0; font-size: 13px; }
+.indice { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; padding: 6px 10px; background: #fff; border: 1px dashed var(--bord-fort); border-radius: 3px; }

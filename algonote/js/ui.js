@@ -69,7 +69,20 @@
       last = m.index + text.length;
     }
     html += escapeHtml(code.slice(last));
-    return html + '\n ';
+    return souligner(html, state.errorLine) + '\n ';
+  }
+
+  /** Souligne la ligne fautive (vague rouge sous le texte, pas sous l'indentation). */
+  function souligner(html, line) {
+    if (!line) return html;
+    const lines = html.split('\n');
+    const l = lines[line - 1];
+    if (l === undefined || !l.trim()) return html;
+    // Ne pas couper une balise ouverte sur plusieurs lignes (commentaire /* */).
+    if ((l.match(/<span/g) || []).length !== (l.match(/<\/span>/g) || []).length) return html;
+    const indent = l.match(/^\s*/)[0];
+    lines[line - 1] = indent + '<span class="ligne-fausse">' + l.slice(indent.length) + '</span>';
+    return lines.join('\n');
   }
 
   // Éditeur
@@ -242,10 +255,10 @@
     el.problems.innerHTML = '';
     el.problems.hidden = true;
     state.errorLine = null;
-    renderGutter();
+    renderEditor();
   }
 
-  function addProblem({ level, title, hint, where, line }) {
+  function addProblem({ level, title, hint, where, line, indice }) {
     const div = document.createElement('div');
     div.className = 'problem ' + level;
     div.innerHTML = `<span class="icon">${level === 'error' ? 'Erreur' : 'Remarque'}</span>` +
@@ -253,6 +266,21 @@
     div.querySelector('.title').textContent = title;
     if (hint) div.querySelector('.hint').textContent = hint;
     div.querySelector('.where').textContent = where;
+    if (indice) {
+      // L'explication reste cachée : l'élève cherche d'abord seul.
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mini indice-btn'; btn.textContent = 'Voir un indice';
+      const box = document.createElement('div');
+      box.className = 'indice'; box.hidden = true;
+      box.appendChild(Object.assign(document.createElement('span'), { textContent: indice.message }));
+      if (indice.hint) box.appendChild(Object.assign(document.createElement('span'), { className: 'hint', textContent: indice.hint }));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        box.hidden = !box.hidden;
+        btn.textContent = box.hidden ? 'Voir un indice' : 'Cacher l\'indice';
+      });
+      div.append(btn, box);
+    }
     if (line) {
       div.title = 'Aller à la ligne ' + line;
       div.addEventListener('click', () => goToLine(line));
@@ -266,16 +294,19 @@
       console.error(err);
       err = new AP.AlgoError('Erreur interne de l\'interpréteur : ' + err.message, null, { kind: 'exécution' });
     }
-    const where = err.kind === 'exécution' ? 'Erreur pendant l\'exécution' : 'Erreur d\'écriture : l\'algorithme n\'a pas démarré';
+    const pendant = err.kind === 'exécution';
     addProblem({
       level: 'error',
-      title: (err.line ? `Ligne ${err.line} : ` : '') + err.message,
-      hint: err.hint, where: where + (err.line ? '. Cliquez ici pour aller à la ligne.' : '.'), line: err.line
+      title: err.line
+        ? (pendant ? `L'algorithme s'est arrêté à la ligne ${err.line}.` : `Il y a une erreur à la ligne ${err.line}.`)
+        : err.message,
+      where: err.line ? 'Elle est soulignée en rouge. Relisez-la mot par mot.' : '',
+      line: err.line,
+      indice: err.line ? { message: err.message, hint: err.hint } : null
     });
-    print((err.line ? `Erreur ligne ${err.line} : ` : 'Erreur : ') + err.message, 'err');
-    if (err.hint) print('Piste : ' + err.hint, 'err');
+    print(err.line ? `Erreur ligne ${err.line}.` : 'Erreur : ' + err.message, 'err');
     state.errorLine = err.line;
-    renderGutter();
+    renderEditor();
     if (err.line) scrollToLine(err.line);
   }
 
